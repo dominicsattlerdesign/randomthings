@@ -36,8 +36,21 @@ def parse_date(text):
     return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
 
 
+def dedupe_root_attributes(data):
+    """Manche WordPress-Feeds geben denselben Namensraum im Kopf doppelt an."""
+    head = re.search(rb"<(rss|feed)\b[^>]*>", data)
+    if not head:
+        return data
+    seen, out = set(), head[0]
+    for m in re.finditer(rb"\s([\w:]+)=(\"[^\"]*\"|'[^']*')", head[0]):
+        if m[1] in seen:
+            out = b"".join(out.rsplit(m[0], 1))
+        seen.add(m[1])
+    return data.replace(head[0], out, 1)
+
+
 def parse(data):
-    root = ET.fromstring(data)
+    root = ET.fromstring(dedupe_root_attributes(data.lstrip()))
     items = []
     for node in root.iter():
         if local(node.tag) not in ("item", "entry"):
@@ -73,7 +86,7 @@ def check(row):
     out = dict(section=section, name=name, lang=lang, lean=lean, url=url, ok=False)
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"})
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             data = r.read(8_000_000)
             out.update(status=r.status, final_url=r.geturl(),
                        etag=bool(r.headers.get("ETag") or r.headers.get("Last-Modified")))
@@ -98,14 +111,14 @@ def check(row):
 def main():
     src, dst = sys.argv[1:3]
     rows = [l.rstrip("\n").split("\t") for l in open(src, encoding="utf-8") if l.strip() and not l.startswith("#")]
-    with cf.ThreadPoolExecutor(8) as ex:
+    with cf.ThreadPoolExecutor(16) as ex:
         results = list(ex.map(check, rows))
     json.dump(results, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for r in results:
         if r["ok"]:
-            print(f"OK    {r['section']:<11}{r['name']:<32}n={r['items']:<4}neu={r['newest_h']}h 24h={r['last24h']} 14d={r['last14d']} bild={r['images']} text={r['teasers']} plus={r['paywall']}")
+            print(f"OK    {r['section']:<12}{r['name']:<32}n={r['items']:<4}neu={r['newest_h']}h 24h={r['last24h']} 14d={r['last14d']} bild={r['images']} text={r['teasers']} plus={r['paywall']}")
         else:
-            print(f"FEHLER {r['section']:<10}{r['name']:<32}{r.get('error', 'keine Einträge')}")
+            print(f"FEHLER {r['section']:<12}{r['name']:<32}{r.get('error', 'keine Einträge')}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+# Von der Entwicklungsumgebung aus nicht testbar (Netzwerkfilter) bzw. dort abgewiesen (Positive News: HTTP 403).
+# Die App prüft sie beim ersten Start; bis dahin gelten sie als unbestätigt. Adressen für SWR und WELT sind Vermutungen.
+deutschland	tagesschau Inland	de	mitte	https://www.tagesschau.de/inland/index~rss2.xml
+deutschland	tagesschau Innenpolitik	de	mitte	https://www.tagesschau.de/inland/innenpolitik/index~rss2.xml
+deutschland	tagesschau Baden-Württemberg	de	mitte	https://www.tagesschau.de/inland/regional/badenwuerttemberg/index~rss2.xml
+deutschland	SWR Aktuell BW	de	mitte	https://www.swr.de/~rss/swraktuell/baden-wuerttemberg/index.xml
+deutschland	RND Politik	de	mitte	https://www.rnd.de/arc/outboundfeeds/rss/category/politik/
+deutschland	n-tv Politik	de	konservativ-liberal	https://www.n-tv.de/politik/rss
+deutschland	WELT Politik	de	konservativ-liberal	https://www.welt.de/feeds/section/politik.rss
+usa	tagesschau Ausland	de	mitte	https://www.tagesschau.de/ausland/index~rss2.xml
+energie	tagesschau Wissen	de	mitte	https://www.tagesschau.de/wissen/index~rss2.xml
+wirtschaft	tagesschau Konjunktur	de	mitte	https://www.tagesschau.de/wirtschaft/konjunktur/index~rss2.xml
+fussball	Guardian Football	en	-	https://www.theguardian.com/football/rss
+goodnews	Positive News	en	-	https://www.positive.news/feed

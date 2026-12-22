@@ -1,0 +1,69 @@
+# Sparte, Name, Sprache, Ausrichtung (grob, änderbar), URL
+goodnews	Reasons to be Cheerful	en	-	https://reasonstobecheerful.world/feed
+goodnews	Good News Network	en	-	https://www.goodnewsnetwork.org/feed
+goodnews	Optimist Daily	en	-	https://www.optimistdaily.com/feed
+goodnews	Good News (goodnews.eu)	de	-	https://goodnews.eu/feed/
+goodnews	Good Impact	de	-	https://goodimpact.eu/feed
+goodnews	Squirrel News	de	-	https://squirrel-news.net/de/feed/
+goodnews	Mongabay	en	-	https://news.mongabay.com/feed/
+goodnews	Rewilding Europe	en	-	https://rewildingeurope.com/feed/
+goodnews	Happy Eco News	en	-	https://happyeconews.com/feed/
+goodnews	Human Progress	en	konservativ-liberal	https://humanprogress.org/feed/
+goodnews	Good Good Good	en	-	https://www.goodgoodgood.co/articles/rss.xml
+goodnews	Our World in Data	en	-	https://ourworldindata.org/atom.xml
+goodnews	Nice News	en	-	https://nicenews.com/feed/
+goodnews	EuroNatur	de	-	https://www.euronatur.org/rss-feeds/alle-nachrichten/rss.xml
+goodnews	naturschutz.ch	de	-	https://naturschutz.ch/feed
+goodnews	BirdLife International	en	-	https://www.birdlife.org/feed/
+goodnews	Utopia	de	-	https://utopia.de/feed
+goodnews	Good News Magazin	de	-	https://goodnews-magazin.de/feed/
+nba	ESPN NBA	en	-	https://www.espn.com/espn/rss/nba/news
+nba	Silver Screen and Roll	en	-	https://www.silverscreenandroll.com/rss/index.xml
+nba	Lakers Nation	en	-	https://lakersnation.com/feed/
+deutschland	taz Politik	de	links	https://taz.de/!p4615;rss/
+deutschland	ZDFheute	de	mitte	https://www.zdfheute.de/rss/zdf/nachrichten
+deutschland	Land BW, Pressemitteilungen	de	amtlich	https://www.baden-wuerttemberg.de/de/service/rss/xml/rss-alle-meldungen
+schweiz	SRF Schweiz	de	mitte	https://www.srf.ch/news/bnf/rss/1890
+schweiz	Infosperber	de	links	https://www.infosperber.ch/feed/
+schweiz	Republik	de	links	https://www.republik.ch/feed.xml
+usa	SRF International	de	mitte	https://www.srf.ch/news/bnf/rss/1922
+usa	NPR Politics	en	mitte	https://feeds.npr.org/1014/rss.xml
+usa	BBC US & Canada	en	mitte	https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml
+usa	Reason	en	konservativ-liberal	https://reason.com/feed/
+fussball	SRF Fussball	de	-	https://www.srf.ch/sport/bnf/rss/2562
+fussball	Sportschau Fußball	de	-	https://www.sportschau.de/fussball/index~rss2.xml
+fussball	kicker	de	-	https://newsfeed.kicker.de/news/fussball
+fussball	BBC Sport Football	en	-	https://feeds.bbci.co.uk/sport/football/rss.xml
+energie	taz Öko	de	links	https://taz.de/!p4610;rss/
+energie	Renewable Energy Industry	en	-	https://www.renewable-energy-industry.com/news/rss/renewable-news.php
+energie	pv magazine Deutschland	de	-	https://www.pv-magazine.de/feed/
+energie	Solarserver	de	-	https://www.solarserver.de/feed/
+energie	Cleanthinking	de	-	https://www.cleanthinking.de/feed/
+energie	heise	de	-	https://www.heise.de/rss/heise-atom.xml
+energie	Golem	de	-	https://rss.golem.de/rss.php?feed=RSS2.0
+energie	Klimareporter	de	links	https://klimareporter.de/?format=feed&type=rss
+wirtschaft	BBC Business	en	mitte	https://feeds.bbci.co.uk/news/business/rss.xml
+wirtschaft	IW Köln Pressemitteilungen	de	konservativ-liberal	https://www.iwkoeln.de/rss/iw-pressemitteilungen.xml
+wirtschaft	ifo Institut	de	konservativ-liberal	https://www.ifo.de/rss.xml
+ki	The Decoder	de	-	https://the-decoder.de/feed/
+ki	TechCrunch AI	en	-	https://techcrunch.com/category/artificial-intelligence/feed/
+ki	heise	de	-	https://www.heise.de/rss/heise-atom.xml
+tiefgang	Surplus Magazin	de	links	https://www.surplusmagazin.de/rss/
+tiefgang	Makronom	de	mitte	https://makronom.de/feed
+tiefgang	Correctiv	de	mitte	https://correctiv.org/feed/
+tiefgang	Infosperber	de	links	https://www.infosperber.ch/feed/
+tiefgang	Verfassungsblog	de	mitte	https://verfassungsblog.de/feed/
+tiefgang	netzpolitik.org	de	links	https://netzpolitik.org/feed/
+tiefgang	Übermedien	de	mitte	https://uebermedien.de/feed/
+tiefgang	Carbon Brief	en	mitte	https://www.carbonbrief.org/feed/
+tiefgang	ifo Institut	de	konservativ-liberal	https://www.ifo.de/rss.xml
+tiefgang	Geld für die Welt	de	links	https://www.geldfuerdiewelt.de/feed
+tiefgang	Klimareporter	de	links	https://klimareporter.de/?format=feed&type=rss
+tiefgang	Schweizer Monat	de	konservativ-liberal	https://www.schweizermonat.ch/latest/rss/
+tiefgang	Republik	de	links	https://www.republik.ch/feed.xml
+tiefgang	Avenir Suisse	de	konservativ-liberal	https://www.avenir-suisse.ch/de/feed
+tiefgang	Zentrum Liberale Moderne	de	mitte	https://libmod.de/feed/
+tiefgang	Blätter	de	links	https://www.blaetter.de/rss.xml
+tiefgang	Social Europe	en	links	https://www.socialeurope.eu/feed
+tiefgang	FragDenStaat	de	links	https://fragdenstaat.de/artikel/feed/
+tiefgang	IW Köln	de	konservativ-liberal	https://www.iwkoeln.de/rss/alle-studien.xml

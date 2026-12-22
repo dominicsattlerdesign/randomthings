@@ -7,6 +7,11 @@ import de.morgennews.core.Source
 import de.morgennews.data.Article
 import de.morgennews.data.FeedState
 import de.morgennews.data.NewsRepository
+import de.morgennews.translation.ArticleTranslator
+import de.morgennews.translation.PackState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class NewsViewModel(private val repository: NewsRepository) : ViewModel() {
+class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator) : ViewModel() {
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing
 
@@ -27,6 +32,12 @@ class NewsViewModel(private val repository: NewsRepository) : ViewModel() {
     val saved: StateFlow<List<Article>> = repository.saved.asState(emptyList())
     val feedStates: StateFlow<Map<String, FeedState>> = repository.feedStates.map { s -> s.associateBy { it.url } }.asState(emptyMap())
     val lastUpdate: StateFlow<Long?> = repository.feedStates.map { s -> s.mapNotNull { it.lastSuccess }.maxOrNull() }.asState(null)
+
+    val languagePack: StateFlow<PackState> = translator.pack.state
+    val untranslated: StateFlow<Int> = translator.pending.asState(0)
+    val translationCredit: String = translator.pack.credit
+    val translationNotice: String = translator.pack.legalNotice
+    private var translation: Job? = null
 
     private val sections = mutableMapOf<Section, StateFlow<List<Article>?>>()
 
@@ -42,6 +53,7 @@ class NewsViewModel(private val repository: NewsRepository) : ViewModel() {
             } finally {
                 _refreshing.value = false
             }
+            translate()
         }
     }
 
@@ -49,7 +61,21 @@ class NewsViewModel(private val repository: NewsRepository) : ViewModel() {
     fun refreshIfStale() {
         viewModelScope.launch {
             val last = repository.feedStates.first().maxOfOrNull { it.lastAttempt } ?: 0
-            if (System.currentTimeMillis() - last > STALE_MILLIS) refresh()
+            if (System.currentTimeMillis() - last > STALE_MILLIS) refresh() else translate()
+        }
+    }
+
+    /** Übersetzt im Hintergrund, was noch fehlt, und lädt beim ersten Mal die Sprachpakete. */
+    fun translate() {
+        if (translation?.isActive == true) return
+        translation = viewModelScope.launch(Dispatchers.Default) { translator.translatePending() }
+    }
+
+    fun loadLanguagesOverMobileData() {
+        val waiting = translation
+        translation = viewModelScope.launch(Dispatchers.Default) {
+            waiting?.cancelAndJoin()
+            translator.translatePending(allowMobileData = true)
         }
     }
 

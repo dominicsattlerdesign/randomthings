@@ -1,6 +1,8 @@
 package de.morgennews.data
 
 import android.content.Context
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -32,7 +34,15 @@ data class Article(
     /** Millisekunden; ohne Datum im Feed der Zeitpunkt des ersten Abrufs. */
     val published: Long,
     val saved: Boolean = false,
-)
+    /** Deutsche Fassung; nur bei fremdsprachigen Meldungen und erst nach dem Übersetzen gefüllt. */
+    val titleDe: String? = null,
+    val teaserDe: String? = null,
+    @ColumnInfo(defaultValue = "0") val translationTries: Int = 0,
+) {
+    val isTranslated: Boolean get() = language != "de" && titleDe != null
+    val shownTitle: String get() = titleDe ?: title
+    val shownTeaser: String? get() = if (isTranslated) teaserDe else teaser
+}
 
 @Entity(tableName = "article_section", primaryKeys = ["articleId", "section"], indices = [Index("section")])
 data class ArticleSection(val articleId: String, val section: String)
@@ -52,9 +62,32 @@ data class FeedState(
 abstract class NewsDao {
     @Query(
         "SELECT a.* FROM article a JOIN article_section s ON s.articleId = a.id " +
-            "WHERE s.section = :section AND a.published > :since ORDER BY a.published DESC LIMIT :limit",
+            "WHERE s.section = :section AND a.published > :since AND (a.language = 'de' OR a.titleDe IS NOT NULL) ORDER BY a.published DESC LIMIT :limit",
     )
     abstract fun section(section: String, since: Long, limit: Int): Flow<List<Article>>
+
+    /** Was noch übersetzt werden muss, die neuesten Meldungen jeder Quelle zuerst. */
+    @Query(
+        "SELECT * FROM article WHERE language != 'de' AND titleDe IS NULL AND translationTries < :maxTries " +
+            "ORDER BY published DESC LIMIT :limit",
+    )
+    abstract suspend fun untranslated(maxTries: Int, limit: Int): List<Article>
+
+    @Query("SELECT COUNT(*) FROM article WHERE language != 'de' AND titleDe IS NULL AND translationTries < :maxTries")
+    abstract fun untranslatedCount(maxTries: Int): Flow<Int>
+
+    @Query("SELECT section FROM article_section WHERE articleId = :id")
+    abstract suspend fun sectionsOf(id: String): List<String>
+
+    /** Nur speichern, wenn sich das Original in der Zwischenzeit nicht geändert hat. */
+    @Query("UPDATE article SET titleDe = :titleDe, teaserDe = :teaserDe WHERE id = :id AND title = :title AND teaser IS :teaser")
+    abstract suspend fun setTranslation(id: String, title: String, teaser: String?, titleDe: String, teaserDe: String?)
+
+    @Query("UPDATE article SET translationTries = translationTries + 1 WHERE id = :id")
+    abstract suspend fun countFailedTranslation(id: String)
+
+    @Query("UPDATE article SET language = :language WHERE id = :id")
+    abstract suspend fun setLanguage(id: String, language: String)
 
     @Query("SELECT * FROM article WHERE saved = 1 ORDER BY published DESC")
     abstract fun saved(): Flow<List<Article>>
@@ -75,7 +108,12 @@ abstract class NewsDao {
     abstract suspend fun insertNew(articles: List<Article>)
 
     @Query(
-        "UPDATE article SET title = :title, teaser = :teaser, imageUrl = COALESCE(:imageUrl, imageUrl) " +
+        "UPDATE article SET " +
+            // Geänderter Text wird neu übersetzt. SQLite rechnet hier überall mit den alten Werten.
+            "titleDe = CASE WHEN title = :title AND teaser IS :teaser THEN titleDe END, " +
+            "teaserDe = CASE WHEN title = :title AND teaser IS :teaser THEN teaserDe END, " +
+            "translationTries = CASE WHEN title = :title AND teaser IS :teaser THEN translationTries ELSE 0 END, " +
+            "title = :title, teaser = :teaser, imageUrl = COALESCE(:imageUrl, imageUrl) " +
             "WHERE id = :id AND sourceUrl = :sourceUrl",
     )
     abstract suspend fun refreshText(id: String, sourceUrl: String, title: String, teaser: String?, imageUrl: String?)
@@ -98,7 +136,11 @@ abstract class NewsDao {
     abstract suspend fun deleteUnused()
 }
 
-@Database(entities = [Article::class, ArticleSection::class, FeedState::class], version = 1)
+@Database(
+    entities = [Article::class, ArticleSection::class, FeedState::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class NewsDatabase : RoomDatabase() {
     abstract fun dao(): NewsDao
 

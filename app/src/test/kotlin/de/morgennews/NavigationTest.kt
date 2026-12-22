@@ -22,12 +22,15 @@ import de.morgennews.data.ArticleSection
 import de.morgennews.data.FeedClient
 import de.morgennews.data.NewsDatabase
 import de.morgennews.data.NewsRepository
+import de.morgennews.translation.ArticleTranslator
+import de.morgennews.translation.PackState
 import de.morgennews.ui.MorgenNewsRoot
 import de.morgennews.ui.MorgenNewsTheme
 import de.morgennews.ui.NewsViewModel
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -43,6 +46,7 @@ import org.robolectric.annotation.GraphicsMode
 class NavigationTest {
     @get:Rule val compose = createComposeRule()
     private lateinit var db: NewsDatabase
+    private val pack = FakeLanguagePack()
     private lateinit var repository: NewsRepository
 
     @Before fun setUp() {
@@ -52,7 +56,7 @@ class NavigationTest {
 
     @After fun tearDown() = db.close()
 
-    private fun show() = compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(repository)) } }
+    private fun show() = compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))) } }
 
     private fun tab(section: Section) = compose.onNode(hasText(section.title) and hasClickAction())
 
@@ -85,14 +89,49 @@ class NavigationTest {
         }
     }
 
+    @Test fun `übersetzte Meldungen sind gekennzeichnet und zeigen auf Wunsch das Original`() {
+        runBlocking {
+            db.dao().store(
+                listOf(Article("1", "https://a.de/1", "Lakers win", null, null, null, null, "ESPN", "https://a.de", "en", null, System.currentTimeMillis())),
+                listOf(ArticleSection("1", Section.NBA.id)),
+            )
+            db.dao().setTranslation("1", "Lakers win", null, "Lakers gewinnen", null)
+        }
+        show()
+        waitFor("Lakers gewinnen")
+        compose.onNodeWithText("Original zeigen", substring = true).performClick()
+        waitFor("Lakers win")
+        compose.onNodeWithText("Übersetzung zeigen").performClick()
+        waitFor("Lakers gewinnen")
+    }
+
+    @Test fun `Download wartet auf WLAN und lässt sich über Mobilfunk starten`() {
+        pack.result = PackState.WaitingForWifi(0, 2)
+        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))
+        compose.setContent { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
+        viewModel.translate()
+        waitFor("Sprachpakete fehlen noch")
+        shot("sprachpakete")
+        compose.onNodeWithText("Jetzt über Mobilfunk laden").performClick()
+        compose.waitUntil(10_000) { pack.released }
+        assertEquals(listOf(false, true), pack.prepared)
+    }
+
     @Test fun `Bildschirmfotos mit echten Nachrichten`() {
         assumeTrue(System.getenv("LIVE") == "1")
         val summary = runBlocking { repository.refresh() }
         println("Abruf: $summary")
+        // Übersetzungen kommen aus einem Lauf von TranslationProbe, denn ML Kit läuft nur auf einem Gerät.
+        System.getenv("TRANSLATIONS")?.let { path ->
+            val german = File(path).readLines().map { it.split('\t') }.filter { it[1] != "VERWORFEN" }.associate { it[0] to it[1] }
+            runBlocking {
+                for (a in db.dao().untranslated(2, 10_000)) german[a.title]?.let { db.dao().setTranslation(a.id, a.title, a.teaser, it, null) }
+            }
+        }
         show()
         waitFor(Section.NBA.title)
         shot("heute")
-        for (s in listOf(Section.GOOD_NEWS, Section.DEUTSCHLAND, Section.VIDEOS)) {
+        for (s in listOf(Section.GOOD_NEWS, Section.NBA, Section.DEUTSCHLAND, Section.VIDEOS)) {
             tab(s).performScrollTo().performClick()
             shot(s.id)
         }

@@ -40,6 +40,18 @@ fun SourceStatusScreen(viewModel: NewsViewModel) {
             }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
         }
+        item {
+            ScreenTitle("Übersetzung")
+            Text(
+                "Fremdsprachige Meldungen übersetzt ein Programm von Google auf deinem Gerät. Die Texte verlassen es dabei nicht. " +
+                    "Beim Laden der Sprachpakete und für Programmeinstellungen nimmt das Programm Verbindung zu Google auf.",
+                Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                viewModel.translationNotice, Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

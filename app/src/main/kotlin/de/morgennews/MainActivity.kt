@@ -13,7 +13,7 @@ import de.morgennews.ui.NewsViewModel
 
 class MainActivity : ComponentActivity() {
     private val viewModel: NewsViewModel by viewModels {
-        viewModelFactory { initializer { NewsViewModel((application as MorgenNewsApp).repository) } }
+        viewModelFactory { initializer { (application as MorgenNewsApp).run { NewsViewModel(repository, translator) } } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

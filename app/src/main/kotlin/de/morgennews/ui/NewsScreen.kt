@@ -71,16 +71,18 @@ fun NewsScreen(viewModel: NewsViewModel) {
 private fun SectionPage(viewModel: NewsViewModel, section: Section) {
     val articles by viewModel.section(section).collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val untranslated by viewModel.untranslated.collectAsStateWithLifecycle()
     val list = articles ?: return
     if (list.isEmpty()) {
         // In einer LazyColumn, damit das Herunterziehen auch auf der leeren Seite funktioniert.
         LazyColumn(Modifier.fillMaxSize()) {
             item {
-                if (refreshing) Hint("Nachrichten werden geladen", "Beim ersten Mal dauert das einen Moment.")
+                if (untranslated > 0) TranslationNotice(viewModel)
+                else if (refreshing) Hint("Nachrichten werden geladen", "Beim ersten Mal dauert das einen Moment.")
                 else Hint("Hier ist noch nichts", "Ziehe nach unten, um die Quellen abzurufen.")
             }
         }
-    } else ArticleList(list, section.accent, viewModel::toggleSaved)
+    } else ArticleList(list, section.accent, viewModel.translationCredit, viewModel::toggleSaved)
 }
 
 /** Vorläufige Startseite: je Sparte die neueste Meldung. Auswahl und Aufbau folgen in Schritt 4 und 6. */
@@ -106,6 +108,7 @@ private fun TodayPage(viewModel: NewsViewModel) {
                 )
             }
         }
+        item(key = "uebersetzung") { TranslationNotice(viewModel) }
         for (section in Section.entries - Section.HEUTE - Section.VIDEOS) item(key = section.id) {
             val articles by viewModel.section(section).collectAsStateWithLifecycle()
             val article = articles?.firstOrNull { it.videoId == null } ?: return@item
@@ -114,7 +117,7 @@ private fun TodayPage(viewModel: NewsViewModel) {
                     section.title, Modifier.padding(start = 16.dp, top = 12.dp),
                     color = section.accent, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                 )
-                ArticleRow(article, section.accent, open, viewModel::toggleSaved)
+                ArticleRow(article, section.accent, viewModel.translationCredit, open, viewModel::toggleSaved)
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
             }
         }

@@ -27,6 +27,11 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 junit = "junit:junit:4.13.2"
 robolectric = "org.robolectric:robolectric:4.18.1"
 mockwebserver = "com.squareup.okhttp3:mockwebserver3:5.5.1"
+mlkit-translate = "com.google.mlkit:translate:17.0.3"
+mlkit-language-id = "com.google.mlkit:language-id:17.0.6"
+coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
+androidx-test-runner = "androidx.test:runner:1.7.0"
+androidx-test-junit = "androidx.test.ext:junit:1.3.0"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

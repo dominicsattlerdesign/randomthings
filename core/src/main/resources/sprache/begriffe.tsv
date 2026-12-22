@@ -1,0 +1,28 @@
+# Fachbegriffe. Bereich<Tab>vorher oder nachher<Tab>Suchmuster<Tab>Ersatz.
+# vorher: englische Kurzform vor dem Übersetzen durch eine gleichbedeutende ersetzen, die der Übersetzer versteht.
+# nachher: wörtlich übersetzten Fachbegriff durch den üblichen ersetzen.
+nba	vorher	\bfull game highlights\b	Highlights
+nba	vorher	\bon (the )?boards\b	on rebounds
+nba	vorher	\bin the clutch\b	in the final minutes
+nba	vorher	\bOT\b	overtime
+nba	vorher	\bmull\b	consider
+nba	vorher	\btrolls\b	mocks
+nba	vorher	^Recap:	Summary:
+nba	vorher	\bcareer 3s\b	career threes
+nba	vorher	\b(\d+)-straight win\b	$1th win in a row
+nba	vorher	\bfifth-straight win\b	fifth win in a row
+nba	nachher	(?<!\p{L})Überstunden(?!\p{L})	Overtime
+nba	nachher	\b(?:Handels|Fach)(?:frist|schluss)(?:es)?\b	Trade-Deadline
+nba	nachher	\bHandels(?=gespräch|markt|gerücht|ziel|partner|paket|angebot|wert)	Trade-
+nba	nachher	\bEntwurfs?(?:-|(?=rang|wahl|pick))	Draft-
+nba	nachher	\bPrellball(?:er|s)?\b	Rebounds
+nba	nachher	\bGehalts(?:kappe|obergrenze)n?(?=\b|s)	Salary Cap
+nba	nachher	\bVollspiele? Highlights\b	Highlights
+fussball	vorher	\bfull match highlights\b	Highlights
+fussball	vorher	\btipped to replace\b	expected to replace
+fussball	vorher	\bcapped by\b	who has played for
+technik	vorher	\bblasts\b	sharply criticizes
+technik	vorher	\bcalls out\b	criticizes
+alle	vorher	\bvows? to\b	promise to
+alle	nachher	\bAI\b	KI
+alle	nachher	\bKünstliche-Intelligenz-	KI-

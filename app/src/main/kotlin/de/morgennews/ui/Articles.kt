@@ -22,7 +22,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,35 +59,47 @@ fun rememberArticleOpener(): (Article) -> Unit {
 }
 
 @Composable
-fun ArticleList(articles: List<Article>, accent: Color, onToggleSaved: (Article) -> Unit) {
+fun ArticleList(articles: List<Article>, accent: Color, credit: String, onToggleSaved: (Article) -> Unit) {
     val open = rememberArticleOpener()
     LazyColumn(Modifier.fillMaxSize()) {
         items(articles, key = { it.id }) { article ->
-            ArticleRow(article, accent, open, onToggleSaved)
+            ArticleRow(article, accent, credit, open, onToggleSaved)
             HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }
 
 @Composable
-fun ArticleRow(article: Article, accent: Color, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit) {
+fun ArticleRow(article: Article, accent: Color, credit: String, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable { onOpen(article) }.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(article.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            article.teaser?.let {
+            // Neue Fassung, neuer Zustand: Nach einem Textwechsel steht wieder die Übersetzung da.
+            var original by rememberSaveable(article.id, article.titleDe) { mutableStateOf(false) }
+            Text(if (original) article.title else article.shownTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            (if (original) article.teaser else article.shownTeaser)?.let {
                 Text(
                     it, Modifier.padding(top = 4.dp), maxLines = 3, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    listOfNotNull(if (article.videoId != null) "Video" else null, article.sourceName, Formats.moment(article.published)).joinToString(" · "),
-                    Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        listOfNotNull(if (article.videoId != null) "Video" else null, article.sourceName, Formats.moment(article.published)).joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (article.isTranslated) {
+                        Text("Übersetzt · $credit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            if (original) "Übersetzung zeigen" else "Original zeigen",
+                            Modifier.clip(RoundedCornerShape(4.dp)).clickable { original = !original }.padding(vertical = 8.dp),
+                            style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
                 IconButton(onClick = { onToggleSaved(article) }) {
                     Icon(
                         painterResource(if (article.saved) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark),

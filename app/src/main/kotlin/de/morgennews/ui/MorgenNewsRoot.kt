@@ -50,7 +50,7 @@ fun MorgenNewsRoot(viewModel: NewsViewModel) {
                         val saved by viewModel.saved.collectAsStateWithLifecycle()
                         ScreenTitle("Gemerkt")
                         if (saved.isEmpty()) Hint("Noch nichts gemerkt", "Tippe bei einer Meldung auf das Lesezeichen, dann findest du sie hier wieder.")
-                        else ArticleList(saved, accent = MaterialTheme.colorScheme.primary, onToggleSaved = viewModel::toggleSaved)
+                        else ArticleList(saved, accent = MaterialTheme.colorScheme.primary, credit = viewModel.translationCredit, onToggleSaved = viewModel::toggleSaved)
                     }
                     Area.SETTINGS -> SourceStatusScreen(viewModel)
                 }

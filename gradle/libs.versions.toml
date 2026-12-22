@@ -29,9 +29,11 @@ robolectric = "org.robolectric:robolectric:4.18.1"
 mockwebserver = "com.squareup.okhttp3:mockwebserver3:5.5.1"
 androidx-test-runner = "androidx.test:runner:1.7.0"
 androidx-test-junit = "androidx.test.ext:junit:1.3.0"
+android-api-x26 = "com.toasttab.android:gummy-bears-api-26:0.17.0"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+animalsniffer = "ru.vyarus.animalsniffer:2.0.1"
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

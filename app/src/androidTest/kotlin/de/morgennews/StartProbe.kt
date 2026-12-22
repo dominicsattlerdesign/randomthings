@@ -1,0 +1,76 @@
+package de.morgennews
+
+import android.content.Intent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import de.morgennews.core.FeedParser
+import de.morgennews.core.Section
+import de.morgennews.data.Article
+import de.morgennews.data.ArticleSection
+import de.morgennews.data.NewsDatabase
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Startet die echte App mit gespeicherten Meldungen und öffnet „Only Good News“ und „Tiefgang“. Legt Testmeldungen in die Datenbank. */
+@RunWith(AndroidJUnit4::class)
+class StartProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val screen = instrumentation.uiAutomation
+
+    @Test fun feedAuswerten() {
+        val feed = """<?xml version="1.0"?><rss version="2.0"><channel><title>Test</title><item><title>Wale &amp; Otter</title>
+            <link>https://a.de/1</link><pubDate>Tue, 22 Dec 2026 05:00:00 GMT</pubDate></item></channel></rss>"""
+        val item = FeedParser.parse(feed.toByteArray()).single()
+        assertEquals("Wale & Otter" to 1_797_915_600_000, item.title to item.published?.toEpochMilli())
+    }
+
+    @Test fun starten() {
+        val now = System.currentTimeMillis()
+        fun article(id: String, title: String, source: String, kind: String? = null) =
+            Article(id, "https://a.de/$id", title, "Ein Anriss.", null, null, null, source, "https://a.de", "de", null, now, kind = kind, minutes = kind?.let { 12 })
+        val database = NewsDatabase.open(instrumentation.targetContext)
+        runBlocking {
+            database.dao().store(
+                listOf(
+                    article("gut", "Seltene Wale kehren zurück: Bestand hat sich verdoppelt", "Good News Magazin"),
+                    article("tief", "Warum die Miete steigt", "Verfassungsblog", "analyse"),
+                    article("land", "Bundestag beschließt neues Wahlrecht", "Deutschlandfunk"),
+                ),
+                listOf(ArticleSection("gut", Section.GOOD_NEWS.id), ArticleSection("tief", Section.TIEFGANG.id), ArticleSection("land", Section.DEUTSCHLAND.id)),
+            )
+        }
+        database.close()
+        instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        find("Bundestag beschließt")
+        click(Section.GOOD_NEWS.title)
+        find("Das ist keine Good News")
+        find("Seltene Wale")
+        // Die Reiter rechts werden erst durch Blättern sichtbar.
+        for (section in listOf(Section.NBA, Section.DEUTSCHLAND, Section.SCHWEIZ, Section.USA, Section.FUSSBALL, Section.ENERGIE, Section.WIRTSCHAFT, Section.KI, Section.TIEFGANG)) click(section.title)
+        find("Analyse · 12 Min. Lesezeit")
+    }
+
+    private fun click(text: String) {
+        var node: AccessibilityNodeInfo? = find(text, exact = true)
+        while (node != null && !node.isClickable) node = node.parent
+        assertTrue("„$text“ lässt sich nicht antippen", node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true)
+    }
+
+    private fun find(text: String, exact: Boolean = false): AccessibilityNodeInfo {
+        val end = System.currentTimeMillis() + 120_000
+        while (System.currentTimeMillis() < end) {
+            screen.serviceInfo = screen.serviceInfo // verwirft die zwischengespeicherte Oberfläche
+            screen.rootInActiveWindow?.search { shown -> if (exact) shown == text else text in shown }?.let { return it }
+            Thread.sleep(500)
+        }
+        throw AssertionError("„$text“ ist nicht zu sehen")
+    }
+
+    /** Androids eigene Textsuche findet in Compose nichts. */
+    private fun AccessibilityNodeInfo.search(matches: (String) -> Boolean): AccessibilityNodeInfo? =
+        if (text?.let { matches(it.toString()) } == true) this else (0 until childCount).firstNotNullOfOrNull { getChild(it)?.search(matches) }
+}

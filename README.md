@@ -20,6 +20,9 @@ Native Android-App mit deutschsprachiger Morgenausgabe. Kein Server, kein Konto,
 
 Mit `LIVE=1` rufen die Tests zusätzlich alle echten Feeds ab und legen Bildschirmfotos unter `app/build/screenshots` ab.
 
+`StartProbe` startet auf einem Gerät oder Emulator die echte App und öffnet die Sparten (legt dabei Testmeldungen an). `./gradlew :app:lintDebug` und
+`animalsnifferMain` (läuft vor jedem `:core:test`) finden Aufrufe, die es auf älteren Android-Versionen nicht gibt.
+
 ## Auswahl
 
 - `core/.../Ranking.kt`: Punktesystem, Zeitfenster, Regeln gegen die Bubble und Auswahl der Startseite

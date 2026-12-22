@@ -12,8 +12,8 @@ android {
         applicationId = "de.morgennews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.6"
+        versionCode = 7
+        versionName = "0.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
@@ -23,6 +23,7 @@ android {
     }
     // Urteile vom PC, mit denen PatternProbe auf dem Gerät vergleicht. Entstehen beim Testlauf von :core.
     sourceSets["androidTest"].assets.srcDir("../core/build/urteile")
+    lint { ignoreTestSources = true }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {

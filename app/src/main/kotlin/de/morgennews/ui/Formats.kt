@@ -2,7 +2,6 @@ package de.morgennews.ui
 
 import de.morgennews.core.BERLIN
 import java.time.Instant
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -21,5 +20,5 @@ object Formats {
         }
     }
 
-    fun today(now: Instant = Instant.now()): String = LocalDate.ofInstant(now, BERLIN).format(day)
+    fun today(now: Instant = Instant.now()): String = now.atZone(BERLIN).format(day)
 }

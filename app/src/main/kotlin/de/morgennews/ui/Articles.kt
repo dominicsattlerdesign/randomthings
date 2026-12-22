@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import de.morgennews.R
+import de.morgennews.core.Lean
+import de.morgennews.core.Section
+import de.morgennews.core.Story
 import de.morgennews.data.Article
 
 /** Artikel im Custom Tab öffnen, Videos direkt in der YouTube-App oder im Browser. */
@@ -70,12 +73,58 @@ fun ArticleList(articles: List<Article>, accent: Color, credit: String?, onToggl
 }
 
 @Composable
-fun ArticleRow(article: Article, accent: Color, credit: String?, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit) {
+fun StoryList(stories: List<Story>, articles: Map<String, Article>, accent: Color, credit: String?, onToggleSaved: (Article) -> Unit) {
+    val open = rememberArticleOpener()
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(stories, key = { it.lead.id }) { StoryRow(it, articles, accent, credit, open, onToggleSaved) }
+    }
+}
+
+/** Eine Meldung aus der Rangliste mit den weiteren Quellen zum selben Ereignis. */
+@Composable
+fun StoryRow(
+    story: Story, articles: Map<String, Article>, accent: Color, credit: String?,
+    onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit, showSection: Boolean = false,
+) {
+    val article = articles[story.lead.id] ?: return
+    var why by rememberSaveable(story.lead.id) { mutableStateOf(false) }
+    var views by rememberSaveable(story.lead.id) { mutableStateOf(false) }
+    Column {
+        ArticleRow(article, accent, credit, onOpen, onToggleSaved, listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null))
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            if (story.others.isNotEmpty()) TextLink(if (views) "Weniger" else "Andere Blickwinkel (${story.others.size})", accent) { views = !views }
+            // In „Only Good News“ entscheidet der Filter, dort gibt es nichts zu erklären.
+            if (story.section != Section.GOOD_NEWS && story.section != Section.VIDEOS) TextLink("Warum sehe ich das?", accent) { why = !why }
+        }
+        if (views) for (other in story.others) Column(Modifier.fillMaxWidth().clickable { articles[other.id]?.let(onOpen) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(other.source + if (other.lean == Lean.KEINE) "" else " · ${other.lean.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(other.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        }
+        if (why) Text(story.why(), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HorizontalDivider(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun TextLink(text: String, accent: Color, onClick: () -> Unit) {
+    Text(
+        text, Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
+        style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
+fun ArticleRow(
+    article: Article, accent: Color, credit: String?, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit, marks: List<String> = emptyList(),
+) {
     Row(
         Modifier.fillMaxWidth().clickable { onOpen(article) }.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
+            (marks + listOfNotNull(if (article.isOpinion) "Meinung" else null)).takeIf { it.isNotEmpty() }?.let {
+                Text(it.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.Bold)
+            }
             // Neue Fassung, neuer Zustand: Nach einem Textwechsel steht wieder die Übersetzung da.
             var original by rememberSaveable(article.id, article.titleDe) { mutableStateOf(false) }
             Text(if (original) article.title else article.shownTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

@@ -1,0 +1,9 @@
+# Was in der Rangliste nach hinten rückt: Grund, Muster (reguläre Ausdrücke, ohne Rücksicht auf Groß- und Kleinschreibung)
+Werbung	\b(anzeige|heise-angebot|ix-workshop|sponsored|gesponsert|rabattcode|gutschein(e|code)?|black friday|cyber monday|schnäppchen|bestpreis|im angebot|deals?( des tages)?:|partnerangebot|promo-?code|(jetzt|nur) für \d+ euro|bester preis)\b
+Gewinnspiel	\b(gewinnspiele?|verlosung|verlosen wir|tickets? gewinnen|mitmachen und gewinnen)\b
+Wett-Tipps	\b(wett-?tipps?|wettquoten|quoten und tipps|sportwetten|parlays?|(best|prop) bets?|beste wetten|odds|prognosen? und quoten|spreads? und|fantasy-?(basketball|football|tipps))\b
+Podcast	\b(podcasts?|zum anhören|folge \d+|episode \d+|hörfassung|newsletter anmelden)\b
+Liveticker	\b(live-?ticker|im live-?(ticker|blog|stream)|live-?blog|ticker:|live:|jetzt live|live-?stream|newsblog|open thread|spielthread|game ?thread|offene[rn]? (faden|thread))\b|^live[!:]
+Klatsch	\b(klatsch am \p{L}+|promis?|royals?|liebes-aus|trennung von (freund|freundin|ehefrau)|traumhochzeit|babybauch|bikini|dschungelcamp|spielerfrau(en)?|outfit|tiktok-star|influencer(in)?|reality-star|bachelor(ette)?)\b
+Serie	^heute in der geschichte\b
+Rätsel	\b(quiz|kreuzworträtsel|sudoku|horoskop)\b

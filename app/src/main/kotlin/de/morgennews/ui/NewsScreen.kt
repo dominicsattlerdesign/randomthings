@@ -5,10 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -23,6 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.morgennews.core.Section
+import de.morgennews.core.Story
+import de.morgennews.data.Article
+import de.morgennews.data.ShownEdition
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,10 +73,11 @@ fun NewsScreen(viewModel: NewsViewModel) {
 
 @Composable
 private fun SectionPage(viewModel: NewsViewModel, section: Section) {
-    val articles by viewModel.section(section).collectAsStateWithLifecycle()
+    val edition by viewModel.edition.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val untranslated by viewModel.untranslated.collectAsStateWithLifecycle()
-    val list = articles ?: return
+    val shown = edition ?: return
+    val list = shown.edition.sections.getValue(section)
     if (list.isEmpty()) {
         // In einer LazyColumn, damit das Herunterziehen auch auf der leeren Seite funktioniert.
         LazyColumn(Modifier.fillMaxSize()) {
@@ -83,16 +88,17 @@ private fun SectionPage(viewModel: NewsViewModel, section: Section) {
                 else Hint("Hier ist noch nichts", "Ziehe nach unten, um die Quellen abzurufen.")
             }
         }
-    } else ArticleList(list, section.accent, viewModel.translationCredit, viewModel::toggleSaved)
+    } else StoryList(list, shown.articles, section.accent, viewModel.translationCredit, viewModel::toggleSaved)
 }
 
-/** Vorläufige Startseite: je Sparte die neueste Meldung. Auswahl und Aufbau folgen in Schritt 4 und 6. */
+/** Startseite mit fertiger Auswahl. Gestaltung, Lakers-Karte und „Alle anzeigen“ folgen in Schritt 6. */
 @Composable
 private fun TodayPage(viewModel: NewsViewModel) {
     val lastUpdate by viewModel.lastUpdate.collectAsStateWithLifecycle()
     val offline by viewModel.offline.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val open = rememberArticleOpener()
+    val shown by viewModel.edition.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -111,17 +117,25 @@ private fun TodayPage(viewModel: NewsViewModel) {
         }
         item(key = "absturz") { CrashNotice() }
         item(key = "uebersetzung") { TranslationNotice(viewModel) }
-        for (section in Section.entries - Section.HEUTE - Section.VIDEOS) item(key = section.id) {
-            val articles by viewModel.section(section).collectAsStateWithLifecycle()
-            val article = articles?.firstOrNull { it.videoId == null } ?: return@item
-            Column {
-                Text(
-                    section.title, Modifier.padding(start = 16.dp, top = 12.dp),
-                    color = section.accent, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                )
-                ArticleRow(article, section.accent, viewModel.translationCredit, open, viewModel::toggleSaved)
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            }
-        }
+        val current = shown ?: return@LazyColumn
+        val edition = current.edition
+        stories("Das Wichtigste heute", null, edition.top, current, viewModel, open)
+        for (section in Section.entries - Section.TIEFGANG - Section.GOOD_NEWS) stories(section.title, section, edition.today[section].orEmpty(), current, viewModel, open)
+        stories("Zum Nachdenken", Section.TIEFGANG, edition.today[Section.TIEFGANG].orEmpty(), current, viewModel, open)
+        stories("Good News des Tages", Section.GOOD_NEWS, edition.today[Section.GOOD_NEWS].orEmpty(), current, viewModel, open)
+        if (edition.top.isNotEmpty()) item(key = "ende") { Hint("Das war’s für heute", "Mehr findest du in den Sparten.") }
+    }
+}
+
+private fun LazyListScope.stories(title: String, section: Section?, stories: List<Story>, shown: ShownEdition, viewModel: NewsViewModel, open: (Article) -> Unit) {
+    if (stories.isEmpty()) return
+    item(key = "titel-$title") {
+        Text(
+            title, Modifier.padding(start = 16.dp, top = 20.dp), color = (section ?: Section.HEUTE).accent,
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+        )
+    }
+    items(stories, key = { "$title-${it.lead.id}" }) { story ->
+        StoryRow(story, shown.articles, story.section.accent, viewModel.translationCredit, open, viewModel::toggleSaved, showSection = section == null)
     }
 }

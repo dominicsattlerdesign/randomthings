@@ -47,7 +47,16 @@ data class Source(
     val isVideo: Boolean = false,
     /** Falsch, solange der Feed nur vermutet und noch nie erfolgreich abgerufen wurde. */
     val confirmed: Boolean = true,
-)
+) {
+    /** Das Haus hinter dem Feed, damit zwei Feeds derselben Redaktion nicht als zwei Quellen zählen. */
+    val publisher: String get() = when {
+        isVideo -> name
+        // Fanblogs zum selben Verein greifen dieselben Themen auf, das macht ein Ereignis nicht größer.
+        name in setOf("Lakers Nation", "Silver Screen and Roll") -> "Lakers-Blogs"
+        else -> url.substringAfter("://").substringBefore('/').removePrefix("www.").removePrefix("feeds.").removePrefix("rss.")
+            .split('.').let { if (it.size > 2 && it[it.size - 2].length <= 3) it.takeLast(3) else it.takeLast(2) }.joinToString(".")
+    }
+}
 
 /** Ein Eintrag, wie ihn der Feed liefert. Nichts davon ist ergänzt oder umgeschrieben. */
 data class FeedItem(

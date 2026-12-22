@@ -28,6 +28,7 @@ import de.morgennews.ui.MorgenNewsRoot
 import de.morgennews.ui.MorgenNewsTheme
 import de.morgennews.ui.NewsViewModel
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -150,6 +151,15 @@ class NavigationTest {
                 failed.forEach { println("  verworfen: ${it.sourceName}: ${it.title}") }
             }
             process.destroy()
+        }
+        // Die ganze Ausgabe als Tabelle, um Punkte und Dubletten daran abzustimmen (siehe EditionReportTest).
+        runBlocking {
+            File("build/ausgabe.tsv").printWriter().use { out ->
+                for ((a, sections) in db.dao().readable().first()) out.println(
+                    listOf(a.id, a.sourceUrl, a.published, a.videoId.orEmpty(), sections.joinToString(",") { it.section }, a.shownTitle, a.shownTeaser.orEmpty(), a.link)
+                        .joinToString("\t") { it.toString().replace(Regex("\\s+"), " ") },
+                )
+            }
         }
         show()
         waitFor(Section.NBA.title)

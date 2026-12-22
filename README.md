@@ -19,6 +19,15 @@ Native Android-App mit deutschsprachiger Morgenausgabe. Kein Server, kein Konto,
 
 Mit `LIVE=1` rufen die Tests zusätzlich alle echten Feeds ab und legen Bildschirmfotos unter `app/build/screenshots` ab.
 
+## Auswahl
+
+- `core/.../Ranking.kt`: Punktesystem, Zeitfenster, Regeln gegen die Bubble und Auswahl der Startseite
+- `core/.../Duplicates.kt`: fasst Meldungen über dasselbe Ereignis zusammen, fremdsprachige erst nach der Übersetzung
+- `core/src/main/resources/auswahl`: Schwerpunktthemen und Gründe für Abzüge
+
+Alles läuft auf dem Gerät. Zum Nachlesen einer echten Ausgabe mit allen Punkten: zuerst die App-Tests mit `LIVE=1` und `ENGINE_CMD`
+laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `core/build/ausgabe.txt`.
+
 ## Übersetzung
 
 - `core/.../Translation.kt`: schützt Eigennamen und Zahlen, unabhängig vom Übersetzungsprogramm

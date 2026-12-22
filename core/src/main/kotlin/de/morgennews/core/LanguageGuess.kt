@@ -12,8 +12,19 @@ object LanguageGuess {
 
     /** `null`, wenn keine Sprache klar vorn liegt. */
     fun of(text: String): String? {
-        val words = Regex("\\p{L}+").findAll(text.lowercase()).map { it.value }.toList()
-        val ranked = common.mapValues { (_, list) -> words.count { it in list } }.entries.sortedByDescending { it.value }
+        val ranked = hits(text).entries.sortedByDescending { it.value }
         return ranked[0].takeIf { it.value > 0 && it.value > ranked[1].value }?.key
+    }
+
+    /** Deutsche Medien veröffentlichen vereinzelt auf Englisch. Bei wenig Text gilt die Sprache des Feeds. */
+    fun actual(feedLanguage: String, title: String, teaser: String?): String {
+        if (feedLanguage != "de") return feedLanguage
+        val hits = hits("$title. ${teaser.orEmpty()}")
+        return if (hits.getValue("en") >= 4 && hits.getValue("en") >= 3 * hits.getValue("de")) "en" else "de"
+    }
+
+    private fun hits(text: String): Map<String, Int> {
+        val words = Regex("\\p{L}+").findAll(text.lowercase()).map { it.value }.toList()
+        return common.mapValues { (_, list) -> words.count { it in list } }
     }
 }

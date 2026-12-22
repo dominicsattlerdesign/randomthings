@@ -5,12 +5,14 @@ import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Relation
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
@@ -38,6 +40,7 @@ data class Article(
     val titleDe: String? = null,
     val teaserDe: String? = null,
     @ColumnInfo(defaultValue = "0") val translationTries: Int = 0,
+    @ColumnInfo(defaultValue = "0") val isOpinion: Boolean = false,
 ) {
     val isTranslated: Boolean get() = language != "de" && titleDe != null
     val shownTitle: String get() = titleDe ?: title
@@ -46,6 +49,11 @@ data class Article(
 
 @Entity(tableName = "article_section", primaryKeys = ["articleId", "section"], indices = [Index("section")])
 data class ArticleSection(val articleId: String, val section: String)
+
+data class ArticleWithSections(
+    @Embedded val article: Article,
+    @Relation(parentColumn = "id", entityColumn = "articleId") val sections: List<ArticleSection>,
+)
 
 @Entity(tableName = "feed_state")
 data class FeedState(
@@ -60,11 +68,10 @@ data class FeedState(
 
 @Dao
 abstract class NewsDao {
-    @Query(
-        "SELECT a.* FROM article a JOIN article_section s ON s.articleId = a.id " +
-            "WHERE s.section = :section AND a.published > :since AND (a.language = 'de' OR a.titleDe IS NOT NULL) ORDER BY a.published DESC LIMIT :limit",
-    )
-    abstract fun section(section: String, since: Long, limit: Int): Flow<List<Article>>
+    /** Alles, was angezeigt werden darf: Deutsches und Übersetztes. */
+    @Transaction
+    @Query("SELECT * FROM article WHERE (language = 'de' OR titleDe IS NOT NULL) AND id IN (SELECT articleId FROM article_section)")
+    abstract fun readable(): Flow<List<ArticleWithSections>>
 
     /** Was noch übersetzt werden muss, die neuesten Meldungen jeder Quelle zuerst. */
     @Query(
@@ -113,10 +120,10 @@ abstract class NewsDao {
             "titleDe = CASE WHEN title = :title AND teaser IS :teaser THEN titleDe END, " +
             "teaserDe = CASE WHEN title = :title AND teaser IS :teaser THEN teaserDe END, " +
             "translationTries = CASE WHEN title = :title AND teaser IS :teaser THEN translationTries ELSE 0 END, " +
-            "title = :title, teaser = :teaser, imageUrl = COALESCE(:imageUrl, imageUrl) " +
+            "title = :title, teaser = :teaser, imageUrl = COALESCE(:imageUrl, imageUrl), isOpinion = :isOpinion, language = CASE WHEN language = 'de' THEN :language ELSE language END " +
             "WHERE id = :id AND sourceUrl = :sourceUrl",
     )
-    abstract suspend fun refreshText(id: String, sourceUrl: String, title: String, teaser: String?, imageUrl: String?)
+    abstract suspend fun refreshText(id: String, sourceUrl: String, title: String, teaser: String?, imageUrl: String?, isOpinion: Boolean, language: String)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertSections(sections: List<ArticleSection>)
@@ -125,7 +132,7 @@ abstract class NewsDao {
     @Transaction
     open suspend fun store(articles: List<Article>, sections: List<ArticleSection>) {
         insertNew(articles)
-        for (a in articles) refreshText(a.id, a.sourceUrl, a.title, a.teaser, a.imageUrl)
+        for (a in articles) refreshText(a.id, a.sourceUrl, a.title, a.teaser, a.imageUrl, a.isOpinion, a.language)
         insertSections(sections)
     }
 
@@ -138,8 +145,8 @@ abstract class NewsDao {
 
 @Database(
     entities = [Article::class, ArticleSection::class, FeedState::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class NewsDatabase : RoomDatabase() {
     abstract fun dao(): NewsDao

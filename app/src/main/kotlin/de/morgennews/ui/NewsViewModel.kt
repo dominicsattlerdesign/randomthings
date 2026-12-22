@@ -2,11 +2,11 @@ package de.morgennews.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.morgennews.core.Section
 import de.morgennews.core.Source
 import de.morgennews.data.Article
 import de.morgennews.data.FeedState
 import de.morgennews.data.NewsRepository
+import de.morgennews.data.ShownEdition
 import de.morgennews.translation.ArticleTranslator
 import de.morgennews.translation.PackState
 import kotlinx.coroutines.Dispatchers
@@ -39,11 +39,8 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     val translationNotice: String = translator.pack.legalNotice
     private var translation: Job? = null
 
-    private val sections = mutableMapOf<Section, StateFlow<List<Article>?>>()
-
     /** `null`, solange die Datenbank noch nicht geantwortet hat. */
-    fun section(section: Section): StateFlow<List<Article>?> =
-        sections.getOrPut(section) { repository.section(section).map { it as List<Article>? }.asState(null) }
+    val edition: StateFlow<ShownEdition?> = repository.edition().map { it as ShownEdition? }.asState(null)
 
     fun refresh() {
         if (!_refreshing.compareAndSet(expect = false, update = true)) return

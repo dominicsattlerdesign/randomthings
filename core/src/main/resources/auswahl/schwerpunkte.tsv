@@ -1,0 +1,14 @@
+# Politische Schwerpunkte: Thema, Sparten (oder „alle“), Suchwörter. „*“ steht für beliebige weitere Buchstaben.
+# Groß- und Kleinschreibung zählt, damit „Grüne“ die Partei meint und „grüne“ nicht.
+Klima und Umwelt	alle	Klima*,*klimaschutz*,Umweltschutz*,Naturschutz*,Artenschutz*,Artensterben,CO2*,Treibhausgas*,Erderwärmung,Emission*,Umweltverb*,Umweltminister*
+Energiewende	alle	Energiewende*,Solar*,Photovoltaik*,Windkraft*,Windrad*,Windräder*,Windenergie*,Kohleausstieg*,Wärmepumpe*,Heizungsgesetz*,Ökostrom*,Erneuerbar*,erneuerbar*,Atomausstieg*
+Soziale Gerechtigkeit	alle	Bürgergeld*,Grundsicherung*,Armut*,Kinderarmut*,Sozialstaat*,Sozialleistung*,Sozialhilfe*,Vermögenssteuer*,Vermögensteuer*,Erbschaftssteuer*,Erbschaftsteuer*,Ungleichheit*,Rente,Renten*,Medicaid*,Krankenversicherung*,Prämienverbilligung*
+Mieten	alle	Miete*,Mietpreis*,Mietrecht*,Mieter*,Wohnungsnot*,Wohnungsbau*,Obdachlos*,obdachlos*
+Löhne und Arbeit	alle	Mindestlohn*,Lohn,Löhne*,Lohnerhöhung*,Lohnlücke*,Lohnkürzung*,Niedriglohn*,Gewerkschaft*,Streik*,Warnstreik*,Tarif,Tarifs*,Tarifv*,Tarifr*,Tarifk*,Tarifb*,Arbeitnehmer*,Arbeitsrecht*,Arbeitszeit*
+Bildung	alle	Bildung*,Schulpolitik*,Schulreform*,Schulgeld*,Schulsystem*,Ganztag*,Kita,Kitas,Kita-*,Lehrermangel*,Lehrkräfte*,Bafög*,BAföG*,Universität*,Studiengebühr*
+Gleichstellung	alle	Gleichstellung*,Gleichberechtigung*,Frauenrecht*,Abtreibung*,Diskriminierung*,Rassismus*,rassistisch*,queer*,Queer*,LGBT*,Selbstbestimmung*,Femizid*,Lohngleichheit*
+Bürgerrechte	alle	Bürgerrecht*,Grundrecht*,Menschenrecht*,Datenschutz*,Überwachung*,Vorratsdaten*,Pressefreiheit*,Versammlungsfreiheit*,Asylrecht*,Wahlrecht*
+Verkehrswende	alle	Verkehrswende*,Deutschlandticket*,Tempolimit*,Radweg*,Radverkehr*,Nahverkehr*,ÖPNV*,Bahnausbau*
+Nahestehende Parteien	deutschland	Grüne,Grünen,Grünen-*,Bündnis 90*,Linke,Linken,Linken-*,Linkspartei*,Linksfraktion*,SPD,SPD-*,Sozialdemokrat*
+Nahestehende Parteien	schweiz	Grüne,Grünen,Grünen-*,SP,SP-*,Juso*,JUSO*,Sozialdemokrat*
+Nahestehende Parteien	usa	Demokraten,Demokrat,Demokratin,Demokratische Partei,Demokratischen Partei,Sanders,Ocasio-Cortez,Mamdani,Sozialist*

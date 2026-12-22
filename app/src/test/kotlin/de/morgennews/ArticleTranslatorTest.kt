@@ -39,7 +39,7 @@ class ArticleTranslatorTest {
     private suspend fun store(title: String, teaser: String? = null, language: String = "en", section: Section = Section.NBA, id: String = "1") =
         db.dao().store(listOf(Article(id, "https://a.de/$id", title, teaser, null, null, null, "Q", "https://q", language, null, 1000)), listOf(ArticleSection(id, section.id)))
 
-    private suspend fun shown(section: Section = Section.NBA) = db.dao().section(section.id, 0, 50).first()
+    private suspend fun shown(section: Section = Section.NBA) = db.dao().readable().first().filter { row -> row.sections.any { it.section == section.id } }.map { it.article }.sortedByDescending { it.published }
     private suspend fun run() = ArticleTranslator(db.dao(), pack, setOf("en")).translatePending()
 
     @Test fun `Fremdsprachiges erscheint erst übersetzt und wird nur einmal übersetzt`() = runBlocking {
@@ -100,9 +100,11 @@ class ArticleTranslatorTest {
         assertNull(shown().single().shownTeaser)
     }
 
-    @Test fun `Datenbank der Vorversion bleibt beim Update erhalten`() = runBlocking {
+    @Test fun `Datenbank jeder Vorversion bleibt beim Update erhalten`() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val schema = JSONObject(File("schemas/de.morgennews.data.NewsDatabase/1.json").readText()).getJSONObject("database")
+        for (version in 1..2) {
+        context.deleteDatabase("news.db")
+        val schema = JSONObject(File("schemas/de.morgennews.data.NewsDatabase/$version.json").readText()).getJSONObject("database")
         val file = context.getDatabasePath("news.db").apply { parentFile!!.mkdirs() }
         SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
             val entities = schema.getJSONArray("entities")
@@ -114,13 +116,14 @@ class ArticleTranslatorTest {
             val setup = schema.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) old.execSQL(setup.getString(i))
             old.execSQL("INSERT INTO article (id, link, title, sourceName, sourceUrl, language, published, saved) VALUES ('1', 'l', 'Lakers win', 'Q', 'u', 'en', 5, 1)")
-            old.version = 1
+            old.version = version
         }
         val updated = NewsDatabase.open(context)
         val article = updated.dao().saved().first().single()
         assertEquals("Lakers win" to 0, article.title to article.translationTries)
         assertEquals(1, updated.dao().untranslated(2, 10).size)
         updated.close()
+        }
     }
 
     @Test fun `erkennt die Sprache eigener Feeds`() = runBlocking {

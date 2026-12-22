@@ -2,6 +2,8 @@ package de.morgennews.translation
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -42,7 +44,8 @@ internal class BergamotWebView private constructor(private val open: (path: Stri
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
             val path = request.url.toString().removePrefix(BASE)
             if (path.isEmpty()) return response("text/html", ByteArrayInputStream(PAGE.toByteArray()))
-            val data = if (request.url.toString().startsWith(BASE)) open(path) else null
+            // Ein Fehler hier würde die ganze App beenden, etwa wenn das WebView von sich aus nach „favicon.ico“ fragt.
+            val data = if (request.url.toString().startsWith(BASE)) try { open(path) } catch (_: IOException) { null } else null
             return if (data != null) response(if (path.endsWith(".js")) "text/javascript" else "application/octet-stream", data)
             else WebResourceResponse("text/plain", "utf-8", 404, "Nicht vorhanden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         }
@@ -51,7 +54,7 @@ internal class BergamotWebView private constructor(private val open: (path: Stri
 
         /** Android hat die Umgebung beendet, etwa bei Speichermangel. Ohne diese Antwort würde es auch die App beenden. */
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-            close()
+            close(if (detail.didCrash()) "Browserteil abgestürzt" else "Android hat den Browserteil beendet, vermutlich zu wenig Arbeitsspeicher")
             return true
         }
     }
@@ -62,6 +65,7 @@ internal class BergamotWebView private constructor(private val open: (path: Stri
         view.settings.javaScriptEnabled = true
         view.settings.allowFileAccess = false
         view.settings.allowContentAccess = false
+        view.settings.safeBrowsingEnabled = false // Es gibt nur eigene Dateien zu sehen.
         view.webViewClient = Client()
         view.addJavascriptInterface(Bridge(), "app")
         view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
@@ -91,11 +95,14 @@ internal class BergamotWebView private constructor(private val open: (path: Stri
         return run("engine.translate(${JSONArray(route)}, ${JSONObject.quote(text)})")
     }
 
-    override fun close() {
+    override fun close() = close("Die Übersetzung wurde beendet")
+
+    @Synchronized private fun close(reason: String) {
         if (closed) return
         closed = true
-        waiting.values.forEach { it.completeExceptionally(IOException("Die Übersetzung wurde beendet")) }
-        view.post { view.destroy() }
+        waiting.values.forEach { it.completeExceptionally(IOException(reason)) }
+        // view.post würde warten, bis das WebView angezeigt wird, also für immer. Der Arbeitsspeicher bliebe belegt.
+        Handler(Looper.getMainLooper()).post { if (::view.isInitialized) view.destroy() }
     }
 
     companion object {
@@ -110,7 +117,7 @@ internal class BergamotWebView private constructor(private val open: (path: Stri
             engine.waiting[0] = ready
             withContext(Dispatchers.Main + NonCancellable) { engine.create(context.applicationContext) }
             try {
-                withTimeoutOrNull(TIMEOUT_MILLIS) { ready.await() } ?: throw IOException("Zeitlimit überschritten")
+                withTimeoutOrNull(60_000) { ready.await() } ?: throw IOException("Zeitlimit überschritten")
                 engine.run("Promise.all([engine.read('bergamot.wasm'), engine.read('glue.js')]).then(([wasm, glue]) => engine.start(wasm, glue))")
             } catch (e: Throwable) {
                 engine.close()

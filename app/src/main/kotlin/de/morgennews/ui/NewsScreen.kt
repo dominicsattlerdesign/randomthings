@@ -77,6 +77,7 @@ private fun SectionPage(viewModel: NewsViewModel, section: Section) {
         // In einer LazyColumn, damit das Herunterziehen auch auf der leeren Seite funktioniert.
         LazyColumn(Modifier.fillMaxSize()) {
             item {
+                CrashNotice()
                 if (untranslated > 0) TranslationNotice(viewModel)
                 else if (refreshing) Hint("Nachrichten werden geladen", "Beim ersten Mal dauert das einen Moment.")
                 else Hint("Hier ist noch nichts", "Ziehe nach unten, um die Quellen abzurufen.")
@@ -108,6 +109,7 @@ private fun TodayPage(viewModel: NewsViewModel) {
                 )
             }
         }
+        item(key = "absturz") { CrashNotice() }
         item(key = "uebersetzung") { TranslationNotice(viewModel) }
         for (section in Section.entries - Section.HEUTE - Section.VIDEOS) item(key = section.id) {
             val articles by viewModel.section(section).collectAsStateWithLifecycle()

@@ -73,7 +73,7 @@ class ArticleTranslatorTest {
 
     @Test fun `ohne Sprachpaket wartet die Meldung, nach zwei Fehlschlägen nicht mehr`() = runBlocking {
         store("Heat win tonight")
-        pack.result = PackState.Failed
+        pack.result = PackState.Failed()
         run()
         assertTrue(pack.requested.isEmpty())
         assertEquals(1, db.dao().untranslated(2, 10).size)

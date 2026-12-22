@@ -71,6 +71,11 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
         translation = viewModelScope.launch(Dispatchers.Default) { translator.translatePending() }
     }
 
+    fun retryTranslation() {
+        translator.pack.retry()
+        translate()
+    }
+
     fun loadLanguagesOverMobileData() {
         val waiting = translation
         translation = viewModelScope.launch(Dispatchers.Default) {

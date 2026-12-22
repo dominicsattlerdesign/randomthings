@@ -8,6 +8,13 @@ import de.morgennews.translation.ArticleTranslator
 import de.morgennews.translation.MozillaLanguagePack
 
 class MorgenNewsApp : Application() {
+    val crashReport by lazy { CrashReport(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        crashReport.install()
+    }
+
     private val dao by lazy { NewsDatabase.open(this).dao() }
     val repository: NewsRepository by lazy { NewsRepository(dao, FeedClient()) }
 

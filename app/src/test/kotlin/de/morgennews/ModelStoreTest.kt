@@ -25,7 +25,7 @@ import org.junit.rules.TemporaryFolder
 class ModelStoreTest {
     @get:Rule val folder = TemporaryFolder()
     private val server = MockWebServer()
-    private val content = ByteArray(300_000) { (it * 7).toByte() }
+    private val content = kotlin.random.Random(1).nextBytes(300_000)
 
     @Before fun setUp() = server.start()
     @After fun tearDown() = server.close()
@@ -52,7 +52,7 @@ class ModelStoreTest {
         assertArrayEquals(content, store.file(model()).readBytes())
     }
 
-    @Test fun `Beschädigtes, Abgebrochenes und zu Großes wird verworfen`() {
+    @Test fun `Beschädigtes und zu Großes wird verworfen`() {
         val store = ModelStore(folder.root)
         fun fails(bytes: ByteArray, onBytes: (Long) -> Unit = {}) {
             respond(bytes)
@@ -61,7 +61,24 @@ class ModelStoreTest {
         }
         fails(gzip(content.copyOf().also { it[5] = 99 }))
         fails(gzip(content + 1))
-        fails(gzip(content)) { throw IOException("kein WLAN mehr") }
+    }
+
+    @Test fun `abgebrochener Download macht dort weiter, wo er aufgehört hat`() = runBlocking {
+        val packed = gzip(content)
+        val store = ModelStore(folder.root)
+        respond(packed)
+        assertThrows(IOException::class.java) { runBlocking { store.download(model()) { throw IOException("kein WLAN mehr") } } }
+        val have = store.file(model()).resolveSibling("model.teil").length().toInt()
+        assertTrue(have > 0)
+        assertFalse(store.isPresent(model()))
+        assertEquals("bytes=0-", server.takeRequest().headers["Range"])
+        server.enqueue(MockResponse.Builder().code(206).body(Buffer().write(packed, have, packed.size - have)).build())
+        var progress = 0L
+        store.download(model()) { progress = it }
+        assertEquals("bytes=$have-", server.takeRequest().headers["Range"])
+        assertEquals(packed.size.toLong(), progress)
+        assertArrayEquals(content, store.file(model()).readBytes())
+        assertEquals(listOf("model"), folder.root.walk().filter { it.isFile }.map { it.name }.toList())
     }
 
     @Test fun `echte Sprachpakete lassen sich laden`() = runBlocking {

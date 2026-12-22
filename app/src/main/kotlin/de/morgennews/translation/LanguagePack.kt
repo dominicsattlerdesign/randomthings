@@ -11,7 +11,7 @@ sealed interface PackState {
     data class WaitingForWifi(val missingBytes: Long) : PackState
     data class Downloading(val doneBytes: Long, val totalBytes: Long) : PackState
     data object Ready : PackState
-    data object Failed : PackState
+    data class Failed(val reason: String? = null) : PackState
     /** Dem Gerät fehlt ein Bestandteil, ohne den das Programm nicht läuft. */
     data object Unsupported : PackState
 }
@@ -30,6 +30,9 @@ interface LanguagePack : TranslationEngine {
 
     /** Lädt fehlende Sprachpakete. Kehrt zurück, wenn alles da ist oder der Download gescheitert ist. */
     suspend fun prepare(languages: Set<String>, allowMobileData: Boolean)
+
+    /** Der Nutzer will es nach einem Fehler ausdrücklich noch einmal versuchen. */
+    fun retry() {}
 
     /** Gibt den Arbeitsspeicher der Sprachmodelle wieder frei. */
     fun release()

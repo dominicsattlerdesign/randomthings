@@ -30,5 +30,5 @@ einem unsichtbaren WebView ohne Netzzugriff aus. Voraussetzung ist ein aktuelles
 Die Sprachpakete lädt die App beim ersten Start von Mozillas Server; Adressen und Prüfsummen stehen in `modelle.tsv`
 (neu erzeugen mit `python3 tools/translation/modelle.py en-de es-en`).
 
-`TranslationProbe` prüft die Übersetzung auf einem Gerät oder Emulator.
+`DownloadProbe` prüft auf einem Gerät das Laden der Sprachpakete samt Abbruch, `TranslationProbe` prüft die Übersetzung auf einem Gerät oder Emulator.
 Der JVM-Test `echte Schlagzeilen behalten alle Namen` nimmt über `ENGINE_CMD` jedes Programm, das Zeilen „Sprache, Tab, Text“ übersetzt.

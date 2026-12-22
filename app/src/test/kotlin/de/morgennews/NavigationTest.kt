@@ -117,6 +117,20 @@ class NavigationTest {
         assertEquals(listOf(false, true), pack.prepared)
     }
 
+    @Test fun `Fortschritt und Fehler beim Laden der Sprachpakete werden angezeigt`() {
+        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))
+        compose.setContent { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
+        for (done in listOf(0L, 12_000_000L, 53_000_000L)) {
+            pack.state.value = PackState.Downloading(done, 52_000_000)
+            waitFor("Sprachpakete werden geladen")
+            compose.waitForIdle()
+        }
+        pack.state.value = PackState.Failed("Kein Platz.")
+        waitFor("Übersetzung klappt gerade nicht")
+        compose.onNodeWithText("Erneut versuchen").performClick()
+        compose.waitUntil(10_000) { pack.released }
+    }
+
     @Test fun `Bildschirmfotos mit echten Nachrichten`() {
         assumeTrue(System.getenv("LIVE") == "1")
         val summary = runBlocking { repository.refresh() }

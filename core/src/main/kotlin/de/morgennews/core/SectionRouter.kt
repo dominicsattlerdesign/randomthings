@@ -26,7 +26,7 @@ object SectionRouter {
         "Merz", "Bürgergeld\\p{L}*", "Landtag\\p{L}*", "Landesregierung\\p{L}*", "Ministerpräsident\\p{L}*",
     )
 
-    private val rules: Map<Pair<String, Section>, (FeedItem) -> Boolean> = mapOf(
+    private val rules: Map<Pair<String, Section>, (FeedItem) -> Boolean> = mapOf<Pair<String, Section>, (FeedItem) -> Boolean>(
         ("SRF International" to Section.USA) to { it.mentions(usa) },
         ("tagesschau Ausland" to Section.USA) to { it.mentions(usa) },
         ("heise" to Section.KI) to { it.mentions(ki) },

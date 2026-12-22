@@ -2,12 +2,13 @@ package de.morgennews.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -51,16 +52,18 @@ fun DepthPage(stories: List<Story>, articles: Map<String, Article>, viewModel: N
     var topic by rememberSaveable { mutableStateOf<DepthTopic?>(null) }
     var info by remember { mutableStateOf<NewsItem?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
-    val open = rememberArticleOpener()
+    val actions = rememberArticleActions(viewModel)
     val list = rememberLazyListState()
     val accent = Section.TIEFGANG.accent
     val topics = remember(stories) { stories.associate { it.lead.id to Depth.topic(it.lead.source, it.lead.title, it.lead.teaser) } }
     val shown = stories.filter { topic == null || topics[it.lead.id] == topic }.take(21)
     MarkSeen(list, shown.map { it.lead.id }, viewModel::markSeen)
-    LazyColumn(Modifier.fillMaxSize(), list) {
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "filter") { TopicChips(DepthTopic.entries, topic, { it.title }, accent) { topic = it } }
         if (shown.isEmpty()) item(key = "leer") { Hint("Zu diesem Thema ist gerade nichts da", "Beiträge bleiben hier 14 Tage stehen.") }
-        items(shown, key = { it.lead.id }) { StoryRow(it, articles, accent, viewModel.translationCredit, open, viewModel::toggleSaved, onSourceInfo = { item -> info = item }) }
+        itemsIndexed(shown, key = { _, story -> story.lead.id }) { index, story ->
+            PaperCard(Modifier.animateItem()) { StoryView(story, articles, accent, actions, if (index == 0) ArticleSize.LARGE else ArticleSize.LIST, onSourceInfo = { info = it }) }
+        }
         item(key = "quelle") { TextButton(onClick = { adding = true }, Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) { Text("Website oder YouTube-Kanal hinzufügen") } }
     }
     info?.let { VoiceDialog(it, viewModel) { info = null } }

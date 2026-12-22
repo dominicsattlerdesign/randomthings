@@ -2,12 +2,15 @@ package de.morgennews.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.morgennews.core.Edition
+import de.morgennews.core.Section
 import de.morgennews.core.Source
 import de.morgennews.data.Article
 import de.morgennews.data.FeedState
 import de.morgennews.data.FoundFeed
 import de.morgennews.data.NewsRepository
 import de.morgennews.data.OwnSource
+import de.morgennews.data.Settings
 import de.morgennews.data.ShownEdition
 import de.morgennews.data.VoiceChoice
 import de.morgennews.translation.ArticleTranslator
@@ -18,12 +21,14 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator) : ViewModel() {
+class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator, private val settings: Settings) : ViewModel() {
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing
 
@@ -50,6 +55,17 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
 
     /** `null`, solange die Datenbank noch nicht geantwortet hat. */
     val edition: StateFlow<ShownEdition?> = repository.edition().map { it as ShownEdition? }.asState(null)
+
+    /** Sparten mit Meldungen, die beim letzten Besuch noch nicht da waren. */
+    val unseen: StateFlow<Set<Section>> = combine(edition.filterNotNull(), settings.visited) { shown, visited ->
+        Section.entries.filterTo(HashSet()) { section -> shown.edition.leadsOf(section).any { Settings.fingerprint(it) !in visited.getValue(section) } }
+    }.asState(emptySet())
+
+    fun markVisited(section: Section, shown: Edition) {
+        viewModelScope.launch { settings.markVisited(section, shown.leadsOf(section)) }
+    }
+
+    private fun Edition.leadsOf(section: Section) = (if (section == Section.HEUTE) top else sections[section].orEmpty()).map { it.lead.id }
 
     fun refresh() {
         if (!_refreshing.compareAndSet(expect = false, update = true)) return

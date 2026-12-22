@@ -7,7 +7,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -30,6 +30,25 @@ import de.morgennews.translation.PackState
 import de.morgennews.ui.MorgenNewsRoot
 import de.morgennews.ui.MorgenNewsTheme
 import de.morgennews.ui.NewsViewModel
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import android.content.res.Configuration
+import androidx.room.RoomDatabase
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import de.morgennews.data.Settings
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -48,24 +67,35 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "de-w400dp-h850dp-xhdpi")
 class NavigationTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
     private lateinit var db: NewsDatabase
+    private val settings = Settings(PreferenceDataStoreFactory.create { File.createTempFile("einstellungen", ".preferences_pb").apply { delete() } })
     private val pack = FakeLanguagePack()
     private lateinit var repository: NewsRepository
     private lateinit var testRepository: NewsRepository
 
     @Before fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), NewsDatabase::class.java).build()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        // LIVE=1 hebt die geladene Ausgabe auf, damit SHOTS=1 daraus ohne neuen Abruf Bildschirmfotos machen kann.
+        db = if (live || shots) Room.databaseBuilder(context, NewsDatabase::class.java, (if (live) liveFile.apply { delete() } else liveFile.copyTo(File.createTempFile("ausgabe", ".db"), overwrite = true)).absolutePath).setJournalMode(RoomDatabase.JournalMode.TRUNCATE).build()
+            else Room.inMemoryDatabaseBuilder(context, NewsDatabase::class.java).build()
         repository = NewsRepository(db.dao(), FeedClient())
         // Die Testmeldungen heißen nur „Meldung …“, das ließe der echte Filter nicht durch.
         testRepository = NewsRepository(db.dao(), FeedClient(), goodNewsFilter = { GoodNewsFilter { c -> GoodVerdict(if ("Wal" in c.title) GoodTopic.NATUR else GoodTopic.MENSCHEN, 1.0, "") } })
     }
 
+    private val live = System.getenv("LIVE") == "1"
+    private val shots = System.getenv("SHOTS") == "1"
+    private val liveFile = File("build/ausgabe.db")
+
     @After fun tearDown() = db.close()
 
-    private fun show(repository: NewsRepository = testRepository) = compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))) } }
+    private fun show(repository: NewsRepository = testRepository) = compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)) } }
 
-    private fun tab(section: Section) = compose.onNode(hasText(section.title) and hasClickAction())
+    private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+    /** Die senkrechte Liste der gerade sichtbaren Seite. */
+    private val page = hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+    private fun tab(section: Section) = compose.onNode(hasText(section.title) and isTab)
 
     private fun seed() = runBlocking {
         val sections = Section.entries - Section.HEUTE
@@ -73,6 +103,13 @@ class NavigationTest {
             sections.map { Article(it.id, "https://a.de/${it.id}", "Meldung ${it.id}", null, null, null, null, "Quelle", "https://a.de", "de", null, System.currentTimeMillis()) },
             sections.map { ArticleSection(it.id, it.id) },
         )
+    }
+
+    /** Öffnet bei der ersten Meldung „Weitere Aktionen“ und wählt einen Eintrag. */
+    private fun menu(entry: String) {
+        compose.onAllNodes(hasContentDescription("Weitere Aktionen"))[0].performScrollTo().performClick()
+        waitFor(entry)
+        compose.onNodeWithText(entry).performClick()
     }
 
     private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
@@ -106,9 +143,9 @@ class NavigationTest {
         }
         show()
         waitFor("Lakers gewinnen")
-        compose.onNodeWithText("Original zeigen", substring = true).performClick()
+        menu("Original zeigen")
         waitFor("Lakers win")
-        compose.onNodeWithText("Übersetzung zeigen").performClick()
+        menu("Übersetzung zeigen")
         waitFor("Lakers gewinnen")
     }
 
@@ -144,17 +181,82 @@ class NavigationTest {
         show()
         tab(Section.TIEFGANG).performScrollTo().performClick()
         waitFor("Analyse · 12 Min. Lesezeit · Anna Beispiel")
-        compose.onNodeWithText("Quelle").performClick()
-        waitFor("Testblatt")
+        menu("Quelle und Haltung")
+        waitFor("Folgen")
         compose.onAllNodes(hasText("Stummschalten"))[1].performClick()
         compose.onNodeWithText("Fertig").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Wer die Miete zahlt")).fetchSemanticsNodes().isEmpty() }
         assertEquals(listOf("person:Anna Beispiel"), runBlocking { db.dao().voices().first() }.map { it.id })
     }
 
+    private fun store(section: Section, vararg titles: String) = runBlocking {
+        val start = System.currentTimeMillis()
+        db.dao().store(
+            titles.mapIndexed { i, t -> Article(t, "https://a.de/$i", t, null, null, null, null, "Quelle", "https://a.de", "de", null, start - i * 60_000) },
+            titles.map { ArticleSection(it, section.id) },
+        )
+    }
+
+    private fun gone(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty() }
+
+    @Test fun `Filter einer Sparte zeigen nur Passendes`() {
+        store(Section.DEUTSCHLAND, "Bundestag beschließt Wahlrecht", "Heidelberg baut Straßenbahn")
+        show()
+        tab(Section.DEUTSCHLAND).performScrollTo().performClick()
+        waitFor("Heidelberg baut Straßenbahn")
+        compose.onNodeWithText("Bund").performClick()
+        gone("Heidelberg baut Straßenbahn")
+        waitFor("Bundestag beschließt Wahlrecht")
+        compose.onNodeWithText("Alle").performClick()
+        waitFor("Heidelberg baut Straßenbahn")
+    }
+
+    @Test fun `Alle anzeigen springt in die Sparte, die Zurück-Taste führt zur Startseite`() {
+        store(Section.WIRTSCHAFT, "Zinsen steigen", "Börse schließt fester", "Ölpreis fällt", "Dollar gibt nach")
+        show()
+        waitFor("Das Wichtigste heute")
+        compose.onNode(page).performScrollToNode(hasContentDescription("Alle anzeigen: Wirtschaft"))
+        compose.onNodeWithContentDescription("Alle anzeigen: Wirtschaft").performClick()
+        compose.waitForIdle()
+        tab(Section.WIRTSCHAFT).assertIsSelected()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        tab(Section.HEUTE).assertIsSelected()
+    }
+
+    @Test fun `ein Punkt zeigt Neues, verschwindet nach dem Besuch und stört nie in Only Good News`() {
+        store(Section.KI, "Neues Sprachmodell")
+        show()
+        val dot = hasText(Section.KI.title) and isTab and hasContentDescription("neue Meldungen")
+        fun dots(n: Int) = compose.waitUntil(10_000) { compose.onAllNodes(dot).fetchSemanticsNodes().size == n }
+        dots(1)
+        tab(Section.GOOD_NEWS).performClick(); dots(0)
+        tab(Section.HEUTE).performClick(); dots(1)
+        tab(Section.KI).performScrollTo().performClick()
+        waitFor("Neues Sprachmodell")
+        // Diese Bedingung fragt nicht die Oberfläche ab, deshalb muss sie den Hauptthread selbst weiterlaufen lassen.
+        compose.waitUntil(10_000) { compose.waitForIdle(); runBlocking { settings.visited.first().getValue(Section.KI).isNotEmpty() } }
+        tab(Section.HEUTE).performScrollTo().performClick(); dots(0)
+        store(Section.KI, "Regeln für Chatbots"); dots(1)
+    }
+
+    @Test fun `jede Sparte merkt sich ihre Scrollposition`() {
+        store(Section.USA, *"Abend Berg Chor Dach Ernte Feder Garten Hafen Insel Jubel Kabel Lampe".split(' ').map { "$it: $it-Bericht aus $it-Stadt" }.toTypedArray())
+        show()
+        tab(Section.USA).performScrollTo().performClick()
+        waitFor("Abend: Abend-Bericht aus Abend-Stadt")
+        val last = "Lampe: Lampe-Bericht aus Lampe-Stadt"
+        compose.onNode(page).performScrollToNode(hasText(last))
+        tab(Section.HEUTE).performScrollTo().performClick()
+        compose.waitForIdle()
+        tab(Section.USA).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(last).assertIsDisplayed()
+    }
+
     @Test fun `Download wartet auf WLAN und lässt sich über Mobilfunk starten`() {
         pack.result = PackState.WaitingForWifi(52_000_000)
-        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))
+        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)
         compose.setContent { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
         viewModel.translate()
         waitFor("Sprachpakete fehlen noch")
@@ -165,7 +267,7 @@ class NavigationTest {
     }
 
     @Test fun `Fortschritt und Fehler beim Laden der Sprachpakete werden angezeigt`() {
-        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))
+        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)
         compose.setContent { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
         for (done in listOf(0L, 12_000_000L, 53_000_000L)) {
             pack.state.value = PackState.Downloading(done, 52_000_000)
@@ -178,8 +280,8 @@ class NavigationTest {
         compose.waitUntil(10_000) { pack.released }
     }
 
-    @Test fun `Bildschirmfotos mit echten Nachrichten`() {
-        assumeTrue(System.getenv("LIVE") == "1")
+    @Test fun `echte Nachrichten laden`() {
+        assumeTrue(live)
         val summary = runBlocking { repository.refresh() }
         println("Abruf: $summary")
         // ENGINE_CMD ist ein Programm, das Zeilen „Sprache, Tab, Text“ übersetzt. Die Umgebung von Android gibt es hier nicht.
@@ -207,15 +309,40 @@ class NavigationTest {
                 )
             }
         }
-        show(repository)
-        waitFor(Section.NBA.title)
+        photos()
+    }
+
+    @Test fun `Bildschirmfotos der gespeicherten Ausgabe`() {
+        assumeTrue(shots && !live)
+        photos()
+    }
+
+    private fun photos() {
+        var night by mutableStateOf(false)
+        var font by mutableStateOf(1f)
+        val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)
+        compose.setContent {
+            val configuration = Configuration(LocalConfiguration.current).apply { uiMode = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO }
+            CompositionLocalProvider(LocalConfiguration provides configuration, LocalDensity provides Density(LocalDensity.current.density, font)) { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
+        }
+        waitFor("Das Wichtigste heute")
         shot("heute")
-        for (s in listOf(Section.GOOD_NEWS, Section.TIEFGANG)) {
+        fun scroll(name: String, target: SemanticsMatcher) {
+            compose.onNode(page).performScrollToNode(target)
+            shot(name)
+        }
+        for ((name, text) in listOf("heute2" to "Lakers", "heute3" to Section.SCHWEIZ.title, "heute4" to "Zum Nachdenken", "heute5" to "Das war’s für heute"))
+            if (runCatching { scroll(name, hasText(text) and hasClickAction().not()) }.isFailure) println("Nicht gefunden: $text")
+        for (s in listOf(Section.GOOD_NEWS, Section.NBA, Section.DEUTSCHLAND, Section.FUSSBALL, Section.TIEFGANG, Section.VIDEOS)) {
             tab(s).performScrollTo().performClick()
             shot(s.id)
         }
-        compose.onNodeWithText("Einstellungen").performClick()
-        shot("quellen")
+        night = true
+        tab(Section.NBA).performScrollTo().performClick(); shot("dunkel-nba")
+        tab(Section.GOOD_NEWS).performScrollTo().performClick(); shot("dunkel-goodnews")
+        tab(Section.HEUTE).performScrollTo().performClick(); shot("dunkel-heute")
+        night = false; font = 1.6f
+        tab(Section.SCHWEIZ).performScrollTo().performClick(); shot("grosse-schrift")
     }
 
     private fun shot(name: String) {

@@ -237,4 +237,20 @@ class NewsRepositoryTest {
         for (address in listOf("netzpolitik.org", "https://www.volksverpetzer.de", "https://www.youtube.com/@mailab", "https://www.youtube.com/channel/UCv1WDP5EiipMQ__C4Cg6aow", "example.org"))
             println("$address -> " + when (val r = repository().findFeed(address)) { is FoundFeed.Found -> "${r.source} ${r.newest}"; is FoundFeed.Failed -> r.reason })
     }
+
+    @Test fun `ein Logo an jedem Beitrag gilt nicht als Bild`() = runBlocking {
+        fun pictured(title: String, link: String, image: String) = "<item><title>$title</title><link>$link</link><enclosure url=\"$image\" type=\"image/jpeg\"/><pubDate>$today</pubDate></item>"
+        serve("/a" to rss(
+            pictured("Zinsen steigen", "https://a.de/1", "https://a.de/logo.jpg"), pictured("Moore trocknen", "https://a.de/2", "https://a.de/logo.jpg"),
+            pictured("Rente bleibt", "https://a.de/3", "https://a.de/logo.jpg"), pictured("Wölfe wandern", "https://a.de/4", "https://a.de/wolf.jpg"),
+        ))
+        val repo = repository(source("a", Section.TIEFGANG))
+        repo.refresh()
+        assertEquals(listOf("https://a.de/wolf.jpg"), repo.edition().first().articles.values.mapNotNull { it.imageUrl })
+    }
+
+    @Test fun `das Alter der Ausgabe steht in Worten da`() {
+        fun age(d: Duration) = de.morgennews.ui.Formats.age(start.toEpochMilli(), start + d)
+        assertEquals(listOf("1 Minute", "59 Minuten", "1 Stunde", "47 Stunden", "3 Tage"), listOf(Duration.ZERO, Duration.ofMinutes(59), Duration.ofMinutes(61), Duration.ofHours(47), Duration.ofHours(80)).map(::age))
+    }
 }

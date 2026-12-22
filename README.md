@@ -19,6 +19,7 @@ Native Android-App mit deutschsprachiger Morgenausgabe. Kein Server, kein Konto,
 ```
 
 Mit `LIVE=1` rufen die Tests zusätzlich alle echten Feeds ab und legen Bildschirmfotos unter `app/build/screenshots` ab.
+Die Ausgabe bleibt in `app/build/ausgabe.db`. Mit `SHOTS=1` und `--tests '*Bildschirmfotos*'` entstehen daraus neue Bildschirmfotos ohne erneuten Abruf.
 
 `StartProbe` startet auf einem Gerät oder Emulator die echte App und öffnet die Sparten (legt dabei Testmeldungen an). `./gradlew :app:lintDebug` und
 `animalsnifferMain` (läuft vor jedem `:core:test`) finden Aufrufe, die es auf älteren Android-Versionen nicht gibt.
@@ -31,6 +32,16 @@ Mit `LIVE=1` rufen die Tests zusätzlich alle echten Feeds ab und legen Bildschi
 
 Alles läuft auf dem Gerät. Zum Nachlesen einer echten Ausgabe mit allen Punkten: zuerst die App-Tests mit `LIVE=1` und `ENGINE_CMD`
 laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `core/build/ausgabe.txt`.
+
+## Oberfläche
+
+- `ui/Theme.kt`: Farben und Schrift; `ContrastTest` prüft jede Kombination aus Schrift und Grund auf mindestens 4,5:1
+- `ui/Articles.kt`: Karten in vier Größen, Bilder, Menü je Meldung
+- `ui/NewsScreen.kt`: Spartenmenü, Startseite und Spartenseiten; die Filter stehen in `core/.../SectionFilter.kt`
+- `Pictures.kt`: Bildspeicher (höchstens 150 MB) und Vorabladen ohne Mobilfunk
+- `data/Settings.kt`: merkt sich je Sparte, was beim letzten Besuch dort stand (Punkte im Menü)
+
+Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Logo und wird nicht gezeigt.
 
 ## Only Good News
 

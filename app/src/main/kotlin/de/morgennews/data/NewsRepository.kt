@@ -24,6 +24,7 @@ import de.morgennews.core.SectionRouter
 import de.morgennews.core.Source
 import de.morgennews.core.SourceCatalog
 import de.morgennews.core.Story
+import de.morgennews.core.Teaser
 import de.morgennews.core.Voice
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -105,7 +106,8 @@ class NewsRepository(
         launch {
             combine(dao.readable(), dao.feedStates(), choices) { rows, states, choices -> Triple(rows, states.mapNotNull { it.lastSuccess }.maxOrNull(), choices) }
                 .conflate()
-                .map { (rows, last, choices) ->
+                .map { (stored, last, choices) ->
+                    val rows = withoutLogos(stored)
                     articles.value = rows.associate { it.article.id to it.article }
                     val now = last ?: clock.millis()
                     rows.map { newsItem(it, choices, now) } to now
@@ -124,6 +126,12 @@ class NewsRepository(
             ShownEdition(shown.edition.without(rejected.mapTo(HashSet()) { it.articleId }), shown.articles + latest)
         }.collect { send(it) }
     }.flowOn(Dispatchers.Default)
+
+    /** Manche Quellen hängen an jeden Beitrag dasselbe Logo. Das ist kein Bild zur Meldung. */
+    private fun withoutLogos(rows: List<ArticleWithSections>): List<ArticleWithSections> {
+        val uses = rows.groupingBy { it.article.sourceUrl to it.article.imageUrl }.eachCount()
+        return rows.map { row -> if (row.article.imageUrl == null || uses.getValue(row.article.sourceUrl to row.article.imageUrl) < LOGO_USES) row else row.copy(article = row.article.copy(imageUrl = null, imageCredit = null)) }
+    }
 
     private fun Edition.without(rejected: Set<String>): Edition {
         if (rejected.isEmpty()) return this
@@ -261,7 +269,7 @@ class NewsRepository(
             articles += Article(
                 id = id, link = item.link, title = item.title,
                 // Videobeschreibungen bestehen meist aus Eigenwerbung und Links.
-                teaser = item.teaser.takeUnless { source.isVideo },
+                teaser = item.teaser.takeUnless { source.isVideo }?.let { Teaser.clean(it, item.title, source.name) },
                 imageUrl = item.imageUrl, imageCredit = item.imageCredit, author = item.author,
                 sourceName = source.name, sourceUrl = source.url, language = LanguageGuess.actual(source.language, item.title, item.teaser),
                 videoId = item.videoId, published = published, isOpinion = Opinion.isOpinion(item),
@@ -281,6 +289,7 @@ class NewsRepository(
     }
 
     companion object {
+        private const val LOGO_USES = 3
         private val LANGUAGES = setOf("de", "en", "es")
         private val tracking = Regex("^(utm_\\w+|at_\\w+|wt_\\w+|xtor|ref|cmp|fbclid)=", RegexOption.IGNORE_CASE)
 

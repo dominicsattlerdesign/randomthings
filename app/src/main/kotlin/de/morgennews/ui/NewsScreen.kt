@@ -1,40 +1,70 @@
 package de.morgennews.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.morgennews.Pictures
+import de.morgennews.R
 import de.morgennews.core.Section
+import de.morgennews.core.SectionFilter
 import de.morgennews.core.Story
 import de.morgennews.data.Article
 import de.morgennews.data.ShownEdition
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,7 +74,18 @@ fun NewsScreen(viewModel: NewsViewModel) {
     val pager = rememberPagerState { sections.size }
     val scope = rememberCoroutineScope()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
-    val accent = sections[pager.currentPage].accent
+    val current = sections[pager.currentPage]
+    val accent by animateColorAsState(current.accent, label = "Kennfarbe")
+    val unseen by viewModel.unseen.collectAsStateWithLifecycle()
+    val shown by viewModel.edition.collectAsStateWithLifecycle()
+    val show: (Section) -> Unit = { scope.launch { pager.animateScrollToPage(sections.indexOf(it)) } }
+    BackHandler(enabled = pager.currentPage != 0) { show(Section.HEUTE) }
+    LaunchedEffect(pager.settledPage, shown?.edition) {
+        val edition = shown?.edition ?: return@LaunchedEffect
+        delay(1_500)
+        viewModel.markVisited(sections[pager.settledPage], edition)
+    }
+    PrefetchPictures(shown)
 
     Column(Modifier.fillMaxSize()) {
         PrimaryScrollableTabRow(
@@ -63,10 +104,13 @@ fun NewsScreen(viewModel: NewsViewModel) {
                 val selected = index == pager.currentPage
                 Tab(
                     selected = selected,
-                    onClick = { scope.launch { pager.animateScrollToPage(index) } },
+                    onClick = { show(section) },
                     selectedContentColor = accent,
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text(section.title, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) },
+                    text = {
+                        // In „Only Good News“ soll nichts zu anderen Nachrichten locken, deshalb verschwinden die Punkte dort.
+                        TabLabel(section.title, selected, if (section in unseen && !selected && current != Section.GOOD_NEWS) section.accent else null)
+                    },
                 )
             }
         }
@@ -74,9 +118,33 @@ fun NewsScreen(viewModel: NewsViewModel) {
             RejectionNotice(viewModel, Modifier.align(Alignment.BottomCenter).zIndex(1f))
             HorizontalPager(pager, Modifier.fillMaxSize(), key = { sections[it].id }) { page ->
                 val section = sections[page]
-                if (section == Section.HEUTE) TodayPage(viewModel) else SectionPage(viewModel, section)
+                if (section == Section.HEUTE) TodayPage(viewModel, show) else SectionPage(viewModel, section)
             }
         }
+    }
+}
+
+@Composable
+private fun TabLabel(title: String, selected: Boolean, dot: Color?) {
+    Row(verticalAlignment = Alignment.Top) {
+        Text(title, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+        Box(Modifier.padding(start = 3.dp).size(6.dp).background(dot ?: Color.Transparent, CircleShape).semantics { if (dot != null) contentDescription = "neue Meldungen" })
+    }
+}
+
+/** Hebt die Bilder der Startseite und den Anfang jeder Sparte für später auf. */
+@Composable
+private fun PrefetchPictures(shown: ShownEdition?) {
+    val context = LocalContext.current
+    val urls = remember(shown?.edition) {
+        shown?.let { s ->
+            val e = s.edition
+            (e.top + e.lakers + e.today.values.flatten() + e.sections.values.flatMap { it.take(6) }).mapNotNullTo(LinkedHashSet()) { s.articles[it.lead.id]?.imageUrl }
+        }
+    }
+    LaunchedEffect(urls) {
+        delay(5_000)
+        urls?.let { Pictures.prefetch(context, it) }
     }
 }
 
@@ -112,59 +180,114 @@ private fun SectionPage(viewModel: NewsViewModel, section: Section) {
         }
     } else if (section == Section.GOOD_NEWS) GoodNewsPage(list, shown.articles, viewModel)
     else if (section == Section.TIEFGANG) DepthPage(list, shown.articles, viewModel)
-    else StoryList(list, shown.articles, section.accent, viewModel.translationCredit, viewModel::toggleSaved)
+    else FilteredPage(section, shown, viewModel)
 }
 
-/** Startseite mit fertiger Auswahl. Gestaltung, Lakers-Karte und „Alle anzeigen“ folgen in Schritt 6. */
+/** Hauptmeldung groß, darunter bis zu 20 weitere, je nach Sparte mit Filtern. */
 @Composable
-private fun TodayPage(viewModel: NewsViewModel) {
-    val lastUpdate by viewModel.lastUpdate.collectAsStateWithLifecycle()
-    val offline by viewModel.offline.collectAsStateWithLifecycle()
-    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
-    val open = rememberArticleOpener()
-    val shown by viewModel.edition.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(Formats.today(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                val stand = lastUpdate?.let { "Stand: ${Formats.moment(it)}" }
-                Text(
-                    when {
-                        offline -> "Keine Verbindung. " + (stand ?: "Noch keine Ausgabe gespeichert.")
-                        stand != null -> stand
-                        refreshing -> "Erste Ausgabe wird geladen …"
-                        else -> "Noch keine Ausgabe. Ziehe nach unten zum Laden."
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+private fun FilteredPage(section: Section, shown: ShownEdition, viewModel: NewsViewModel) {
+    var filter by rememberSaveable { mutableStateOf<SectionFilter?>(null) }
+    val actions = rememberArticleActions(viewModel)
+    val list = rememberLazyListState()
+    val accent = section.accent
+    val filters = remember(section) { SectionFilter.of(section) }
+    val stories = filter?.let { shown.edition.filtered[it].orEmpty() } ?: shown.edition.sections.getValue(section)
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item(key = "filter") { if (filters.isNotEmpty()) TopicChips(filters, filter, { it.title }, accent) { filter = it } }
+        if (stories.isEmpty()) item(key = "leer") { Hint("Dazu gibt es gerade nichts", "Unter „Alle“ findest du die übrigen Meldungen.") }
+        itemsIndexed(stories, key = { _, story -> story.lead.id }) { index, story ->
+            PaperCard(Modifier.animateItem()) { StoryView(story, shown.articles, accent, actions, if (index == 0) ArticleSize.LARGE else ArticleSize.LIST) }
         }
+    }
+}
+
+/** Startseite: in etwa drei Minuten durchgelesen, mit einem klaren Ende. */
+@Composable
+private fun TodayPage(viewModel: NewsViewModel, onShowAll: (Section) -> Unit) {
+    val shown by viewModel.edition.collectAsStateWithLifecycle()
+    val actions = rememberArticleActions(viewModel)
+    LazyColumn(Modifier.fillMaxSize(), rememberLazyListState(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item(key = "kopf") { TodayHeader(viewModel) }
         item(key = "absturz") { CrashNotice() }
         item(key = "uebersetzung") { TranslationNotice(viewModel) }
         val current = shown ?: return@LazyColumn
         val edition = current.edition
-        stories("Das Wichtigste heute", null, edition.top, current, viewModel, open)
-        for (section in Section.entries - Section.TIEFGANG - Section.GOOD_NEWS) stories(section.title, section, edition.today[section].orEmpty(), current, viewModel, open)
-        stories("Zum Nachdenken", Section.TIEFGANG, edition.today[Section.TIEFGANG].orEmpty(), current, viewModel, open)
-        edition.today[Section.GOOD_NEWS]?.firstOrNull()?.let { story ->
-            item(key = "titel-goodnews") { SectionTitle("Good News des Tages", Section.GOOD_NEWS) }
-            item(key = "goodnews-${story.lead.id}") {
-                GoodNewsCard(story, current.articles, viewModel.translationCredit, open, viewModel::toggleSaved, viewModel::rejectGoodNews, Modifier.padding(vertical = 12.dp))
-            }
+        val articles = current.articles
+        edition.top.firstOrNull()?.let { first ->
+            item(key = "titel-top") { SectionTitle("Das Wichtigste heute", Section.HEUTE.accent) }
+            item(key = "top") { PaperCard { StoryView(first, articles, first.section.accent, actions, ArticleSize.LARGE, showSection = true) } }
         }
-        if (edition.top.isNotEmpty()) item(key = "ende") { Hint("Das war’s für heute", "Mehr findest du in den Sparten.") }
+        if (edition.top.size > 1) item(key = "weitere") { StoryBlock(edition.top.drop(1), articles, actions, Modifier.padding(top = 12.dp), showSection = true) }
+        if (edition.lakers.isNotEmpty()) {
+            item(key = "titel-lakers") { SectionTitle("Lakers", Section.NBA.accent, mark = LakersGold) }
+            item(key = "lakers") { StoryBlock(edition.lakers, articles, actions, line = LakersGold) }
+        }
+        for (section in Section.entries - Section.TIEFGANG - Section.GOOD_NEWS) {
+            val stories = edition.today[section].orEmpty()
+            if (stories.isEmpty()) continue
+            item(key = "titel-${section.id}") { SectionTitle(section.title, section.accent) { onShowAll(section) } }
+            item(key = section.id) { StoryBlock(stories, articles, actions) }
+        }
+        edition.today[Section.TIEFGANG]?.firstOrNull()?.let { story ->
+            item(key = "titel-tiefgang") { SectionTitle("Zum Nachdenken", Section.TIEFGANG.accent) { onShowAll(Section.TIEFGANG) } }
+            item(key = "tiefgang") { PaperCard { StoryView(story, articles, story.section.accent, actions) } }
+        }
+        edition.today[Section.GOOD_NEWS]?.firstOrNull()?.let { story ->
+            item(key = "titel-goodnews") { SectionTitle("Good News des Tages", Section.GOOD_NEWS.accent) { onShowAll(Section.GOOD_NEWS) } }
+            item(key = "goodnews") { GoodNewsCard(story, articles, actions, viewModel::rejectGoodNews) }
+        }
+        if (edition.top.isNotEmpty()) item(key = "ende") { TheEnd() }
     }
 }
 
 @Composable
-private fun SectionTitle(title: String, section: Section) {
-    Text(title, Modifier.padding(start = 16.dp, top = 20.dp), color = section.accent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+private fun TodayHeader(viewModel: NewsViewModel) {
+    val lastUpdate by viewModel.lastUpdate.collectAsStateWithLifecycle()
+    val offline by viewModel.offline.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
+        Text(Formats.today(), style = MaterialTheme.typography.headlineMedium)
+        val stand = lastUpdate?.let { "Stand: ${Formats.moment(it)}" }
+        if (offline) Surface(Modifier.fillMaxWidth().padding(top = 8.dp), RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+            Column(Modifier.padding(12.dp)) {
+                Text("Keine Verbindung", fontWeight = FontWeight.SemiBold)
+                Text(lastUpdate?.let { "Du liest die letzte Ausgabe. Sie ist ${Formats.age(it)} alt (${Formats.moment(it)})." } ?: "Noch keine Ausgabe gespeichert.", style = MaterialTheme.typography.bodyMedium)
+            }
+        } else Text(
+            stand ?: if (refreshing) "Erste Ausgabe wird geladen …" else "Noch keine Ausgabe. Ziehe nach unten zum Laden.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
-private fun LazyListScope.stories(title: String, section: Section?, stories: List<Story>, shown: ShownEdition, viewModel: NewsViewModel, open: (Article) -> Unit) {
-    if (stories.isEmpty()) return
-    item(key = "titel-$title") { SectionTitle(title, section ?: Section.HEUTE) }
-    items(stories, key = { "$title-${it.lead.id}" }) { story ->
-        StoryRow(story, shown.articles, story.section.accent, viewModel.translationCredit, open, viewModel::toggleSaved, showSection = section == null)
+/** Mehrere knappe Meldungen auf einer Karte. Nur die erste hat einen Anriss, damit die Startseite in etwa drei Minuten gelesen ist. */
+@Composable
+private fun StoryBlock(stories: List<Story>, articles: Map<String, Article>, actions: ArticleActions, modifier: Modifier = Modifier, showSection: Boolean = false, line: Color? = null) {
+    PaperCard(modifier) {
+        Column {
+            line?.let { Box(Modifier.fillMaxWidth().height(4.dp).background(it)) }
+            stories.forEachIndexed { index, story ->
+                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                key(story.lead.id) { StoryView(story, articles, story.section.accent, actions, if (index == 0) ArticleSize.COMPACT else ArticleSize.HEADLINE, showSection) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String, accent: Color, mark: Color = accent, onShowAll: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 8.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(width = 4.dp, height = 22.dp).background(mark, RoundedCornerShape(2.dp)))
+        Text(title, Modifier.weight(1f).padding(start = 10.dp).semantics { heading() }, color = accent, style = MaterialTheme.typography.titleLarge)
+        onShowAll?.let { TextButton(onClick = it, Modifier.semantics { contentDescription = "Alle anzeigen: $title" }) { Text("Alle anzeigen", color = accent) } }
+    }
+}
+
+@Composable
+private fun TheEnd() {
+    Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(painterResource(R.drawable.ic_sunrise), contentDescription = null, Modifier.size(40.dp), tint = Section.HEUTE.accent)
+        Text("Das war’s für heute", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleLarge)
+        Text("Hab einen guten Tag.", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

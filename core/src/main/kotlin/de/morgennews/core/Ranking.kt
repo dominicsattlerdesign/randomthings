@@ -31,7 +31,15 @@ data class Story(
 }
 
 /** Eine fertige Ausgabe. */
-data class Edition(val top: List<Story>, val today: Map<Section, List<Story>>, val sections: Map<Section, List<Story>>)
+data class Edition(
+    val top: List<Story>,
+    val today: Map<Section, List<Story>>,
+    val sections: Map<Section, List<Story>>,
+    /** Neueste Lakers-Meldungen für die Karte auf der Startseite. */
+    val lakers: List<Story> = emptyList(),
+    /** Die Spartenseiten bei gewähltem Filter. Auch für sie gelten die Regeln gegen die Bubble. */
+    val filtered: Map<SectionFilter, List<Story>> = emptyMap(),
+)
 
 data class RankingSettings(
     val focusStrength: FocusStrength = FocusStrength.LEICHT,
@@ -53,6 +61,9 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         val news = sections.filterKeys { it in WEIGHTS }
         val top = top(news.values.flatten())
         val used = top.flatMapTo(HashSet()) { story -> story.items.map { it.id } }
+        val lakers = sections.getValue(Section.NBA)
+            .filter { s -> SectionFilter.LAKERS.matches(s.lead) && !s.lead.isVideo && s.items.none { it.id in used } && s.points.none { it.value < 0 } }
+            .take(LAKERS_CARD).onEach { s -> s.items.mapTo(used) { it.id } }
         val today = LinkedHashMap<Section, List<Story>>()
         // Gewichtige Sparten dürfen zuerst wählen, denn auf der Startseite steht jedes Ereignis nur einmal.
         for (section in WEIGHTS.keys.sortedByDescending { WEIGHTS.getValue(it) } + Section.TIEFGANG + Section.GOOD_NEWS) {
@@ -63,7 +74,7 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
             today[section] = shortlist(choice, section, limit)
                 .onEach { s -> s.items.mapTo(used) { it.id } }
         }
-        return Edition(top, today, sections)
+        return Edition(top, today, sections, lakers, SectionFilter.entries.associateWith { filtered(it, groups, now) })
     }
 
     /** Verschiedene Quellen zuerst. In Politiksparten trägt höchstens die Hälfte den Schwerpunkt-Bonus. */
@@ -124,14 +135,23 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         return arrange(capBonus(scored), section)
     }
 
+    /** Ein Filter lässt wenig übrig, deshalb gilt hier immer das weiteste Zeitfenster. */
+    private fun filtered(filter: SectionFilter, groups: List<List<NewsItem>>, now: Long): List<Story> {
+        val section = filter.section
+        val scored = groups.filter { g -> g.any { section in it.sections && filter.matches(it) } }.mapNotNull { score(it, section, now, steps(section).last()) }
+        return arrange(capBonus(scored), section)
+    }
+
     /** 24 Stunden; hat eine Sparte zu wenig, reicht das Fenster weiter zurück. */
     private fun window(section: Section, groups: List<List<NewsItem>>, now: Long): Int {
-        val steps = when (section) {
-            Section.TIEFGANG -> listOf(14 * 24)
-            Section.ENERGIE -> listOf(24, 48, 72)
-            else -> listOf(24, 48)
-        }
+        val steps = steps(section)
         return steps.firstOrNull { h -> groups.count { g -> now - newest(g, section) <= h * HOUR } >= ENOUGH } ?: steps.last()
+    }
+
+    private fun steps(section: Section) = when (section) {
+        Section.TIEFGANG -> listOf(14 * 24)
+        Section.ENERGIE -> listOf(24, 48, 72)
+        else -> listOf(24, 48)
     }
 
     private fun newest(group: List<NewsItem>, section: Section) = group.filter { section in it.sections }.maxOf { it.published }
@@ -185,9 +205,9 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
 
     /** Lakers, Baden-Württemberg und Energie. */
     private fun special(section: Section, items: List<NewsItem>): Points? = when (section) {
-        Section.NBA -> if (items.any { LAKERS.containsMatchIn(it.title) }) Points("Lakers", 18) else null
-        Section.DEUTSCHLAND -> if (items.any { it.lean != Lean.AMTLICH && BW.containsMatchIn("${it.title}. ${it.teaser.orEmpty()}") || BW.containsMatchIn(it.title) || it.source in BW_SOURCES }) Points("Baden-Württemberg", 14) else null
-        Section.ENERGIE -> if (items.any { ENERGY.containsMatchIn(it.title) || it.source in ENERGY_SOURCES }) Points("Schwerpunkt Energie", 12) else null
+        Section.NBA -> if (items.any { Subjects.lakers.containsMatchIn(it.title) }) Points("Lakers", 18) else null
+        Section.DEUTSCHLAND -> if (items.any(Subjects::isBadenWuerttemberg)) Points("Baden-Württemberg", 14) else null
+        Section.ENERGIE -> if (items.any(Subjects::isEnergy)) Points("Schwerpunkt Energie", 12) else null
         else -> null
     }
 
@@ -301,23 +321,12 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         private const val FIRST = 10
         private const val TOP = 5
         private const val PAGE = 21
+        private const val LAKERS_CARD = 3
         /** Diese Seiten haben Themenfilter und brauchen deshalb mehr Auswahl. */
         private const val LONG_PAGE = 60
         private const val GOOD_FRESH = 48
         private const val GOOD_MIN = 5
         private val ORDER = compareByDescending<Story> { it.score }.thenByDescending { it.lead.published }
-
-        private val LAKERS = wordPattern("Lakers*,Dončić*,Doncic*,LeBron*,Reaves*,Redick*,Pelinka*,Ayton*".split(','))
-        private val BW = wordPattern(
-            "Baden-Württemberg*,baden-württemberg*,Südwesten,Stuttgart*,Karlsruhe*,Mannheim*,Freiburg*,Heidelberg*,Ulm,Ulmer*,Heilbronn*,Pforzheim*,Reutlingen*,Tübingen*,Konstanz*,Bodensee*,Schwarzwald*,Schwäbisch*,Ludwigsburg*,Esslingen*,Göppingen*,Özdemir*,Hagel,Kretschmann*"
-                .split(','),
-        )
-        private val BW_SOURCES = setOf("tagesschau Baden-Württemberg", "SWR Aktuell BW")
-        private val ENERGY = wordPattern(
-            ("*energie*,*strom,*stromnetz*,*strompreis*,Strom*,Solar*,*solar*,Photovoltaik*,PV-*,PV,Wind*,Offshore*,Batterie*,*batterie*,*speicher*,Netzausbau*,Wasserstoff*,Wärmepumpe*,E-Auto*,Elektroauto*,E-Mobilität*," +
-                "Ladesäule*,Ladeinfra*,Geothermie*,Kernkraft*,Atomkraft*,Fusion*,Kernfusion*,Kraftwerk*,*kraftwerk*,Fernwärme*,Biogas*,Gigawatt,Megawatt,Photovoltaik-*").split(','),
-        )
-        private val ENERGY_SOURCES = setOf("pv magazine Deutschland", "Solarserver", "Renewable Energy Industry")
 
         private val STATES = wordPattern(
             ("Bayern,Bayerns,bayerisch*,Bayerisch*,Söder,Sachsen*,sächsisch*,Hessen*,hessisch*,Hamburg*,Nordrhein-Westfalen*,NRW*,Niedersachsen*,niedersächsisch*,Thüringen*,thüringisch*,Thüringer*,Brandenburg*," +
@@ -326,6 +335,6 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         private val STATE_POLITICS = wordPattern("Landtag*,Landesregierung*,Ministerpräsident*,Landesminister*,Kultusminister*,Innenminister*,Senat,Senator*,Senats*,Abgeordnetenhaus*,Bürgerschaft*,Landeschef*,Landesverband*,Bürgermeister*,Kommunalwahl*,Staatskanzlei*".split(','))
         private val NATIONAL = wordPattern("Bund,Bundes*,bundes*,Deutschland*,deutschlandweit*,Kanzler*,Merz,Länder,Karlsruhe,AfD*,Landtagswahl*,Verfassungsschutz*".split(','))
         internal fun onlyOtherState(text: String) =
-            STATES.containsMatchIn(text) && STATE_POLITICS.containsMatchIn(text) && !NATIONAL.containsMatchIn(text) && !BW.containsMatchIn(text)
+            STATES.containsMatchIn(text) && STATE_POLITICS.containsMatchIn(text) && !NATIONAL.containsMatchIn(text) && !Subjects.badenWuerttemberg.containsMatchIn(text)
     }
 }

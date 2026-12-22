@@ -11,7 +11,6 @@ import de.morgennews.data.ArticleSection
 import de.morgennews.data.NewsDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -54,10 +53,16 @@ class StartProbe {
         find("Analyse · 12 Min. Lesezeit")
     }
 
+    /** Während die Leiste rollt, kann ein eben gefundener Reiter schon veraltet sein. Dann wird er neu gesucht. */
     private fun click(text: String) {
-        var node: AccessibilityNodeInfo? = find(text, exact = true)
-        while (node != null && !node.isClickable) node = node.parent
-        assertTrue("„$text“ lässt sich nicht antippen", node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true)
+        repeat(20) { attempt ->
+            var node: AccessibilityNodeInfo? = find(text, exact = true)
+            while (node != null && !node.isClickable) node = node.parent
+            if (node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return
+            android.util.Log.i("StartProbe", "„$text“ Versuch ${attempt + 1}: antippbar=${node != null}")
+            Thread.sleep(500)
+        }
+        throw AssertionError("„$text“ lässt sich nicht antippen")
     }
 
     private fun find(text: String, exact: Boolean = false): AccessibilityNodeInfo {

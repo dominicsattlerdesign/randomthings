@@ -1,5 +1,7 @@
 package de.morgennews.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -28,6 +30,7 @@ private enum class Area(val label: String, val icon: Int) {
 @Composable
 fun MorgenNewsRoot(viewModel: NewsViewModel) {
     var area by rememberSaveable { mutableStateOf(Area.NEWS) }
+    BackHandler(enabled = area != Area.NEWS) { area = Area.NEWS }
     val holder = rememberSaveableStateHolder()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -43,18 +46,18 @@ fun MorgenNewsRoot(viewModel: NewsViewModel) {
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            holder.SaveableStateProvider(area.name) {
-                when (area) {
+            Crossfade(area, label = "Bereich") { shown -> holder.SaveableStateProvider(shown.name) { Column {
+                when (shown) {
                     Area.NEWS -> NewsScreen(viewModel)
                     Area.SAVED -> {
                         val saved by viewModel.saved.collectAsStateWithLifecycle()
                         ScreenTitle("Gemerkt")
                         if (saved.isEmpty()) Hint("Noch nichts gemerkt", "Tippe bei einer Meldung auf das Lesezeichen, dann findest du sie hier wieder.")
-                        else ArticleList(saved, accent = MaterialTheme.colorScheme.primary, credit = viewModel.translationCredit, onToggleSaved = viewModel::toggleSaved)
+                        else ArticleList(saved, accent = MaterialTheme.colorScheme.primary, rememberArticleActions(viewModel))
                     }
                     Area.SETTINGS -> SourceStatusScreen(viewModel)
                 }
-            }
+            } } }
         }
     }
 }

@@ -1,4 +1,7 @@
 <resources>
-    <style name="Theme.MorgenNews" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.MorgenNews" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
     <color name="icon_background">#2F4858</color>
+    <color name="window">#FAF8F4</color>
 </resources>

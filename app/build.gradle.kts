@@ -12,8 +12,8 @@ android {
         applicationId = "de.morgennews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.6.1"
+        versionCode = 8
+        versionName = "0.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
@@ -29,6 +29,7 @@ android {
         unitTests.all {
             it.maxHeapSize = "3g"
             it.inputs.property("live", providers.environmentVariable("LIVE").orElse("0"))
+            it.inputs.property("shots", providers.environmentVariable("SHOTS").orElse("0"))
             it.testLogging.showStandardStreams = true
         }
     }
@@ -48,6 +49,7 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+    implementation(libs.datastore)
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)

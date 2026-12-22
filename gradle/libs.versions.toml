@@ -1,0 +1,35 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+ksp = "2.3.16"
+composeBom = "2026.12.00"
+room = "2.8.5"
+coroutines = "1.10.2"
+
+[libraries]
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+activity-compose = "androidx.activity:activity-compose:1.13.1"
+lifecycle-viewmodel-compose = "androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1"
+lifecycle-runtime-compose = "androidx.lifecycle:lifecycle-runtime-compose:2.11.1"
+core-ktx = "androidx.core:core-ktx:1.20.0"
+browser = "androidx.browser:browser:1.10.0"
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+okhttp = "com.squareup.okhttp3:okhttp:5.5.1"
+coil-compose = "io.coil-kt.coil3:coil-compose:3.7.0"
+coil-okhttp = "io.coil-kt.coil3:coil-network-okhttp:3.7.0"
+coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+junit = "junit:junit:4.13.2"
+robolectric = "org.robolectric:robolectric:4.18.1"
+mockwebserver = "com.squareup.okhttp3:mockwebserver3:5.5.1"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

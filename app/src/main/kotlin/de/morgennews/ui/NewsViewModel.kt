@@ -1,0 +1,66 @@
+package de.morgennews.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import de.morgennews.core.Section
+import de.morgennews.core.Source
+import de.morgennews.data.Article
+import de.morgennews.data.FeedState
+import de.morgennews.data.NewsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class NewsViewModel(private val repository: NewsRepository) : ViewModel() {
+    private val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing
+
+    /** Nach einem Abruf, bei dem keine einzige Quelle erreichbar war. */
+    private val _offline = MutableStateFlow(false)
+    val offline: StateFlow<Boolean> = _offline
+
+    val sources: List<Source> = repository.sources
+    val saved: StateFlow<List<Article>> = repository.saved.asState(emptyList())
+    val feedStates: StateFlow<Map<String, FeedState>> = repository.feedStates.map { s -> s.associateBy { it.url } }.asState(emptyMap())
+    val lastUpdate: StateFlow<Long?> = repository.feedStates.map { s -> s.mapNotNull { it.lastSuccess }.maxOrNull() }.asState(null)
+
+    private val sections = mutableMapOf<Section, StateFlow<List<Article>?>>()
+
+    /** `null`, solange die Datenbank noch nicht geantwortet hat. */
+    fun section(section: Section): StateFlow<List<Article>?> =
+        sections.getOrPut(section) { repository.section(section).map { it as List<Article>? }.asState(null) }
+
+    fun refresh() {
+        if (!_refreshing.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launch {
+            try {
+                _offline.value = repository.refresh().succeeded == 0
+            } finally {
+                _refreshing.value = false
+            }
+        }
+    }
+
+    /** Beim Öffnen nur abrufen, wenn der letzte Versuch eine Weile her ist. */
+    fun refreshIfStale() {
+        viewModelScope.launch {
+            val last = repository.feedStates.first().maxOfOrNull { it.lastAttempt } ?: 0
+            if (System.currentTimeMillis() - last > STALE_MILLIS) refresh()
+        }
+    }
+
+    fun toggleSaved(article: Article) {
+        viewModelScope.launch { repository.setSaved(article.id, !article.saved) }
+    }
+
+    private fun <T> kotlinx.coroutines.flow.Flow<T>.asState(initial: T) =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    private companion object {
+        const val STALE_MILLIS = 30 * 60 * 1000L
+    }
+}

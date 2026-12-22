@@ -1,0 +1,116 @@
+package de.morgennews.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import coil3.compose.AsyncImage
+import de.morgennews.R
+import de.morgennews.data.Article
+
+/** Artikel im Custom Tab öffnen, Videos direkt in der YouTube-App oder im Browser. */
+@Composable
+fun rememberArticleOpener(): (Article) -> Unit {
+    val context = LocalContext.current
+    return remember(context) {
+        { article ->
+            try {
+                if (article.videoId != null) context.startActivity(Intent(Intent.ACTION_VIEW, article.link.toUri()))
+                else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, article.link.toUri())
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, "Auf dem Gerät ist kein Browser installiert", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+}
+
+@Composable
+fun ArticleList(articles: List<Article>, accent: Color, onToggleSaved: (Article) -> Unit) {
+    val open = rememberArticleOpener()
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(articles, key = { it.id }) { article ->
+            ArticleRow(article, accent, open, onToggleSaved)
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+@Composable
+fun ArticleRow(article: Article, accent: Color, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onOpen(article) }.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(article.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            article.teaser?.let {
+                Text(
+                    it, Modifier.padding(top = 4.dp), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    listOfNotNull(if (article.videoId != null) "Video" else null, article.sourceName, Formats.moment(article.published)).joinToString(" · "),
+                    Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                IconButton(onClick = { onToggleSaved(article) }) {
+                    Icon(
+                        painterResource(if (article.saved) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark),
+                        contentDescription = if (article.saved) "Nicht mehr merken" else "Merken",
+                        tint = if (article.saved) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        article.imageUrl?.let {
+            AsyncImage(
+                it, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.padding(end = 8.dp).size(88.dp).clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.12f)),
+            )
+        }
+    }
+}
+
+@Composable
+fun ScreenTitle(text: String) {
+    Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+}
+
+@Composable
+fun Hint(title: String, text: String) {
+    Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

@@ -56,7 +56,6 @@ Stand: 22.12.2026, alle Werte aus echten Abrufen mit `tools/feedcheck/feedcheck.
 | Quelle | Sprache | Ausrichtung | Einträge | Letzte 24 h | Letzte 14 Tage | Mit Bild |
 |---|---|---|---|---|---|---|
 | [SRF International](https://www.srf.ch/news/bnf/rss/1922) | de | mitte | 60 | 16 | 60 | 60 |
-| [NPR Politics](https://feeds.npr.org/1014/rss.xml) | en | mitte | 10 | 10 | 10 | 10 |
 | [BBC US & Canada](https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml) | en | mitte | 21 | 10 | 21 | 21 |
 | [Reason](https://reason.com/feed/) | en | konservativ-liberal | 48 | 20 | 48 | 30 |
 
@@ -140,7 +139,7 @@ Feeds im Muster `playlist_id=UULF…`: nur ganze Videos, keine Shorts.
 
 ## Noch unbestätigt
 
-Siehe `tools/feedcheck/am_handy_pruefen.tsv`. Diese Quellen waren aus der Entwicklungsumgebung nicht abrufbar.
+Siehe `core/src/main/resources/feeds/am_handy_pruefen.tsv`. Diese Quellen waren aus der Entwicklungsumgebung nicht abrufbar.
 
 ## Aussortiert
 

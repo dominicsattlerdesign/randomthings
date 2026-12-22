@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.MorgenNews" parent="android:Theme.Material.Light.NoActionBar" />
+    <color name="icon_background">#2F4858</color>
+</resources>

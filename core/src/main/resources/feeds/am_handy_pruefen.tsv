@@ -1,4 +1,4 @@
-# Von der Entwicklungsumgebung aus nicht testbar (Netzwerkfilter) bzw. dort abgewiesen (Positive News: HTTP 403).
+# Von der Entwicklungsumgebung aus nicht testbar (Netzwerkfilter) bzw. dort abgewiesen (Positive News und NPR: HTTP 403).
 # Die App prüft sie beim ersten Start; bis dahin gelten sie als unbestätigt. Adressen für SWR und WELT sind Vermutungen.
 deutschland	tagesschau Inland	de	mitte	https://www.tagesschau.de/inland/index~rss2.xml
 deutschland	tagesschau Innenpolitik	de	mitte	https://www.tagesschau.de/inland/innenpolitik/index~rss2.xml
@@ -12,3 +12,4 @@ energie	tagesschau Wissen	de	mitte	https://www.tagesschau.de/wissen/index~rss2.x
 wirtschaft	tagesschau Konjunktur	de	mitte	https://www.tagesschau.de/wirtschaft/konjunktur/index~rss2.xml
 fussball	Guardian Football	en	-	https://www.theguardian.com/football/rss
 goodnews	Positive News	en	-	https://www.positive.news/feed
+usa	NPR Politics	en	mitte	https://feeds.npr.org/1014/rss.xml

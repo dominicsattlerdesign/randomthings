@@ -99,6 +99,10 @@ class TranslationTest {
         assertEquals("DEPORTIVO ALAVÉS 2 - 0 ELCHE CF | Highlights LALIGA EA SPORTS", translate(none, "DEPORTIVO ALAVÉS 2 - 0 ELCHE CF | RESUMEN LALIGA EA SPORTS", football, from = "es"))
     }
 
+    @Test fun `im Fußball heißen goals Tore`() {
+        assertEquals("TORE IN WENIGER ALS 60 SEKUNDEN", translate({ _, _ -> "ZIELE IN WENIGER ALS 60 SEKUNDEN" }, "GOALS IN UNDER 60 SECONDS", setOf(Section.FUSSBALL)))
+    }
+
     @Test fun `durchgehende Großbuchstaben werden aufgelöst`() {
         fun quiet(text: String) = Glossary.default.withoutShouting(text, "en", setOf("alle"))
         assertEquals("Schalke finally scores at home!", quiet("SCHALKE FINALLY SCORES AT HOME!"))

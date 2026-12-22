@@ -30,3 +30,4 @@ alle	nachher	\bAI\b	KI
 alle	nachher	\bKünstliche-Intelligenz-	KI-
 fussball	nachher	(?<![\p{L}-])Ziel(?= von)	Tor
 fussball	nachher	(?<![\p{L}-])Ziele(?= (?:von|des Wochenendes|de[rs] \d))	Tore
+fussball	nachher	(?<![\p{L}-])ZIELE(?![\p{L}-])	TORE

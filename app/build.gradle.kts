@@ -12,10 +12,8 @@ android {
         applicationId = "de.morgennews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.3"
-        // Echte Geräte sind arm64; -Pemulator ergänzt die Bibliotheken für den Emulator.
-        ndk { abiFilters += listOfNotNull("arm64-v8a", if (providers.gradleProperty("emulator").isPresent) "x86_64" else null) }
+        versionCode = 3
+        versionName = "0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
@@ -51,9 +49,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
     implementation(libs.coroutines.core)
-    implementation(libs.coroutines.play.services)
-    implementation(libs.mlkit.translate)
-    implementation(libs.mlkit.language.id)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.junit)

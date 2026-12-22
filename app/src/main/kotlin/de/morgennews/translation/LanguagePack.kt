@@ -8,26 +8,28 @@ sealed interface PackState {
     data object Unknown : PackState
     data object Missing : PackState
     /** Der Download beginnt, sobald WLAN da ist. */
-    data class WaitingForWifi(val done: Int, val total: Int) : PackState
-    data class Downloading(val done: Int, val total: Int) : PackState
+    data class WaitingForWifi(val missingBytes: Long) : PackState
+    data class Downloading(val doneBytes: Long, val totalBytes: Long) : PackState
     data object Ready : PackState
     data object Failed : PackState
+    /** Dem Gerät fehlt ein Bestandteil, ohne den das Programm nicht läuft. */
+    data object Unsupported : PackState
 }
+
+/** Das Übersetzungsprogramm läuft nicht. Das liegt nicht an der einzelnen Meldung, sie bleibt für später stehen. */
+class TranslatorUnavailable(cause: Throwable) : Exception(cause)
 
 /** Übersetzungsprogramm samt seinen Sprachpaketen. Wer den Übersetzer austauscht, liefert eine neue Fassung hiervon. */
 interface LanguagePack : TranslationEngine {
-    /** Steht laut Vorgabe des Anbieters direkt an jeder übersetzten Meldung. */
-    val credit: String
+    /** Name des Anbieters, falls er direkt an jeder übersetzten Meldung stehen muss. */
+    val credit: String?
 
-    /** Pflichthinweis des Anbieters, steht in den Einstellungen. */
+    /** Herkunft und Lizenz des Übersetzers, steht in den Einstellungen. */
     val legalNotice: String
     val state: StateFlow<PackState>
 
     /** Lädt fehlende Sprachpakete. Kehrt zurück, wenn alles da ist oder der Download gescheitert ist. */
     suspend fun prepare(languages: Set<String>, allowMobileData: Boolean)
-
-    /** Erkennt die Sprache eigener Feeds; `null`, wenn sie unklar ist. */
-    suspend fun detectLanguage(text: String): String?
 
     /** Gibt den Arbeitsspeicher der Sprachmodelle wieder frei. */
     fun release()

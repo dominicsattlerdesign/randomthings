@@ -91,6 +91,24 @@ class TranslationTest {
         assertEquals("Lakers win again in overtime tonight", plain("Lakers win again in overtime tonight", Section.NBA))
     }
 
+    @Test fun `Spielpaarungen und Spieltage bleiben ohne Übersetzer verständlich`() {
+        val none = TranslationEngine { text, _ -> error("nicht nötig: $text") }
+        val football = setOf(Section.FUSSBALL)
+        assertEquals("FC BAYERN - WERDER BREMEN | Highlights | 14. Spieltag – Bundesliga", translate(none, "FC BAYERN - WERDER BREMEN | Highlights | Matchday 14 – Bundesliga", football))
+        assertEquals("SCHALKE 04 - BORUSSIA M'GLADBACH", translate(none, "SCHALKE 04 - BORUSSIA M'GLADBACH", football))
+        assertEquals("DEPORTIVO ALAVÉS 2 - 0 ELCHE CF | Highlights LALIGA EA SPORTS", translate(none, "DEPORTIVO ALAVÉS 2 - 0 ELCHE CF | RESUMEN LALIGA EA SPORTS", football, from = "es"))
+    }
+
+    @Test fun `durchgehende Großbuchstaben werden aufgelöst`() {
+        fun quiet(text: String) = Glossary.default.withoutShouting(text, "en", setOf("alle"))
+        assertEquals("Schalke finally scores at home!", quiet("SCHALKE FINALLY SCORES AT HOME!"))
+        assertEquals("Last minute-Decision in derby!", quiet("LAST MINUTE-Decision IN DERBY!"))
+    }
+
+    @Test fun `spanische Namen werden mitten im Satz erkannt`() {
+        assertEquals(listOf("Jauregizar"), names("¡Golazo de Jauregizar en España!", Section.FUSSBALL, language = "es"))
+    }
+
     @Test fun `Basketballbegriffe klingen wie bei deutschen Fans`() {
         fun after(text: String) = Glossary.default.afterTranslation(text, Glossary.areasOf(nba))
         assertEquals("Trade-Deadline: Sieg in Overtime", after("Handelsschluss: Sieg in Überstunden"))
@@ -101,6 +119,22 @@ class TranslationTest {
     @Test fun `Deutsches bleibt unverändert und eigene Namen lassen sich ergänzen`() {
         assertEquals("Die Heat gewinnen", translate({ _, _ -> error("nicht nötig") }, "Die Heat gewinnen", from = "de"))
         assertEquals(listOf("Rising Sun"), Glossary(listOf("Rising Sun")).namesIn("the Rising Sun shines", "en", setOf("alle")).map { it.text })
+    }
+
+    @Test fun `erkennt die Sprache an kleinen Wörtern`() {
+        assertEquals("de", LanguageGuess.of("Bundesrat stimmt dem Gesetz zu"))
+        assertEquals("en", LanguageGuess.of("The Senate votes on the bill"))
+        assertEquals("es", LanguageGuess.of("El gol de la jornada en el último minuto"))
+        assertEquals("fr", LanguageGuess.of("Le gouvernement est contre une hausse des prix"))
+        assertNull(LanguageGuess.of("Lakers Pacers 112:98"))
+    }
+
+    @Test fun `Übersetzungswege führen direkt oder über Englisch ins Deutsche`() {
+        assertEquals(listOf("en-de"), ModelFile.route("en"))
+        assertEquals(listOf("es-en", "en-de"), ModelFile.route("es"))
+        assertNull(ModelFile.route("fi"))
+        val languages = SourceCatalog.all.map { it.language }.toSet() - "de"
+        assertTrue(languages.all { ModelFile.route(it) != null })
     }
 
     /**

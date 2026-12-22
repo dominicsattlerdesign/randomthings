@@ -106,7 +106,7 @@ class NavigationTest {
     }
 
     @Test fun `Download wartet auf WLAN und lässt sich über Mobilfunk starten`() {
-        pack.result = PackState.WaitingForWifi(0, 2)
+        pack.result = PackState.WaitingForWifi(52_000_000)
         val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))
         compose.setContent { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
         viewModel.translate()
@@ -121,12 +121,21 @@ class NavigationTest {
         assumeTrue(System.getenv("LIVE") == "1")
         val summary = runBlocking { repository.refresh() }
         println("Abruf: $summary")
-        // Übersetzungen kommen aus einem Lauf von TranslationProbe, denn ML Kit läuft nur auf einem Gerät.
-        System.getenv("TRANSLATIONS")?.let { path ->
-            val german = File(path).readLines().map { it.split('\t') }.filter { it[1] != "VERWORFEN" }.associate { it[0] to it[1] }
+        // ENGINE_CMD ist ein Programm, das Zeilen „Sprache, Tab, Text“ übersetzt. Die Umgebung von Android gibt es hier nicht.
+        System.getenv("ENGINE_CMD")?.let { command ->
+            val process = ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+            val input = process.inputStream.bufferedReader()
+            val output = process.outputStream.bufferedWriter()
+            pack.translation = { text -> output.write("${pack.language}\t$text\n"); output.flush(); checkNotNull(input.readLine()) }
             runBlocking {
-                for (a in db.dao().untranslated(2, 10_000)) german[a.title]?.let { db.dao().setTranslation(a.id, a.title, a.teaser, it, null) }
+                val before = db.dao().untranslated(2, 10_000).size
+                val start = System.currentTimeMillis()
+                ArticleTranslator(db.dao(), pack, setOf("en", "es")).translatePending()
+                val failed = db.dao().untranslated(3, 10_000)
+                println("$before Meldungen, ${pack.requested.size} Durchläufe, ${(System.currentTimeMillis() - start) / 1000} s, ${failed.size} verworfen")
+                failed.forEach { println("  verworfen: ${it.sourceName}: ${it.title}") }
             }
+            process.destroy()
         }
         show()
         waitFor(Section.NBA.title)

@@ -35,7 +35,7 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
 
     val languagePack: StateFlow<PackState> = translator.pack.state
     val untranslated: StateFlow<Int> = translator.pending.asState(0)
-    val translationCredit: String = translator.pack.credit
+    val translationCredit: String? = translator.pack.credit
     val translationNotice: String = translator.pack.legalNotice
     private var translation: Job? = null
 

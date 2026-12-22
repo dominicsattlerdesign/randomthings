@@ -23,11 +23,19 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
     }
 
     private suspend fun translatePart(original: String, from: String, areas: Set<String>): String? {
-        if (original.none { it.isLetter() }) return original
+        if (original.none { it.isLetter() } || FIXTURE.matches(original)) return original
+        val shouting = original.none { it.isLowerCase() } && original.count { it.isWhitespace() } >= 2
+        // Im Englischen hilft das Wörterbuch beim Auflösen von Großbuchstaben, sonst gingen dabei unbekannte Namen verloren.
+        if (shouting && from == "en") translateText(glossary.withoutShouting(original, from, areas), from, areas)?.let { return it }
+        translateText(original, from, areas)?.let { return it }
+        return if (shouting && from != "en") translateText(glossary.withoutShouting(original, from, areas), from, areas) else null
+    }
+
+    private suspend fun translateText(original: String, from: String, areas: Set<String>): String? {
         val prepared = glossary.beforeTranslation(original, areas)
         val names = glossary.namesIn(prepared, from, areas)
         val source = if (from == "en") glossary.toSentenceCase(prepared, names) else prepared
-        if (isOnlyNames(source, names)) return original
+        if (isOnlyNames(source, names)) return source
 
         suspend fun attempt(replace: List<NameSpan>, pool: Int): Pair<String, List<NameSpan>> {
             val protected = NameProtector.protect(source, replace, pool)
@@ -48,7 +56,7 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
     private fun isOnlyNames(text: String, names: List<NameSpan>): Boolean {
         var rest = text
         for (name in names.sortedByDescending { it.start }) rest = rest.removeRange(name.start, name.end)
-        return rest.none { it.isLetter() }
+        return rest.replace(ALREADY_GERMAN, "").none { it.isLetter() }
     }
 
     private fun isPlausible(source: String, result: String): Boolean {
@@ -60,6 +68,9 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
     }
 
     private companion object {
+        /** Spielpaarung mit oder ohne Ergebnis: „FC BAYERN - WERDER BREMEN“, „GETAFE CF 1 - 0 LEVANTE UD“. */
+        val FIXTURE = Regex("[\\p{Lu}\\d][\\p{Lu}\\d.'’ ]* (?:\\d+ ?)?[-–:](?: ?\\d+)? [\\p{Lu}\\d][\\p{Lu}\\d.'’ ]*")
+        val ALREADY_GERMAN = Regex("\\bHighlights\\b|\\d+\\. Spieltag")
         val SEPARATOR = Regex("\\s+[|]\\s+")
         val WHITESPACE = Regex("\\s+")
         val GROUPING = Regex("(?<=\\d)[.,](?=\\d)")

@@ -59,7 +59,7 @@ fun rememberArticleOpener(): (Article) -> Unit {
 }
 
 @Composable
-fun ArticleList(articles: List<Article>, accent: Color, credit: String, onToggleSaved: (Article) -> Unit) {
+fun ArticleList(articles: List<Article>, accent: Color, credit: String?, onToggleSaved: (Article) -> Unit) {
     val open = rememberArticleOpener()
     LazyColumn(Modifier.fillMaxSize()) {
         items(articles, key = { it.id }) { article ->
@@ -70,7 +70,7 @@ fun ArticleList(articles: List<Article>, accent: Color, credit: String, onToggle
 }
 
 @Composable
-fun ArticleRow(article: Article, accent: Color, credit: String, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit) {
+fun ArticleRow(article: Article, accent: Color, credit: String?, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable { onOpen(article) }.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -92,7 +92,7 @@ fun ArticleRow(article: Article, accent: Color, credit: String, onOpen: (Article
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (article.isTranslated) {
-                        Text("Übersetzt · $credit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(listOfNotNull("Übersetzt", credit).joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             if (original) "Übersetzung zeigen" else "Original zeigen",
                             Modifier.clip(RoundedCornerShape(4.dp)).clickable { original = !original }.padding(vertical = 8.dp),

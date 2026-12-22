@@ -43,8 +43,8 @@ fun SourceStatusScreen(viewModel: NewsViewModel) {
         item {
             ScreenTitle("Übersetzung")
             Text(
-                "Fremdsprachige Meldungen übersetzt ein Programm von Google auf deinem Gerät. Die Texte verlassen es dabei nicht. " +
-                    "Beim Laden der Sprachpakete und für Programmeinstellungen nimmt das Programm Verbindung zu Google auf.",
+                "Fremdsprachige Meldungen übersetzt ein Programm von Mozilla auf deinem Gerät. Es hat keinen Zugriff auf das Internet. " +
+                    "Nur die Sprachpakete werden einmalig heruntergeladen.",
                 Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium,
             )
             Text(

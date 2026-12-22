@@ -1,6 +1,7 @@
 package de.morgennews.translation
 
 import de.morgennews.core.HeadlineTranslator
+import de.morgennews.core.LanguageGuess
 import de.morgennews.core.Section
 import de.morgennews.data.Article
 import de.morgennews.data.NewsDao
@@ -25,6 +26,8 @@ class ArticleTranslator(private val dao: NewsDao, val pack: LanguagePack, privat
                 if (batch.isEmpty()) break
                 for (article in batch) translate(article)
             }
+        } catch (_: TranslatorUnavailable) {
+            // Der nächste Durchlauf versucht es wieder.
         } finally {
             pack.release()
         }
@@ -33,7 +36,7 @@ class ArticleTranslator(private val dao: NewsDao, val pack: LanguagePack, privat
     private suspend fun translate(article: Article) {
         try {
             val language = if (article.language != UNKNOWN_LANGUAGE) article.language else {
-                val found = pack.detectLanguage(listOfNotNull(article.title, article.teaser).joinToString(". "))
+                val found = LanguageGuess.of(listOfNotNull(article.title, article.teaser).joinToString(". "))
                     ?: return dao.countFailedTranslation(article.id)
                 dao.setLanguage(article.id, found)
                 found
@@ -45,6 +48,8 @@ class ArticleTranslator(private val dao: NewsDao, val pack: LanguagePack, privat
             val teaser = article.teaser?.let { translator.translate(it, language, sections) }
             dao.setTranslation(article.id, article.title, article.teaser, title, teaser)
         } catch (e: CancellationException) {
+            throw e
+        } catch (e: TranslatorUnavailable) {
             throw e
         } catch (_: Exception) {
             dao.countFailedTranslation(article.id)

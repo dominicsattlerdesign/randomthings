@@ -38,6 +38,14 @@ class Glossary(extraNames: List<String> = emptyList()) {
         for (name in names) if (name.area in areas) {
             for (m in name.pattern.findAll(text)) add(NameSpan(m.range.first, m.range.last + 1, m.value, name.plural))
         }
+        // Spanisch schreibt mitten im Satz nur Namen groß.
+        if (language == "es") for (m in WORD.findAll(text)) {
+            val word = m.value
+            val start = m.range.first
+            if (word.length > 2 && word[0].isUpperCase() && word.any { it.isLowerCase() } && !beginsSentence(text, start) && !EnglishWords.isCapitalised(word)) {
+                add(NameSpan(start, m.range.last + 1, word, plural = false))
+            }
+        }
         if (language == "en") for (m in WORD.findAll(text)) {
             val word = m.value
             if (word.length > 2 && word[0].isUpperCase() && word.any { it.isLowerCase() } && !EnglishWords.isTranslatable(word)) {
@@ -59,20 +67,45 @@ class Glossary(extraNames: List<String> = emptyList()) {
         for (m in WORD.findAll(text)) {
             val start = m.range.first
             val word = m.value
-            val beginsSentence = text.substring(0, start).trimEnd(' ', '"', '“', '‘', '\'').let { it.isEmpty() || it.last() in ".:?!–—" }
             val inName = names.any { start in it.start until it.end }
             // Nach einem einzelnen Vornamen folgt oft der Nachname: „Andy Green“.
             val maybeSurname = word.length > 3 && names.any { it.end + 1 == start && text[it.end] == ' ' && !it.plural && ' ' !in it.text && it.text.any(Char::isLowerCase) }
-            if (beginsSentence || inName || maybeSurname || word.drop(1).any { it.isUpperCase() }) continue
+            if (beginsSentence(text, start) || inName || maybeSurname || word.drop(1).any { it.isUpperCase() }) continue
             if (word.length > 1 && !EnglishWords.isCapitalised(word)) out[start] = word[0].lowercaseChar()
         }
         return out.toString()
+    }
+
+    private fun beginsSentence(text: String, position: Int) =
+        text.substring(0, position).trimEnd(' ', '"', '“', '‘', '\'', '¡', '¿').let { before -> before.isEmpty() || before.last() in ".:?!–—" }
+
+    /** „SCHALKE FINALLY SCORES AT HOME!“ wird zu „Schalke finally scores at home!“. */
+    fun withoutShouting(text: String, language: String, areas: Set<String>): String {
+        val names = namesIn(text, "", areas)
+        return WORD.replace(text) { m ->
+            val word = m.value
+            val lower = word.lowercase()
+            val capital = lower.replaceFirstChar(Char::uppercase)
+            when {
+                word.any { it.isLowerCase() } -> word
+                // Kürzel wie „MVP“ bleiben, „LAKERS“ wird zu „Lakers“.
+                names.any { m.range.first in it.start until it.end } -> if (word.length <= 3) word else capital
+                beginsSentence(text, m.range.first) -> capital
+                lower in SHORT_WORDS -> lower
+                language == "en" && !EnglishWords.isTranslatable(word) -> if (word.length <= 3) word else capital
+                EnglishWords.isCapitalised(word) -> capital
+                else -> lower
+            }
+        }
     }
 
     companion object {
         val default by lazy { Glossary() }
 
         private val TRADE_COMPOUND = Regex("Trade-\\p{Ll}")
+
+        /** Das Wörterbuch beginnt erst bei drei Buchstaben. */
+        private val SHORT_WORDS = "a an as at be by do go he if in is it me my no of on or so to up we".split(' ').toSet()
 
         // „3D-printed“ beginnt mit einer Ziffer und ist kein Name.
         private val WORD = Regex("(?<![\\p{L}\\d'’])\\p{L}+")

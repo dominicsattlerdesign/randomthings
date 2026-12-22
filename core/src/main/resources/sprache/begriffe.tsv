@@ -19,6 +19,8 @@ nba	nachher	\bPrellball(?:er|s)?\b	Rebounds
 nba	nachher	\bGehalts(?:kappe|obergrenze)n?(?=\b|s)	Salary Cap
 nba	nachher	\bVollspiele? Highlights\b	Highlights
 fussball	vorher	\bfull match highlights\b	Highlights
+fussball	vorher	\bresumen\b(?! de\b)	Highlights
+fussball	vorher	^(?:MD|Matchday|Matchweek|Jornada) (\d+)(?=$| [–-] )	$1. Spieltag
 fussball	vorher	\btipped to replace\b	expected to replace
 fussball	vorher	\bcapped by\b	who has played for
 technik	vorher	\bblasts\b	sharply criticizes
@@ -26,3 +28,5 @@ technik	vorher	\bcalls out\b	criticizes
 alle	vorher	\bvows? to\b	promise to
 alle	nachher	\bAI\b	KI
 alle	nachher	\bKünstliche-Intelligenz-	KI-
+fussball	nachher	(?<![\p{L}-])Ziel(?= von)	Tor
+fussball	nachher	(?<![\p{L}-])Ziele(?= (?:von|des Wochenendes|de[rs] \d))	Tore

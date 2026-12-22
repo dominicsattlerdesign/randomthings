@@ -10,6 +10,7 @@ import de.morgennews.data.ArticleSection
 import de.morgennews.data.NewsDatabase
 import de.morgennews.translation.ArticleTranslator
 import de.morgennews.translation.PackState
+import de.morgennews.translation.TranslatorUnavailable
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -83,6 +84,17 @@ class ArticleTranslatorTest {
         assertTrue(shown().isEmpty())
     }
 
+    @Test fun `startet der Übersetzer nicht, bleiben die Meldungen für später stehen`() = runBlocking {
+        store("Heat win tonight")
+        val working = pack.translation
+        pack.translation = { throw TranslatorUnavailable(RuntimeException("kaputt")) }
+        repeat(3) { run() }
+        assertEquals(0, db.dao().untranslated(2, 10).single().translationTries)
+        pack.translation = working
+        run()
+        assertEquals("Heat gewinnen heute Abend", shown().single().shownTitle)
+    }
+
     @Test fun `misslungener Anriss bleibt weg statt englisch zu erscheinen`() = runBlocking {
         store("Heat win tonight", "This text stays in English here"); run()
         assertNull(shown().single().shownTeaser)
@@ -112,10 +124,9 @@ class ArticleTranslatorTest {
     }
 
     @Test fun `erkennt die Sprache eigener Feeds`() = runBlocking {
-        store("Heat win tonight", language = "auto", id = "en"); run()
-        pack.language = "de"
-        store("Die Heat gewinnen", language = "auto", id = "de"); run()
+        store("The Heat win tonight", language = "auto", id = "en")
+        store("Die Heat gewinnen gegen die Lakers", language = "auto", id = "de"); run()
         assertEquals(setOf("en", "de"), shown().map { it.language }.toSet())
-        assertEquals(setOf("Heat gewinnen heute Abend", "Die Heat gewinnen"), shown().map { it.shownTitle }.toSet())
+        assertEquals(setOf("The Heat gewinnen heute Abend", "Die Heat gewinnen gegen die Lakers"), shown().map { it.shownTitle }.toSet())
     }
 }

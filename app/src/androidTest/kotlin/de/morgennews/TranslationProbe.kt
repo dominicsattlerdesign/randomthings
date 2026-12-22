@@ -5,7 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.morgennews.core.HeadlineTranslator
 import de.morgennews.core.SourceCatalog
 import de.morgennews.core.TranslationEngine
-import de.morgennews.translation.MlKitLanguagePack
+import de.morgennews.translation.MozillaLanguagePack
 import de.morgennews.translation.PackState
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -26,7 +26,7 @@ class TranslationProbe {
         assumeNotNull(path)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val rows = File(path!!).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        val pack = MlKitLanguagePack(context)
+        val pack = MozillaLanguagePack(context)
         pack.prepare(rows.map { it[0] }.toSet(), allowMobileData = false)
         assertEquals(PackState.Ready, pack.state.value)
         var calls = 0

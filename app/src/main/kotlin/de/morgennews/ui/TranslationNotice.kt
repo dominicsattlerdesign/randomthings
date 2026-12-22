@@ -25,16 +25,22 @@ fun TranslationNotice(viewModel: NewsViewModel) {
     when (val s = state) {
         is PackState.WaitingForWifi -> Notice(
             "Sprachpakete fehlen noch",
-            "Für die Übersetzung lädt die App einmalig rund ${(s.total - s.done) * PACK_MB} MB, sobald WLAN da ist. " +
+            "Für die Übersetzung lädt die App einmalig rund ${megabytes(s.missingBytes)} MB, sobald WLAN da ist. " +
                 "Danach übersetzt sie direkt auf dem Gerät. Bis dahin siehst du nur deutsche Meldungen.",
             action = "Jetzt über Mobilfunk laden" to viewModel::loadLanguagesOverMobileData,
         )
         is PackState.Downloading -> Notice(
-            "Sprachpaket ${s.done + 1} von ${s.total} wird geladen",
-            "Das passiert nur einmal. Danach übersetzt die App direkt auf dem Gerät.", loading = true,
+            "Sprachpakete werden geladen",
+            "${megabytes(s.doneBytes)} von ${megabytes(s.totalBytes)} MB. Das passiert nur einmal. Danach übersetzt die App direkt auf dem Gerät.",
+            loading = true, progress = s.doneBytes.toFloat() / s.totalBytes,
+        )
+        PackState.Unsupported -> Notice(
+            "Übersetzung nicht möglich",
+            "Aktualisiere im Play Store die App „Android System WebView“. Bis dahin siehst du nur deutsche Meldungen.",
+            action = "Erneut versuchen" to viewModel::translate,
         )
         PackState.Failed -> Notice(
-            "Sprachpakete konnten nicht geladen werden", "Bis dahin siehst du nur deutsche Meldungen.",
+            "Übersetzung klappt gerade nicht", "Vielleicht fehlt die Verbindung zum Laden der Sprachpakete. Neue fremdsprachige Meldungen erscheinen, sobald es wieder geht.",
             action = "Erneut versuchen" to viewModel::translate,
         )
         PackState.Ready -> if (pending > 0) Notice("Übersetzung läuft", if (pending == 1) "Noch 1 Meldung" else "Noch $pending Meldungen", loading = true)
@@ -43,15 +49,16 @@ fun TranslationNotice(viewModel: NewsViewModel) {
 }
 
 @Composable
-private fun Notice(title: String, text: String, loading: Boolean = false, action: Pair<String, () -> Unit>? = null) {
+private fun Notice(title: String, text: String, loading: Boolean = false, progress: Float? = null, action: Pair<String, () -> Unit>? = null) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(text, style = MaterialTheme.typography.bodyMedium)
-            if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
+            val bar = Modifier.fillMaxWidth().padding(top = 4.dp)
+            if (progress != null) LinearProgressIndicator({ progress }, bar) else if (loading) LinearProgressIndicator(bar)
             action?.let { (label, run) -> TextButton(onClick = run) { Text(label) } }
         }
     }
 }
 
-private const val PACK_MB = 36
+private fun megabytes(bytes: Long) = (bytes + 500_000) / 1_000_000

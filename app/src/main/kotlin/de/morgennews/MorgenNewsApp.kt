@@ -20,7 +20,7 @@ class MorgenNewsApp : Application() {
 
     /** Hier wird festgelegt, welches Übersetzungsprogramm die App benutzt. */
     val translator: ArticleTranslator by lazy {
-        val languages = repository.sources.map { it.language }.toSet() - "de" - ArticleTranslator.UNKNOWN_LANGUAGE
+        val languages = repository.builtIn.map { it.language }.toSet() - "de" - ArticleTranslator.UNKNOWN_LANGUAGE
         ArticleTranslator(dao, MozillaLanguagePack(this), languages)
     }
 }

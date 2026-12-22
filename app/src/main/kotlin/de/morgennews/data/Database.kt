@@ -2,6 +2,8 @@ package de.morgennews.data
 
 import android.content.Context
 import androidx.room.AutoMigration
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -41,6 +43,11 @@ data class Article(
     val teaserDe: String? = null,
     @ColumnInfo(defaultValue = "0") val translationTries: Int = 0,
     @ColumnInfo(defaultValue = "0") val isOpinion: Boolean = false,
+    /** Art und Lesezeit eines Beitrags in „Tiefgang“, soweit der Feed sie hergibt. */
+    val kind: String? = null,
+    val minutes: Int? = null,
+    /** Wann die Meldung zum ersten Mal zu sehen war. */
+    val seenAt: Long? = null,
 ) {
     val isTranslated: Boolean get() = language != "de" && titleDe != null
     val shownTitle: String get() = titleDe ?: title
@@ -65,6 +72,18 @@ data class FeedState(
     val itemCount: Int = 0,
     val error: String? = null,
 )
+
+/** Mit „Das ist keine Good News“ entfernt. Bleibt erhalten, wenn die Meldung selbst gelöscht ist, denn der Filter lernt daraus. */
+@Entity(tableName = "good_rejection")
+data class GoodRejection(@PrimaryKey val articleId: String, val title: String, val teaser: String?, val source: String, val language: String, val rejectedAt: Long)
+
+/** Eine Stimme aus „Tiefgang“, der der Nutzer folgt oder die er stummgeschaltet hat (siehe [de.morgennews.core.Voice]). */
+@Entity(tableName = "voice")
+data class VoiceChoice(@PrimaryKey val id: String, val muted: Boolean)
+
+/** Vom Nutzer hinzugefügte Quelle. */
+@Entity(tableName = "own_source")
+data class OwnSource(@PrimaryKey val url: String, val name: String, val language: String, val lean: String, val section: String, val isVideo: Boolean)
 
 @Dao
 abstract class NewsDao {
@@ -102,6 +121,51 @@ abstract class NewsDao {
     @Query("UPDATE article SET saved = :saved WHERE id = :id")
     abstract suspend fun setSaved(id: String, saved: Boolean)
 
+    @Query("UPDATE article SET seenAt = :now WHERE id IN (:ids) AND seenAt IS NULL")
+    abstract suspend fun setSeen(ids: Collection<String>, now: Long)
+
+    @Query("SELECT * FROM good_rejection ORDER BY rejectedAt DESC")
+    abstract fun rejections(): Flow<List<GoodRejection>>
+
+    @Upsert
+    abstract suspend fun put(rejection: GoodRejection)
+
+    @Query("DELETE FROM good_rejection WHERE articleId = :id")
+    abstract suspend fun dropRejection(id: String)
+
+    @Query("SELECT * FROM voice ORDER BY id")
+    abstract fun voices(): Flow<List<VoiceChoice>>
+
+    @Upsert
+    abstract suspend fun put(voice: VoiceChoice)
+
+    @Query("DELETE FROM voice WHERE id = :id")
+    abstract suspend fun dropVoice(id: String)
+
+    @Query("SELECT * FROM own_source ORDER BY name")
+    abstract fun ownSources(): Flow<List<OwnSource>>
+
+    @Upsert
+    abstract suspend fun put(source: OwnSource)
+
+    @Query("DELETE FROM own_source WHERE url = :url")
+    protected abstract suspend fun dropOwnSource(url: String)
+
+    @Query("DELETE FROM article_section WHERE articleId IN (SELECT id FROM article WHERE sourceUrl = :url)")
+    protected abstract suspend fun dropSectionsOf(url: String)
+
+    @Query("DELETE FROM feed_state WHERE url = :url")
+    protected abstract suspend fun dropFeedState(url: String)
+
+    /** Entfernt eine eigene Quelle samt ihren Meldungen. Gemerktes bleibt. */
+    @Transaction
+    open suspend fun removeOwnSource(url: String) {
+        dropOwnSource(url)
+        dropSectionsOf(url)
+        dropFeedState(url)
+        deleteUnused()
+    }
+
     @Query("SELECT * FROM feed_state")
     abstract fun feedStates(): Flow<List<FeedState>>
 
@@ -120,10 +184,10 @@ abstract class NewsDao {
             "titleDe = CASE WHEN title = :title AND teaser IS :teaser THEN titleDe END, " +
             "teaserDe = CASE WHEN title = :title AND teaser IS :teaser THEN teaserDe END, " +
             "translationTries = CASE WHEN title = :title AND teaser IS :teaser THEN translationTries ELSE 0 END, " +
-            "title = :title, teaser = :teaser, imageUrl = COALESCE(:imageUrl, imageUrl), isOpinion = :isOpinion, language = CASE WHEN language = 'de' THEN :language ELSE language END " +
+            "title = :title, teaser = :teaser, imageUrl = COALESCE(:imageUrl, imageUrl), isOpinion = :isOpinion, kind = :kind, minutes = :minutes, author = COALESCE(:author, author), language = CASE WHEN language = 'de' THEN :language ELSE language END " +
             "WHERE id = :id AND sourceUrl = :sourceUrl",
     )
-    abstract suspend fun refreshText(id: String, sourceUrl: String, title: String, teaser: String?, imageUrl: String?, isOpinion: Boolean, language: String)
+    abstract suspend fun refreshText(id: String, sourceUrl: String, title: String, teaser: String?, imageUrl: String?, isOpinion: Boolean, language: String, kind: String?, minutes: Int?, author: String?)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertSections(sections: List<ArticleSection>)
@@ -132,7 +196,7 @@ abstract class NewsDao {
     @Transaction
     open suspend fun store(articles: List<Article>, sections: List<ArticleSection>) {
         insertNew(articles)
-        for (a in articles) refreshText(a.id, a.sourceUrl, a.title, a.teaser, a.imageUrl, a.isOpinion, a.language)
+        for (a in articles) refreshText(a.id, a.sourceUrl, a.title, a.teaser, a.imageUrl, a.isOpinion, a.language, a.kind, a.minutes, a.author)
         insertSections(sections)
     }
 
@@ -144,12 +208,17 @@ abstract class NewsDao {
 }
 
 @Database(
-    entities = [Article::class, ArticleSection::class, FeedState::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    entities = [Article::class, ArticleSection::class, FeedState::class, GoodRejection::class, VoiceChoice::class, OwnSource::class],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4, spec = NewsDatabase.ReloadFeeds::class)],
 )
 abstract class NewsDatabase : RoomDatabase() {
     abstract fun dao(): NewsDao
+
+    /** Alle Feeds einmal ganz laden, damit auch vorhandene Beiträge Art und Lesezeit bekommen. */
+    class ReloadFeeds : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) = db.execSQL("UPDATE feed_state SET etag = NULL, lastModified = NULL")
+    }
 
     companion object {
         fun open(context: Context): NewsDatabase =

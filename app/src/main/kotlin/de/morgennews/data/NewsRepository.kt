@@ -1,19 +1,30 @@
 package de.morgennews.data
 
+import de.morgennews.core.Depth
+import de.morgennews.core.DepthKind
 import de.morgennews.core.Edition
+import de.morgennews.core.FeedAddress
 import de.morgennews.core.FeedFormatException
 import de.morgennews.core.FeedItem
 import de.morgennews.core.FeedParser
+import de.morgennews.core.GoodCandidate
+import de.morgennews.core.GoodNewsFilter
+import de.morgennews.core.GoodSources
+import de.morgennews.core.GoodTopic
 import de.morgennews.core.LanguageGuess
 import de.morgennews.core.Lean
 import de.morgennews.core.NewsItem
 import de.morgennews.core.Opinion
+import de.morgennews.core.ParsedFeed
+import de.morgennews.core.PatternGoodNewsFilter
 import de.morgennews.core.Paywall
 import de.morgennews.core.Ranking
 import de.morgennews.core.Section
 import de.morgennews.core.SectionRouter
 import de.morgennews.core.Source
 import de.morgennews.core.SourceCatalog
+import de.morgennews.core.Story
+import de.morgennews.core.Voice
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.UnknownHostException
@@ -32,6 +43,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -44,30 +56,59 @@ import kotlinx.coroutines.withContext
 /** Rangfolge samt den Meldungen, auf die sie verweist. */
 data class ShownEdition(val edition: Edition, val articles: Map<String, Article>)
 
+/** Ergebnis der Suche nach dem Feed einer Website oder eines Kanals. */
+sealed interface FoundFeed {
+    data class Found(val source: OwnSource, val newest: List<String>) : FoundFeed
+    data class Failed(val reason: String) : FoundFeed
+}
+
 data class RefreshSummary(val succeeded: Int, val failed: Int)
 
 class NewsRepository(
     private val dao: NewsDao,
     private val client: FeedClient,
-    val sources: List<Source> = SourceCatalog.all,
+    /** Die mitgelieferten Quellen. Eigene kommen über [sources] dazu. */
+    val builtIn: List<Source> = SourceCatalog.all,
     private val clock: Clock = Clock.systemUTC(),
+    /** Hier lässt sich ein anderer Filter einsetzen. Er bekommt alles, was der Nutzer abgelehnt hat. */
+    private val goodNewsFilter: (List<GoodCandidate>) -> GoodNewsFilter = ::PatternGoodNewsFilter,
 ) {
     private val refreshLock = Mutex()
 
     val feedStates: Flow<List<FeedState>> = dao.feedStates()
     val saved: Flow<List<Article>> = dao.saved()
 
-    private val byUrl = sources.associateBy { it.url }
+    val voices: Flow<List<VoiceChoice>> = dao.voices()
+    val ownSources: Flow<List<OwnSource>> = dao.ownSources()
+    val sources: Flow<List<Source>> = ownSources.map { own -> builtIn + own.mapNotNull(::asSource) }
+
+    private fun asSource(own: OwnSource) = Section.of(own.section)?.let { Source(own.name, own.url, own.language, Lean.of(own.lean), setOf(it), own.isVideo) }
+
+    /** Was der Nutzer selbst eingestellt hat und was die Ausgabe verändert. */
+    private class Choices(rejections: List<GoodRejection>, voices: List<VoiceChoice>, val sources: Map<String, Source>, filter: (List<GoodCandidate>) -> GoodNewsFilter) {
+        val rejected = rejections.mapTo(HashSet()) { it.articleId }
+        val followed = voices.filter { !it.muted }.mapTo(HashSet()) { it.id }
+        val muted = voices.filter { it.muted }.mapTo(HashSet()) { it.id }
+        val filter = filter(rejections.map { GoodCandidate(it.title, it.teaser, it.source, GoodSources.tier(it.source), it.language) })
+        /** Der Filter prüft jede Fassung einer Meldung nur einmal. */
+        val verdicts = HashMap<GoodCandidate, GoodTopic?>()
+    }
+
+    private val choices: Flow<Choices> = combine(dao.rejections().distinctUntilChanged(), dao.voices().distinctUntilChanged(), sources.distinctUntilChanged()) { rejections, voices, sources ->
+        Choices(rejections, voices, sources.associateBy { it.url }, goodNewsFilter)
+    }
 
     /** Die aktuelle Ausgabe. Das Merken einer Meldung ändert nichts an der Rangfolge und rechnet deshalb nicht neu. */
     fun edition(ranking: Ranking = Ranking()): Flow<ShownEdition> = channelFlow {
         val articles = MutableStateFlow<Map<String, Article>>(emptyMap())
         val editions = MutableStateFlow<ShownEdition?>(null)
         launch {
-            combine(dao.readable(), dao.feedStates()) { rows, states -> rows to states.mapNotNull { it.lastSuccess }.maxOrNull() }
-                .map { (rows, last) ->
+            combine(dao.readable(), dao.feedStates(), choices) { rows, states, choices -> Triple(rows, states.mapNotNull { it.lastSuccess }.maxOrNull(), choices) }
+                .conflate()
+                .map { (rows, last, choices) ->
                     articles.value = rows.associate { it.article.id to it.article }
-                    rows.map(::newsItem) to (last ?: clock.millis())
+                    val now = last ?: clock.millis()
+                    rows.map { newsItem(it, choices, now) } to now
                 }
                 .distinctUntilChanged()
                 // Beim Übersetzen ändert sich die Datenbank im Sekundentakt. Zwischenstände werden übersprungen.
@@ -78,24 +119,102 @@ class NewsRepository(
                     delay(1_000)
                 }
         }
-        combine(editions.filterNotNull(), articles) { shown, latest -> shown.copy(articles = shown.articles + latest) }.collect { send(it) }
+        combine(editions.filterNotNull(), articles, dao.rejections()) { shown, latest, rejected ->
+            // Ein Einspruch wirkt sofort, noch bevor neu gerechnet ist.
+            ShownEdition(shown.edition.without(rejected.mapTo(HashSet()) { it.articleId }), shown.articles + latest)
+        }.collect { send(it) }
     }.flowOn(Dispatchers.Default)
 
-    private fun newsItem(row: ArticleWithSections): NewsItem {
+    private fun Edition.without(rejected: Set<String>): Edition {
+        if (rejected.isEmpty()) return this
+        fun Map<Section, List<Story>>.cleaned() = mapValues { (section, stories) -> if (section == Section.GOOD_NEWS) stories.filter { it.lead.id !in rejected } else stories }
+        return copy(today = today.cleaned(), sections = sections.cleaned())
+    }
+
+    private fun newsItem(row: ArticleWithSections, choices: Choices, now: Long): NewsItem {
         val a = row.article
-        val source = byUrl[a.sourceUrl]
+        val source = choices.sources[a.sourceUrl]
+        val sections = row.sections.mapNotNullTo(LinkedHashSet()) { Section.of(it.section) }
+        val author = Depth.author(a.sourceName, a.author)
+        val voices = listOfNotNull(Voice.ofSource(a.sourceName), author?.let(Voice::ofAuthor))
+        if (voices.any { it in choices.muted }) sections -= Section.TIEFGANG
+        // Der Filter urteilt über das Original. Ein Übersetzungsfehler soll nichts durchlassen.
+        val goodTopic = if (Section.GOOD_NEWS !in sections || a.id in choices.rejected || a.videoId != null) null
+        else GoodCandidate(a.title, a.teaser, a.sourceName, GoodSources.tier(a.sourceName), a.language).let { c -> choices.verdicts.getOrPut(c) { choices.filter.judge(c).topic } }
         return NewsItem(
             id = a.id, title = a.shownTitle, teaser = a.shownTeaser, source = a.sourceName, publisher = source?.publisher ?: a.sourceName,
-            lean = source?.lean ?: Lean.KEINE, published = a.published, sections = row.sections.mapNotNullTo(LinkedHashSet()) { Section.of(it.section) },
+            lean = source?.lean ?: Lean.KEINE, published = a.published, sections = sections,
             link = a.link, isVideo = a.videoId != null, hasImage = a.imageUrl != null, isOpinion = a.isOpinion,
+            goodTopic = goodTopic, kind = DepthKind.of(a.kind), minutes = a.minutes, author = author,
+            // Was in der laufenden Ausgabe gelesen wird, bleibt bis zum nächsten Abruf stehen.
+            seen = a.seenAt != null && a.seenAt < now, followed = voices.any { it in choices.followed },
         )
     }
+
+    suspend fun markSeen(ids: Collection<String>) = dao.setSeen(ids, clock.millis())
+
+    /** „Das ist keine Good News“ */
+    suspend fun rejectGoodNews(article: Article) =
+        dao.put(GoodRejection(article.id, article.title, article.teaser, article.sourceName, article.language, clock.millis()))
+
+    suspend fun takeBackRejection(id: String) = dao.dropRejection(id)
+
+    /** @param muted `null` hebt die Wahl auf. */
+    suspend fun chooseVoice(id: String, muted: Boolean?) = if (muted == null) dao.dropVoice(id) else dao.put(VoiceChoice(id, muted))
+
+    /** Sucht den offiziellen Feed. Gespeichert wird erst mit [addSource]. */
+    suspend fun findFeed(input: String): FoundFeed = try {
+        withContext(Dispatchers.Default) { searchFeed(input) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        FoundFeed.Failed(if (e.message?.endsWith("Fehler 404") == true) "Diese Seite gibt es nicht. Stimmt die Adresse?" else describe(e) + ".")
+    }
+
+    private suspend fun searchFeed(input: String): FoundFeed {
+        val address = FeedAddress.normalize(input) ?: return FoundFeed.Failed("Das ist keine Internetadresse. Beispiel: www.beispiel.de")
+        val video = FeedAddress.isYouTube(address)
+        var candidates = if (video) FeedAddress.youTubeFeeds(address) else emptyList()
+        if (candidates.isEmpty()) {
+            val page = client.fetch(address, null, null) as? FetchResult.Loaded ?: return FoundFeed.Failed("Die Seite antwortet nicht.")
+            read(page)?.let { return found(address, it, video) }
+            val html = page.body.toString(Charsets.UTF_8)
+            candidates = if (video) FeedAddress.youTubeFeeds(page.url, html) else FeedAddress.candidates(page.url, html)
+        }
+        for (candidate in candidates.take(8)) {
+            val loaded = try { client.fetch(candidate, null, null) as? FetchResult.Loaded } catch (_: IOException) { null } ?: continue
+            read(loaded)?.let { return found(candidate, it, video) }
+        }
+        return FoundFeed.Failed(if (video) "Zu diesem Kanal habe ich keinen Feed gefunden. Am sichersten klappt die Adresse der Kanalseite." else "Diese Website bietet keinen lesbaren Feed an.")
+    }
+
+    private fun read(page: FetchResult.Loaded): ParsedFeed? =
+        try { FeedParser.parseFeed(page.body, page.charset).takeIf { it.items.isNotEmpty() } } catch (_: FeedFormatException) { null }
+
+    private suspend fun found(url: String, feed: ParsedFeed, video: Boolean): FoundFeed {
+        if (sources.first().any { it.url == url }) return FoundFeed.Failed("Diese Quelle ist schon dabei.")
+        if (feed.items.all(Paywall::isPaid)) return FoundFeed.Failed("Hier sind alle Beiträge kostenpflichtig.")
+        val language = LanguageGuess.of(feed.items.take(20).joinToString(". ") { "${it.title}. ${it.teaser.orEmpty()}" }) ?: "de"
+        if (language !in LANGUAGES) return FoundFeed.Failed("Diese Sprache kann die App noch nicht übersetzen. Möglich sind Deutsch, Englisch und Spanisch.")
+        // Bei einer Playlist nennt YouTube nur „Videos“, der Kanal steht als Autor an jedem Eintrag.
+        val name = (if (video) feed.items.firstNotNullOfOrNull { it.author } else null) ?: feed.title.ifBlank { url.substringAfter("://").substringBefore('/').removePrefix("www.") }
+        return FoundFeed.Found(OwnSource(url, name.take(60), language, Lean.KEINE.id, Section.TIEFGANG.id, video), feed.items.take(3).map { it.title })
+    }
+
+    /** Speichert die Quelle und ruft sie gleich ab. */
+    suspend fun addSource(own: OwnSource) {
+        dao.put(own)
+        asSource(own)?.let { refresh(it) }
+    }
+
+    suspend fun removeSource(url: String) = refreshLock.withLock { dao.removeOwnSource(url) }
 
     suspend fun setSaved(id: String, saved: Boolean) = dao.setSaved(id, saved)
 
     /** Ruft alle Quellen ab. Fällt eine aus, laufen die übrigen weiter. */
     suspend fun refresh(): RefreshSummary = refreshLock.withLock {
         val permits = Semaphore(8)
+        val sources = sources.first()
         val results = coroutineScope {
             sources.map { async { permits.withPermit { refresh(it) } } }.awaitAll()
         }
@@ -131,6 +250,8 @@ class NewsRepository(
         val articles = mutableListOf<Article>()
         val sections = mutableListOf<ArticleSection>()
         for (item in items) {
+            // Bei eigenen Quellen zeigt YouTube Shorts mit an, in „Tiefgang“ haben sie nichts verloren.
+            if (source.isVideo && "/shorts/" in item.link) continue
             if (Paywall.isPaid(item)) continue
             val published = minOf(item.published?.toEpochMilli() ?: now, now)
             val fitting = SectionRouter.sectionsFor(source, item)
@@ -144,6 +265,7 @@ class NewsRepository(
                 imageUrl = item.imageUrl, imageCredit = item.imageCredit, author = item.author,
                 sourceName = source.name, sourceUrl = source.url, language = LanguageGuess.actual(source.language, item.title, item.teaser),
                 videoId = item.videoId, published = published, isOpinion = Opinion.isOpinion(item),
+                kind = if (Section.TIEFGANG in fitting) Depth.kind(source.name, item)?.id else null, minutes = Depth.minutes(item.words),
             )
             fitting.mapTo(sections) { ArticleSection(id, it.id) }
         }
@@ -159,6 +281,7 @@ class NewsRepository(
     }
 
     companion object {
+        private val LANGUAGES = setOf("de", "en", "es")
         private val tracking = Regex("^(utm_\\w+|at_\\w+|wt_\\w+|xtor|ref|cmp|fbclid)=", RegexOption.IGNORE_CASE)
 
         fun articleId(link: String): String {

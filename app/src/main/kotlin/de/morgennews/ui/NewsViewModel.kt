@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import de.morgennews.core.Source
 import de.morgennews.data.Article
 import de.morgennews.data.FeedState
+import de.morgennews.data.FoundFeed
 import de.morgennews.data.NewsRepository
+import de.morgennews.data.OwnSource
 import de.morgennews.data.ShownEdition
+import de.morgennews.data.VoiceChoice
 import de.morgennews.translation.ArticleTranslator
 import de.morgennews.translation.PackState
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +31,13 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     private val _offline = MutableStateFlow(false)
     val offline: StateFlow<Boolean> = _offline
 
-    val sources: List<Source> = repository.sources
+    val sources: StateFlow<List<Source>> = repository.sources.asState(repository.builtIn)
+    val ownSources: StateFlow<List<OwnSource>> = repository.ownSources.asState(emptyList())
+    val voices: StateFlow<List<VoiceChoice>> = repository.voices.asState(emptyList())
+
+    /** Die zuletzt mit „Das ist keine Good News“ entfernte Meldung, solange der Hinweis dazu sichtbar ist. */
+    private val _rejected = MutableStateFlow<Article?>(null)
+    val rejected: StateFlow<Article?> = _rejected
     val saved: StateFlow<List<Article>> = repository.saved.asState(emptyList())
     val feedStates: StateFlow<Map<String, FeedState>> = repository.feedStates.map { s -> s.associateBy { it.url } }.asState(emptyMap())
     val lastUpdate: StateFlow<Long?> = repository.feedStates.map { s -> s.mapNotNull { it.lastSuccess }.maxOrNull() }.asState(null)
@@ -83,6 +92,36 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
 
     fun toggleSaved(article: Article) {
         viewModelScope.launch { repository.setSaved(article.id, !article.saved) }
+    }
+
+    fun markSeen(ids: Set<String>) {
+        viewModelScope.launch { repository.markSeen(ids) }
+    }
+
+    fun rejectGoodNews(article: Article) {
+        viewModelScope.launch {
+            repository.rejectGoodNews(article)
+            _rejected.value = article
+        }
+    }
+
+    fun rejectionShown(article: Article, takeBack: Boolean) {
+        _rejected.compareAndSet(article, null)
+        if (takeBack) viewModelScope.launch { repository.takeBackRejection(article.id) }
+    }
+
+    fun chooseVoice(id: String, muted: Boolean?) {
+        viewModelScope.launch { repository.chooseVoice(id, muted) }
+    }
+
+    suspend fun findFeed(address: String): FoundFeed = repository.findFeed(address)
+
+    fun addSource(source: OwnSource) {
+        viewModelScope.launch { repository.addSource(source); translate() }
+    }
+
+    fun removeSource(url: String) {
+        viewModelScope.launch { repository.removeSource(url) }
     }
 
     private fun <T> kotlinx.coroutines.flow.Flow<T>.asState(initial: T) =

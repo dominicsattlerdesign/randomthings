@@ -102,7 +102,7 @@ class ArticleTranslatorTest {
 
     @Test fun `Datenbank jeder Vorversion bleibt beim Update erhalten`() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        for (version in 1..2) {
+        for (version in 1..3) {
         context.deleteDatabase("news.db")
         val schema = JSONObject(File("schemas/de.morgennews.data.NewsDatabase/$version.json").readText()).getJSONObject("database")
         val file = context.getDatabasePath("news.db").apply { parentFile!!.mkdirs() }

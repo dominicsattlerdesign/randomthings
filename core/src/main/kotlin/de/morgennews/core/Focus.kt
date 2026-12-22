@@ -20,7 +20,7 @@ data class FocusTopic(val name: String, val sections: Set<Section>, val words: L
 
 /** Gründe, aus denen eine Meldung nach hinten rückt, etwa Werbung oder Wett-Tipps. */
 internal object Clutter {
-    private val rules = table("abzuege.tsv").map { (reason, pattern) -> reason to Regex("(?U)$pattern", RegexOption.IGNORE_CASE) }
+    private val rules = table("abzuege.tsv").map { (reason, pattern) -> reason to wordRegex(pattern) }
     fun of(title: String, link: String): String? =
         rules.firstOrNull { it.second.containsMatchIn(title) }?.first
             ?: when {
@@ -32,8 +32,8 @@ internal object Clutter {
 
 /** Meinungsbeiträge anhand der Angaben im Feed und der Adresse. */
 object Opinion {
-    private val label = Regex("(?U)^(meinung|kommentare?|kolumnen?|leitartikel|gastbeitr(ag|äge)|gastkommentar|essays?|glosse|opinions?|op-ed|commentary|debatte)$", RegexOption.IGNORE_CASE)
-    private val title = Regex("(?U)^(kommentar|meinung|kolumne|leitartikel|gastbeitrag|gastkommentar|essay|glosse|opinion)\\b\\s*(:|\\||–|-|zu\\b|zum\\b|zur\\b|über\\b)|[|–(]\\s*(kommentar|meinung|kolumne|gastkommentar|leitartikel)\\)?$", RegexOption.IGNORE_CASE)
+    private val label = wordRegex("^(meinung|kommentare?|kolumnen?|leitartikel|gastbeitr(ag|äge)|gastkommentar|essays?|glosse|opinions?|op-ed|commentary|debatte)$")
+    private val title = wordRegex("^(kommentar|meinung|kolumne|leitartikel|gastbeitrag|gastkommentar|essay|glosse|opinion)\\b\\s*(:|\\||–|-|zu\\b|zum\\b|zur\\b|über\\b)|[|–(]\\s*(kommentar|meinung|kolumne|gastkommentar|leitartikel)\\)?$")
     private val path = Regex("/(meinung|kommentare?|kolumnen?|opinion|debatte)/", RegexOption.IGNORE_CASE)
 
     fun isOpinion(item: FeedItem) =
@@ -48,3 +48,9 @@ internal fun wordPattern(words: List<String>): Regex {
     val parts = words.filter { it.isNotBlank() }.map { word -> word.split('*').joinToString("\\p{L}*") { Regex.escape(it) } }
     return if (parts.isEmpty()) Regex("(?!)") else Regex("(?<![\\p{L}\\d])(?:${parts.joinToString("|")})(?![\\p{L}\\d])")
 }
+
+/** Kennt diese Laufzeit den Schalter `(?U)`? Auf dem PC braucht ihn `\w` für Umlaute. Android lehnt ihn ab und kann Umlaute ohnehin. */
+private val unicodeSwitch = runCatching { Regex("(?U)a") }.isSuccess
+
+/** Ein Muster, in dem `\w` und `\b` auf dem Handy und in den Tests dieselben Buchstaben meinen. Groß- und Kleinschreibung zählt nicht. */
+internal fun wordRegex(pattern: String): Regex = Regex(if (unicodeSwitch) "(?U)$pattern" else pattern, RegexOption.IGNORE_CASE)

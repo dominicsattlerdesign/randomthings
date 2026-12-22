@@ -5,6 +5,7 @@ Native Android-App mit deutschsprachiger Morgenausgabe. Kein Server, kein Konto,
 - `core`: Feed-Auswertung, Quellen und Regeln, ohne Android-Abhängigkeiten
 - `app`: Datenbank, Abruf und Oberfläche
 - `tools/feedcheck`: Prüfwerkzeuge für neue Quellen
+- `tools/goodnews`: lernt das Wortmodell für „Only Good News“
 - `QUELLEN.md`: geprüfte Quellen mit Messwerten
 
 ## Bauen und testen
@@ -27,6 +28,22 @@ Mit `LIVE=1` rufen die Tests zusätzlich alle echten Feeds ab und legen Bildschi
 
 Alles läuft auf dem Gerät. Zum Nachlesen einer echten Ausgabe mit allen Punkten: zuerst die App-Tests mit `LIVE=1` und `ENGINE_CMD`
 laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `core/build/ausgabe.txt`.
+
+## Only Good News
+
+- `core/.../GoodNews.kt`: der Filter. Zuerst schließen Muster aus `goodnews/muster.tsv` aus, danach muss die Meldung laut dem kleinen Wortmodell `goodnews/modell.tsv` klar gut klingen.
+  `GoodNewsFilter` ist die Schnittstelle für einen anderen Filter.
+- `core/src/test/resources/goodnews`: 1105 echte Schlagzeilen, von Hand eingeordnet. `pruefung6.tsv` ist der letzte Blindtest und darf nicht zum Lernen benutzt werden.
+- Neu lernen: `./gradlew :core:test --tests '*GoodNewsFilterTest*'`, danach `python3 tools/goodnews/lernen.py --schreiben 1.5 0.9`
+  (strengere Schwellen zeigen weniger, aber sicherer).
+
+Android benutzt eine andere Bibliothek für Suchmuster als der PC und lehnt zum Beispiel `(?U)` ab. Neue Muster mit `\w` oder `\b` deshalb nur
+über `wordRegex` anlegen und mit `PatternProbe` auf einem Gerät oder Emulator prüfen.
+
+## Tiefgang
+
+- `core/.../Depth.kt`: Art, Thema, Lesezeit und Autor eines Beitrags. Die Lesezeit steht nur da, wenn der Feed den ganzen Text enthält.
+- `core/.../FeedAddress.kt`: findet zu einer Website oder einem YouTube-Kanal den offiziellen Feed
 
 ## Übersetzung
 

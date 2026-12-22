@@ -70,4 +70,6 @@ data class FeedItem(
     val categories: List<String>,
     val videoId: String?,
     val premiumFlag: Boolean,
+    /** Wörter im längsten Text des Eintrags. Daraus ergibt sich die Lesezeit, falls der Feed den ganzen Beitrag enthält. */
+    val words: Int = 0,
 )

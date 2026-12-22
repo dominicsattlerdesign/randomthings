@@ -16,6 +16,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.morgennews.core.GoodNewsFilter
+import de.morgennews.core.GoodTopic
+import de.morgennews.core.GoodVerdict
 import de.morgennews.core.Section
 import de.morgennews.data.Article
 import de.morgennews.data.ArticleSection
@@ -49,15 +52,18 @@ class NavigationTest {
     private lateinit var db: NewsDatabase
     private val pack = FakeLanguagePack()
     private lateinit var repository: NewsRepository
+    private lateinit var testRepository: NewsRepository
 
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), NewsDatabase::class.java).build()
         repository = NewsRepository(db.dao(), FeedClient())
+        // Die Testmeldungen heißen nur „Meldung …“, das ließe der echte Filter nicht durch.
+        testRepository = NewsRepository(db.dao(), FeedClient(), goodNewsFilter = { GoodNewsFilter { c -> GoodVerdict(if ("Wal" in c.title) GoodTopic.NATUR else GoodTopic.MENSCHEN, 1.0, "") } })
     }
 
     @After fun tearDown() = db.close()
 
-    private fun show() = compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))) } }
+    private fun show(repository: NewsRepository = testRepository) = compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")))) } }
 
     private fun tab(section: Section) = compose.onNode(hasText(section.title) and hasClickAction())
 
@@ -104,6 +110,46 @@ class NavigationTest {
         waitFor("Lakers win")
         compose.onNodeWithText("Übersetzung zeigen").performClick()
         waitFor("Lakers gewinnen")
+    }
+
+    @Test fun `Einspruch entfernt eine Good News sofort und lässt sich zurücknehmen, die Themenfilter wirken`() {
+        runBlocking {
+            val now = System.currentTimeMillis()
+            db.dao().store(
+                listOf("Wale kehren zurück", "Schule eröffnet").mapIndexed { i, t -> Article("$i", "https://a.de/$i", t, null, null, null, null, "Quelle", "https://a.de", "de", null, now) },
+                listOf("0", "1").map { ArticleSection(it, Section.GOOD_NEWS.id) },
+            )
+        }
+        show()
+        tab(Section.GOOD_NEWS).performClick()
+        waitFor("Schule eröffnet")
+        fun gone(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Schule eröffnet").performScrollTo()
+        val wales = compose.onAllNodes(hasText("Das ist keine Good News"))
+        wales[0].performScrollTo().performClick()
+        waitFor("Rückgängig")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Das ist keine Good News")).fetchSemanticsNodes().size == 1 }
+        compose.onNodeWithText("Rückgängig").performClick()
+        waitFor("Wale kehren zurück"); waitFor("Schule eröffnet")
+        gone("Rückgängig")
+    }
+
+    @Test fun `Tiefgang zeigt Art, Lesezeit und Autor, Stummschalten entfernt die Beiträge`() {
+        runBlocking {
+            db.dao().store(
+                listOf(Article("1", "https://a.de/1", "Wer die Miete zahlt", null, null, null, "Anna Beispiel", "Testblatt", "https://a.de", "de", null, System.currentTimeMillis(), kind = "analyse", minutes = 12)),
+                listOf(ArticleSection("1", Section.TIEFGANG.id)),
+            )
+        }
+        show()
+        tab(Section.TIEFGANG).performScrollTo().performClick()
+        waitFor("Analyse · 12 Min. Lesezeit · Anna Beispiel")
+        compose.onNodeWithText("Quelle").performClick()
+        waitFor("Testblatt")
+        compose.onAllNodes(hasText("Stummschalten"))[1].performClick()
+        compose.onNodeWithText("Fertig").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Wer die Miete zahlt")).fetchSemanticsNodes().isEmpty() }
+        assertEquals(listOf("person:Anna Beispiel"), runBlocking { db.dao().voices().first() }.map { it.id })
     }
 
     @Test fun `Download wartet auf WLAN und lässt sich über Mobilfunk starten`() {
@@ -161,10 +207,10 @@ class NavigationTest {
                 )
             }
         }
-        show()
+        show(repository)
         waitFor(Section.NBA.title)
         shot("heute")
-        for (s in listOf(Section.GOOD_NEWS, Section.NBA, Section.DEUTSCHLAND, Section.VIDEOS)) {
+        for (s in listOf(Section.GOOD_NEWS, Section.TIEFGANG)) {
             tab(s).performScrollTo().performClick()
             shot(s.id)
         }

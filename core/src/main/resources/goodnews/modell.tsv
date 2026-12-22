@@ -1,0 +1,6245 @@
+# Erzeugt von tools/goodnews/lernen.py. Merkmal, Gewicht.
+&bias	-0.939
+&medium	1.5
+&gemischt	0.9
+#Dämpfer	-2.599
+#gefährdet	1.031
+#gut-forschung	0.526
+#gut-menschen	3.433
+#gut-natur	5.040
+#gut-umwelt	0.436
+#gut0	0.233
+#gut1	0.749
+#gut10	0.795
+#gut11	0.534
+#gut12	0.740
+#gut13	1.116
+#gut14	0.695
+#gut16	0.356
+#gut17	0.641
+#gut18	0.739
+#gut19	0.157
+#gut2	-0.185
+#gut20	0.436
+#gut21	-0.282
+#gut22	0.237
+#gut23	0.148
+#gut24	1.064
+#gut25	-0.410
+#gut26	1.152
+#gut27	-0.053
+#gut28	-0.325
+#gut29	0.110
+#gut3	0.086
+#gut30	0.196
+#gut31	0.069
+#gut32	0.332
+#gut33	0.333
+#gut34	-0.276
+#gut36	1.495
+#gut4	0.130
+#gut6	-0.102
+#gut7	0.086
+#gut9	0.286
+#offen	-2.237
+#titel-gut	7.029
+#wendung	4.510
+@BirdLife International	-1.876
+@EuroNatur	-0.701
+@GEMISCHT	-5.965
+@GOOD_NEWS_MEDIUM	3.960
+@Good Good Good	2.856
+@Good Impact	-1.482
+@Good News (goodnews.eu)	0.774
+@Good News Magazin	-0.256
+@Good News Network	1.013
+@Happy Eco News	1.427
+@Human Progress	-1.066
+@Mongabay	-0.094
+@Nice News	-0.109
+@Optimist Daily	-0.510
+@Reasons to be Cheerful	-1.635
+@Rewilding Europe	-0.140
+@Squirrel News	1.826
+@Utopia	-0.555
+@naturschutz.ch	-1.274
+ab	0.289
+ab in	0.132
+aband*	-0.439
+abandoned	-0.132
+aber	-0.516
+abgel*	0.243
+abili*	0.420
+ability	0.420
+ability to	0.420
+able	-0.093
+able to	-0.093
+about	-0.820
+about their	-0.251
+above	0.072
+absen*	0.137
+absence	0.137
+absol*	-0.572
+absolviert	-0.338
+abwär*	0.164
+abwärme	0.164
+abzub*	-0.507
+abzubauen	-0.507
+abzubauen unsere	-0.507
+acces*	-0.191
+access	-0.105
+access to	0.080
+accor*	-0.192
+according	-0.192
+according to	-0.192
+accou*	-0.417
+achie*	0.281
+acht	0.582
+acre	0.346
+acres	0.518
+acres of	0.312
+acros*	0.199
+across	0.199
+across africa	0.489
+across europe	-0.740
+across states	0.249
+across the	0.363
+act	-0.273
+activ*	-0.475
+activists	0.182
+actua*	-0.219
+actually	-0.219
+adapt	-0.062
+adapt to	-0.062
+adapt*	0.563
+adaptation	0.563
+added	0.165
+addre*	-0.362
+adjus*	0.151
+adopt	0.180
+adopt*	0.068
+adoption	-0.171
+advan*	0.412
+advancing	0.354
+adven*	-0.397
+advent	-0.215
+affor*	-0.161
+affordable	-0.365
+afric*	0.113
+african	0.234
+afrik*	-0.056
+afrika	-0.195
+after	0.969
+after being	-0.317
+after her	0.474
+after year	-0.161
+after years	0.223
+again	0.113
+aggre*	-0.192
+aggressive	-0.192
+agric*	-0.247
+agriculture	-0.247
+ai	-0.807
+aims	0.080
+aims to	0.080
+air	-0.451
+airpo*	-0.082
+airport	-0.082
+aktio*	0.202
+all	-0.693
+all the	0.273
+all while	-0.118
+alle	0.056
+alle ein	-0.305
+alle foto	0.125
+alle millionen	-0.387
+alles	-0.564
+allta*	0.153
+alltag	0.153
+almos*	-0.188
+almost	-0.188
+alone	0.475
+alone for	0.475
+along	0.242
+along the	0.103
+along*	-0.235
+alongside	-0.235
+alpha*	0.047
+alphabetisierung	0.047
+alphabetisierung auf	0.047
+alrea*	0.140
+already	0.140
+als	-0.489
+als bisher	0.144
+als gedacht	0.115
+also an	0.247
+alte	0.094
+alte trassen	0.094
+alten	-0.727
+alter*	-0.582
+altering	-0.434
+alternative	-0.215
+alternative to	-0.215
+alternativen	0.067
+alzhe*	-0.253
+alzheimer	-0.253
+am	-0.826
+amazi*	-0.351
+amazing	-0.351
+amazo*	0.219
+amazon	0.194
+ambas*	-0.050
+ambassadors	-0.050
+ameri*	0.190
+america	0.301
+america the	0.209
+american	0.279
+americans	-0.094
+americas	-0.176
+among	0.083
+among the	0.188
+ampli*	-0.492
+amplify	-0.376
+amste*	-0.074
+amsterdam	-0.074
+amt	-0.242
+amt für	0.144
+an	1.526
+an ancient	-0.455
+an australian	-0.048
+an average	-0.118
+an important	0.501
+an orange	-0.296
+an schulen	0.131
+an year	0.242
+analy*	-0.251
+ancie*	-0.321
+ancient	-0.321
+and	-0.964
+and an	-0.214
+and better	-0.264
+and beyond	0.205
+and biodiversity	-0.271
+and climate	-0.456
+and communities	0.328
+and create	-0.057
+and helping	-0.043
+and her	-0.237
+and his	0.308
+and is	-0.095
+and it	-0.194
+and its	-0.122
+and local	0.227
+and more	0.220
+and nature	0.195
+and now	-0.264
+and one	-0.397
+and other	-0.682
+and people	-0.519
+and rewilding	-0.210
+and the	-0.689
+and wildlife	0.057
+andea*	-0.191
+andean	-0.191
+ander*	0.393
+anderen	0.092
+andes	-0.312
+anerk*	-0.122
+anerkannt	-0.122
+anfan*	-0.067
+anfang	-0.067
+angel*	-0.422
+angeles	-0.422
+angen*	0.301
+angenommen	0.301
+anima*	1.135
+animal	1.319
+animal protection	0.337
+animal shelters	0.334
+animal welfare	0.445
+animals	0.184
+animals as	0.176
+animals from	-0.043
+animals in	-0.231
+announced	0.163
+announced the	0.149
+annua*	0.259
+annual	0.112
+annäh*	0.125
+annäherung	0.125
+annäherung zwischen	0.270
+anoth*	-0.132
+another	-0.132
+antar*	0.208
+antarktis	0.132
+antei*	0.069
+anteil	0.069
+antib*	-0.202
+any	-0.142
+anyon*	-0.322
+anyone	-0.322
+apenn*	0.384
+apennines	0.384
+app	-0.304
+app für	-0.099
+app gegen	-0.410
+app hilft	-0.400
+appea*	0.392
+appro*	-0.469
+approach	-0.561
+approach to	-0.152
+approved	-0.038
+approved the	-0.167
+approximately	0.212
+aquar*	-0.336
+aquarium	-0.336
+arbei*	-0.128
+arbeit	-0.441
+archi*	-0.043
+are	0.246
+are good	0.049
+are learning	0.249
+are using	-0.053
+area	0.654
+area called	0.159
+area in	-0.056
+argen*	0.199
+argentina	0.199
+arkti*	-0.321
+arktis	-0.321
+arms	0.104
+aroun*	0.294
+around	0.294
+around the	-0.196
+arriv*	-0.787
+arrived	-0.435
+arriving	-0.188
+art	-0.417
+arten	-0.561
+artenvielfalt	0.248
+artic*	-0.431
+article	-0.227
+artis*	-0.275
+arztr*	0.058
+arztrezepte	0.058
+arztrezepte gegen	0.058
+as	0.481
+as an	0.277
+as part	-0.063
+as sentient	0.176
+as surprise	-0.303
+as the	-0.069
+asia	0.282
+aside	-0.059
+assoc*	0.214
+associated	-0.137
+at	-0.119
+at first	0.042
+at least	-0.636
+at record	0.228
+at the	0.935
+attac*	-0.134
+auch	-1.205
+auch jede	0.292
+audub*	-0.279
+audubon	-0.279
+auf	0.865
+auf dem	-0.264
+auf den	-0.030
+auf der	0.790
+auf die	0.270
+auf einen	0.202
+auf höchststand	0.047
+auf rekordhoch	0.127
+auf tiefstand	0.120
+auffo*	0.130
+aufforstung	0.093
+aufge*	0.119
+aufzu*	0.244
+augus*	-0.080
+august	-0.080
+aus	0.046
+aus alten	-0.727
+aus co	0.047
+aus dem	0.133
+aus der	-0.199
+aus ein	0.284
+aus fossilen	0.182
+aus holz	-0.216
+aus pflanzen	0.237
+aus und	0.274
+ausba*	-0.157
+ausbi*	0.146
+ausga*	0.914
+ausgabe	0.914
+ausgabe ist	1.420
+ausge*	0.645
+ausgewildert	0.210
+ausse*	-0.230
+ausst*	0.427
+austr*	-0.504
+australia	-0.281
+australian	-0.048
+australien	-0.176
+auszu*	-0.425
+autho*	0.240
+authorities	0.116
+autis*	0.487
+autistic	0.487
+auto	-0.504
+auto boom	-0.422
+autom*	-0.407
+autos	0.459
+außer*	0.097
+avera*	-0.235
+average	-0.311
+average of	-0.118
+award	-0.179
+away	0.375
+away billion	0.205
+azubi	-0.237
+azubi wohnheim	0.093
+baby	0.668
+babys	0.085
+back	-0.222
+back to	0.455
+backe*	0.271
+backed	0.271
+bad	-0.124
+bahn	0.049
+bahn holt	0.094
+bahnh*	-0.074
+balka*	-0.439
+balkan	-0.291
+ball	0.487
+balls	0.150
+balti*	0.123
+baltimore	0.123
+ban	-0.578
+ban on	-0.051
+bangl*	-0.422
+bangladesch	-0.422
+bangladesch weltweiter	-0.422
+based	0.376
+based in	0.166
+based tourism	-0.057
+basel	-0.079
+batte*	-0.222
+battery	-0.263
+bauer*	-0.043
+bauge*	0.130
+baugebot	0.130
+baust*	0.301
+baustoff	0.133
+baustoff mit	0.133
+baut	0.082
+bay	0.367
+bay in	0.132
+bayer*	-0.845
+bayern	-0.327
+be	-0.162
+beach	0.167
+bear	0.345
+bears	0.208
+beave*	-0.169
+beavers	-0.169
+becam*	-0.296
+became	-0.296
+becau*	0.157
+because	0.157
+becom*	-0.097
+become	-0.072
+becomes	-0.359
+becoming	0.334
+bedro*	-0.185
+bedrohte	-0.071
+bedrohten	-0.161
+beein*	-0.475
+been	1.073
+been identified	0.130
+been released	0.450
+befor*	0.105
+before	0.105
+before it	0.358
+began	0.299
+began in	0.299
+begins	0.177
+behav*	0.649
+behin*	-0.199
+behind	-0.199
+behind the	-0.100
+bei	-0.319
+bei einem	0.153
+bei uns	-0.331
+bei weltweiter	0.152
+beim	-0.173
+being	-0.250
+beitr*	-0.375
+beleg*	-0.562
+belegt	-0.235
+belgi*	-0.050
+beliebter	-0.224
+believe	-0.114
+beloh*	0.310
+belohnt	0.106
+belohnungen	0.146
+below	0.058
+below the	0.058
+benef*	-0.374
+benefit	-0.085
+benefits	0.053
+berei*	-0.106
+bereits	-0.078
+bericht	0.123
+berli*	0.344
+berliner	0.303
+beruf*	-0.122
+besch*	0.497
+beschließt	0.246
+besid*	0.040
+beside	0.040
+beson*	-0.338
+besonders	-0.338
+besse*	-0.334
+besser	-0.249
+besser machen	0.328
+bessere	-0.276
+bessere wasserversorgung	0.073
+besseren	-0.302
+besseren tag	-0.302
+best	0.200
+best of	0.839
+beste	-0.281
+beste*	-0.089
+besuc*	0.163
+betwe*	0.207
+between	0.207
+between the	-0.273
+beweg*	-0.347
+bewegung	-0.220
+beyon*	0.373
+beyond	0.373
+bezie*	-0.415
+bibli*	-0.536
+biete*	0.168
+bieten	0.252
+bietet	-0.085
+big	-0.289
+bike	0.293
+bilan*	-0.205
+bilanz	-0.205
+bill	-0.256
+billi*	0.956
+billigpakete	0.090
+billigpakete nach	0.090
+billion	0.897
+billion in	0.160
+bio	-0.085
+biodi*	-0.535
+biodiverse	0.357
+biodiversity	-0.670
+biodiversity and	-0.095
+biodiversität	0.105
+biolo*	0.200
+bipar*	-0.310
+bipartisan	-0.310
+bird	0.232
+birdl*	-0.441
+birdlife	-0.441
+birdlife schweiz	-0.160
+birds	-0.094
+birds and	-0.041
+birds of	-0.072
+birth	0.061
+birth*	-0.111
+birthday	-0.111
+bis	-0.369
+bis hin	-0.054
+bis zu	0.147
+bishe*	0.065
+bisher	0.065
+bisher größte	0.101
+bison	-0.039
+bison herd	0.240
+bison reintroduction	-0.049
+bison to	-0.102
+bleib*	-0.061
+bleiben	-0.105
+blick	-0.153
+blind*	-0.074
+blinde	0.135
+blue	0.372
+bluts*	0.097
+boat	0.209
+bold	0.233
+boliv*	0.073
+bolivia	0.037
+bone	0.068
+bone marrow	0.267
+book	0.289
+books	-0.344
+boom	-0.718
+boost	0.428
+boost as	0.413
+boost*	-0.202
+borde*	0.281
+border	0.281
+born	0.295
+borne*	-0.081
+borneo	0.210
+bosto*	0.114
+boston	0.114
+both	0.077
+bower*	0.170
+br	0.070
+br de	0.070
+brand	-0.448
+brand*	0.213
+brandenburg	0.088
+brasi*	0.265
+brasilien	0.265
+brauc*	-0.147
+brauchen	-0.052
+brazi*	0.553
+brazil	0.553
+brazil where	0.108
+break*	-0.184
+breaks	-0.084
+breakthrough	-0.100
+breat*	-0.081
+breathing	-0.031
+breathing new	-0.031
+bred	0.124
+breed*	0.235
+breeding	0.235
+brenn*	-0.264
+brennstoff	0.073
+bridg*	0.391
+bring	-0.506
+bring*	0.804
+bringen	0.176
+bringing	0.184
+brings	0.126
+bringt	0.316
+briti*	-0.238
+british	0.035
+broke*	-0.296
+broken	-0.296
+broug*	0.099
+brought	0.099
+bruss*	-0.058
+brück*	-0.278
+brücken	-0.278
+build	-0.076
+build*	-0.675
+building	-0.226
+built	0.052
+bulga*	-0.126
+bulgaria	-0.126
+bulgaria rhodope	-0.126
+bunde*	0.560
+bundesregierung	0.118
+burde*	0.062
+burden	0.062
+bus	-0.218
+buses	0.064
+buses in	0.064
+busie*	0.157
+busiest	0.157
+busin*	-0.273
+business	-0.263
+busy	0.165
+but	-0.591
+but now	0.303
+but this	-0.289
+butte*	-0.107
+by	2.125
+by grant	0.218
+by the	0.148
+by using	0.464
+by years	0.161
+bypro*	-0.215
+byproduct	-0.215
+bäcke*	0.123
+bäcker	0.123
+bäume	0.116
+büche*	-0.153
+bücher	-0.178
+bürge*	-0.262
+bürgermeister	0.123
+calif*	-0.124
+california	-0.124
+calle*	0.822
+called	0.822
+called the	0.368
+cambo*	0.276
+cambodia	0.276
+came	-0.151
+camer*	0.106
+cameras	0.103
+campu*	-0.040
+campus	-0.040
+can	-0.819
+can be	0.090
+can protect	0.612
+canad*	0.175
+canadian	0.041
+cance*	-0.454
+cancer	-0.454
+canyo*	-0.177
+canyon	-0.177
+capac*	-0.057
+capacity	-0.057
+capit*	-0.625
+capital	-0.369
+capital will	-0.238
+capta*	-0.087
+captain	-0.087
+capti*	0.056
+captu*	-0.130
+capture	-0.130
+car	0.700
+car and	0.299
+carbo*	-0.515
+carbon	-0.515
+care	0.447
+carol*	0.404
+carolina	0.216
+carpa*	-0.268
+carpathian	-0.485
+carpathian mountains	-0.485
+carpathians	-0.151
+carpathians new	-0.032
+cash	0.104
+cat	0.205
+cat species	0.132
+cats	0.223
+cats and	0.223
+cc	1.615
+cc der	0.081
+cc die	0.427
+cc ein	0.278
+cc im	0.113
+cc in	0.290
+cc von	0.117
+celeb*	0.476
+celebrate	0.060
+celebrated	0.191
+celebrating	0.407
+cell	-0.411
+cell therapy	-0.180
+cente*	-0.751
+center	-1.029
+centers	0.277
+centr*	-0.344
+central	-0.129
+central apennines	0.384
+centu*	0.396
+centuries	0.229
+century	0.167
+certa*	-0.260
+certain	-0.260
+chain	-0.085
+challenges	-0.326
+chamb*	0.190
+chamber	0.190
+chamber of	0.190
+champ*	0.141
+champion	0.141
+chanc*	-0.498
+chance	-0.102
+chance to	0.120
+chang*	-0.784
+change	-0.070
+change in	-0.444
+changed	0.167
+changes	-0.365
+changing	-0.398
+chann*	0.384
+chapt*	-0.088
+chapter	-0.088
+chara*	-0.314
+chari*	0.136
+charity	0.138
+chart*	-0.426
+cheap*	-0.216
+cheaper	-0.216
+chick*	0.394
+chicks	0.394
+chicks hatch	0.190
+chicks have	0.153
+child*	-0.772
+childhood	-0.573
+children	-0.199
+chile	-0.120
+china	0.319
+choic*	-0.126
+choice	-0.126
+chris*	-0.622
+christmas	-0.787
+christmas kampagne	-0.729
+christmas tree	-0.223
+chron*	0.080
+chronische	0.080
+chronische wunden	0.080
+ciner*	0.153
+cinereous	0.153
+cinereous vulture	0.153
+circu*	0.113
+circumstances	0.113
+citie*	-0.767
+cities	-0.767
+citiz*	-0.370
+citizen	0.035
+citizen science	0.035
+city	-1.047
+city of	0.299
+clean	-0.434
+clean energy	-0.063
+clear	0.120
+clima*	-0.266
+climate	-0.266
+close*	-0.280
+cloth*	-0.397
+cloud	0.136
+cloud forest	0.136
+co	-0.078
+coali*	0.486
+coalition	0.486
+coalition of	0.432
+coast	0.184
+coast*	0.685
+coastal	0.565
+coastline	0.244
+colla*	0.103
+collaboration	-0.249
+colle*	-0.137
+colom*	0.578
+colombia	0.545
+color*	0.099
+colorado	0.221
+colorful	-0.144
+com	0.688
+combi*	-0.068
+come	0.426
+comeb*	-0.168
+comeback	-0.168
+comeback fund	0.236
+comeback in	-0.098
+comes	0.099
+comes the	0.538
+comme*	-0.499
+commercial	-0.263
+commi*	0.076
+commission	-0.494
+commission proposal	-0.247
+commo*	-0.720
+common	-0.262
+commu*	-0.219
+communities	-0.557
+communities and	-0.048
+communities source	0.092
+community	0.511
+community led	0.657
+companies	-0.359
+company	0.089
+compe*	-0.647
+competition	-0.366
+compl*	0.612
+complete	0.069
+completed	0.182
+compo*	-0.047
+compost	-0.296
+compr*	0.044
+comprehensive	0.195
+conce*	0.229
+concentrations	0.327
+confl*	-0.418
+conflict	-0.281
+congo	0.128
+conne*	0.150
+connected	0.367
+connecting	-0.298
+connections	0.068
+connections between	0.068
+conse*	-0.117
+conservation	0.431
+conservation and	0.097
+conservation success	0.188
+conservationists	-0.131
+conservationists to	-0.251
+consi*	0.130
+considered	0.234
+const*	-0.417
+construction	-0.195
+conte*	-0.597
+content	-0.092
+contest	-0.375
+conti*	1.441
+continent	0.351
+continues	0.243
+continues to	0.270
+continuing	0.697
+control	-0.046
+conve*	0.224
+cool	0.057
+cop	-0.226
+coral	0.200
+corn	-0.053
+corpo*	0.384
+corri*	0.464
+corridor	0.238
+cost	-0.192
+costs	0.439
+cotto*	-0.080
+count	-0.163
+count*	-0.127
+countries	0.684
+countries now	0.351
+country	-0.479
+coupl*	0.343
+couple	0.343
+cours*	0.204
+course	0.248
+courses	0.081
+court	0.305
+cover*	0.105
+covered	-0.047
+creat*	0.991
+create	-0.277
+create new	-0.188
+created	0.486
+creation	0.173
+creation of	0.173
+crew	-0.255
+criti*	0.706
+critical	0.504
+critically	0.340
+critically endangered	0.340
+cross*	0.113
+crossing	0.113
+crossing is	0.113
+cruci*	-0.288
+crucial	-0.288
+cucum*	-0.040
+cucumber	-0.040
+cuts	-0.107
+da	1.064
+da foto	0.841
+da source	0.493
+da und	0.195
+dabei	-0.298
+dad	-0.201
+dafür	-0.145
+daily	0.131
+dam	0.260
+damit	0.231
+dams	-0.066
+dank	0.169
+das	0.672
+das bisher	0.101
+das ganze	-0.091
+das gute	0.147
+das zeigt	0.122
+dass	0.156
+dass auf	0.294
+dass die	-0.305
+dass in	0.137
+data	-0.496
+date	0.432
+daugh*	-0.084
+daughter	-0.084
+davis	0.100
+davon	0.109
+dax	-0.819
+day	-0.559
+days	-0.053
+dazu	-0.227
+de	0.085
+deadl*	-0.405
+dec	0.246
+decad*	0.405
+decade	0.340
+decade after	0.215
+decades	0.065
+december your	0.170
+decid*	0.040
+decre*	0.300
+deep	0.060
+deep sea	0.128
+deer	0.411
+defin*	-0.360
+deine*	-0.042
+deinen	0.172
+deinen tag	0.172
+del	-0.051
+deliv*	0.382
+deliver	0.122
+deliver more	-0.037
+delivery	0.287
+delta	0.339
+dem	-1.090
+demok*	0.233
+demokratie	0.157
+demokratie zu	0.113
+demon*	-0.291
+demonstrating	-0.291
+den	-0.859
+den usa	0.161
+denn	-0.463
+depen*	-0.469
+depend	-0.282
+depre*	0.220
+depressionsrisiko	0.220
+der	-0.045
+der antarktis	0.132
+der anteil	0.069
+der bahn	-0.184
+der bio	-0.204
+der er	-0.066
+der eu	0.095
+der kneipe	0.139
+der lösungsorientierte	0.433
+der schweiz	-0.450
+der wale	0.132
+der welt	0.413
+des	-0.714
+des deutschen	-0.084
+des jahres	-0.047
+des monats	0.670
+des waldes	-0.275
+descr*	0.502
+described	0.502
+described in	0.371
+deser*	-0.386
+desert	-0.229
+desert of	-0.387
+desig*	-0.509
+designated	0.199
+detec*	-0.030
+deutl*	0.312
+deutlich	0.312
+deuts*	1.450
+deutsche	0.171
+deutschen	0.238
+deutschland	0.741
+deutschland erreicht	0.113
+deutschland produziert	0.051
+deutschland verbraucht	0.070
+deutschlands	0.377
+deutschlands größte	0.127
+devel*	-0.200
+developed	0.193
+developer	-0.038
+development	-0.142
+develops	0.065
+diagn*	-0.165
+diagnosed	0.295
+diagnosed with	0.295
+dich	0.139
+die	1.042
+die artenvielfalt	0.201
+die bundesregierung	0.118
+die deinen	0.172
+die demokratie	0.113
+die dir	0.253
+die ersten	0.179
+die eu	-0.069
+die gesundheit	0.270
+die schweiz	-0.285
+die welt	0.164
+die wichtigsten	0.210
+die woche	0.627
+die zahl	0.034
+die zeigen	-0.056
+diese	-0.401
+diese*	-0.179
+diffi*	0.375
+difficult	0.375
+digit*	-0.341
+digital	-0.444
+dir	0.253
+dir zeigen	0.253
+direc*	-0.325
+direct	-0.317
+disco*	0.103
+discover	-0.299
+discovered	0.402
+discovered in	0.204
+discu*	-0.089
+disea*	-0.094
+disease	-0.162
+distr*	0.171
+district	0.171
+diver*	0.168
+diverse	0.094
+do	0.400
+doch	-0.377
+docum*	0.353
+documented	0.353
+does	-0.269
+doesn	0.039
+dog	-0.094
+dogs	0.463
+dolla*	0.180
+dollar	0.292
+dollar für	0.169
+dollars	-0.112
+dolph*	0.274
+dolphins	0.274
+donated	-0.277
+donated by	-0.354
+donation	0.340
+donor	0.416
+doorb*	0.034
+doorbell	0.034
+doppe*	0.343
+doppelt	0.343
+dorf	-0.490
+doubl*	0.154
+double	0.154
+double the	-0.086
+down	-0.119
+down in	-0.072
+dr	-0.099
+drei	-0.542
+dresd*	0.134
+dresden	0.134
+drive*	-0.146
+driven	-0.140
+driver	0.468
+drives	-0.296
+drop	-0.038
+dropp*	-0.142
+dropped	0.044
+dropping	0.030
+drug	0.497
+du	-0.048
+duo	-0.312
+durch	-0.608
+durch baugebot	0.130
+durch ein	-0.222
+durch eine	-0.064
+durch feinstaub	0.058
+durch*	0.324
+durchbruch	0.150
+durin*	-0.262
+during	-0.262
+during the	-0.251
+dutch	0.036
+dänem*	0.112
+dänemark	0.112
+dürft*	0.158
+dürfte	0.158
+düsse*	0.233
+düsseldorfer	0.163
+each	-0.443
+early	0.206
+earne*	-0.311
+earned	-0.311
+earth*	-0.326
+ease	0.164
+easte*	0.200
+eastern	0.200
+echte	-0.063
+ecolo*	-0.060
+ecological	-0.147
+econo*	-1.096
+economy	-0.638
+ecosy*	-0.157
+ecosystem	-0.447
+ecosystems	0.290
+ecosystems and	-0.032
+educa*	0.057
+education	0.236
+effec*	-0.349
+effect	-0.408
+effor*	0.118
+effort	0.147
+efforts are	-0.425
+efforts in	0.037
+ehema*	0.250
+ehemalige	0.157
+eigen*	0.033
+eigenen	-0.162
+eigener	0.195
+eigener sache	0.195
+ein	2.014
+ein forschungsteam	0.120
+ein haus	0.173
+ein jahr	-0.187
+ein kleines	-0.268
+ein neuer	0.150
+ein neues	0.148
+ein projekt	0.166
+ein start	0.113
+ein und	0.222
+eine	-0.978
+eine app	-0.257
+eine große	-0.618
+eine gute	0.080
+eine neue	-0.206
+eine steuer	0.167
+eine studie	0.186
+einem	-0.120
+einem riesigen	-0.133
+einen	0.251
+einen besseren	-0.324
+einen guten	0.487
+einen höchststand	0.149
+einen neuen	-0.242
+einer	-0.246
+einfa*	-0.149
+einfach	-0.149
+einig*	-0.067
+einiges	-0.039
+einsa*	0.165
+einsamkeit	0.159
+einsc*	-0.264
+einst	-0.245
+elect*	-0.035
+electric	0.334
+electricity	-0.108
+elefa*	-0.136
+elefanten	-0.136
+elekt*	-0.239
+elektroautos	-0.299
+elektroflugzeug	0.179
+eleph*	0.278
+elephant	0.179
+elimi*	-0.177
+elter*	0.349
+eltern	0.129
+eltern lesen	0.129
+elternzeit	0.220
+emerg*	-0.362
+emergency	0.128
+emiss*	0.125
+emissionen	0.094
+emissionen auf	0.094
+emoti*	-0.091
+emotional	-0.091
+emplo*	-0.461
+employees	-0.318
+empow*	-0.377
+encou*	0.205
+end	0.237
+endan*	1.412
+endangered	1.412
+endangered birds	0.214
+endangered species	0.385
+ended	-0.071
+endin*	0.113
+ending	0.113
+energ*	1.074
+energie	0.191
+energien	0.185
+energiewende	0.336
+energy	0.336
+engag*	-0.473
+engin*	0.136
+engla*	0.648
+england	0.592
+englands	0.056
+engli*	-0.157
+enhan*	-0.103
+enhancing	-0.103
+enhancing the	-0.103
+entde*	-0.443
+entdeckt	-0.443
+enter*	-0.362
+entfe*	0.230
+entir*	-0.249
+entirely	-0.249
+entsc*	-0.297
+entst*	0.090
+entsteht	0.146
+entwi*	-0.218
+entwicklungen	0.097
+envir*	-0.557
+environment	0.068
+environmental	-0.581
+er	-0.466
+erdwä*	0.118
+erdwärme	0.118
+erdwärme vom	0.118
+erfin*	-0.253
+erfol*	-0.071
+erfolg	-0.643
+erfolge	0.099
+erfolgreich	0.191
+erfolgreiche	0.360
+erfun*	-0.364
+erfunden	-0.364
+erhal*	-0.706
+erhalten	-0.706
+erhol*	0.281
+erholt	0.255
+erholt sich	0.255
+erken*	0.256
+erkennen	0.102
+erkennt	0.264
+erklä*	0.154
+erklären	0.154
+erlaubt	0.265
+erleb*	-0.281
+ermög*	0.060
+ermöglicht	0.187
+erneu*	-0.272
+erneuerbare	0.086
+erneuerbare energien	0.129
+erneuerbaren	-0.057
+errei*	-0.410
+erreichen	-0.546
+erreicht	0.136
+ersta*	-0.663
+erstaunlich	-0.330
+erste	0.199
+erste*	0.782
+ersten	0.322
+ersten mal	-0.263
+erster	0.176
+erstes	0.316
+erstes azubi	0.093
+erstg*	0.132
+erstm*	0.630
+erstmals	0.699
+erstmals ein	0.065
+erstmals mehr	0.322
+erwar*	-0.311
+erzeu*	0.290
+eröff*	0.168
+eröffnet	0.168
+es	-1.195
+essen	-0.538
+essen*	0.169
+essential	0.051
+estab*	0.413
+established	0.413
+etwa	-0.436
+eu	0.177
+eu countries	0.114
+eu und	0.298
+euch	-0.459
+euch die	0.252
+euch heute	-0.542
+euron*	0.296
+euronatur	-0.281
+euronews	0.577
+euronews com	0.577
+europ*	-0.222
+europa	0.080
+europas	0.108
+europe	-0.659
+europe and	-0.037
+europe award	-0.179
+europe capital	-0.037
+europe european	0.413
+europe has	-0.141
+europe is	-0.230
+europe largest	0.264
+europe rewilding	-0.123
+europe source	-0.320
+european	0.354
+european bison	0.321
+european commission	-0.227
+european wildlife	-0.158
+europäische	0.114
+even	-0.704
+even in	0.091
+eveni*	-0.047
+evening	-0.047
+event*	-0.178
+ever	0.182
+every	0.262
+every year	0.205
+every*	0.126
+everything	-0.073
+evs	0.351
+ewing	-0.081
+ewing sarcoma	-0.081
+ex	0.231
+excit*	0.115
+exist*	-0.317
+exosk*	0.153
+exoskelett	0.153
+expan*	-0.081
+expanded	-0.123
+expansion	0.054
+exper*	-0.372
+experience	-0.063
+experiences	0.038
+experiencing	0.069
+experiencing homelessness	0.235
+expertise	-0.166
+experts	-0.044
+expla*	0.070
+explo*	-0.049
+explorer	-0.049
+exten*	0.083
+extended	0.364
+eye	0.408
+eyes	-0.558
+face	-0.362
+fahrr*	0.145
+faith	0.086
+fall	-0.043
+falle*	0.217
+fallen	0.217
+famil*	0.210
+familiar	-0.182
+familien	0.183
+families	0.555
+family	-0.405
+family and	0.048
+famou*	-0.135
+famous	-0.135
+far	-0.030
+farm	-0.501
+farme*	-0.270
+farmers	-0.270
+farmi*	0.098
+farming	0.098
+farml*	0.034
+farmland	0.168
+farms	-0.190
+farth*	-0.569
+farther	-0.569
+fashi*	-0.032
+fashion	-0.032
+fast	0.272
+fast fashion	0.128
+fathe*	-0.308
+father	-0.308
+feath*	-0.046
+feathered	-0.046
+featu*	-0.507
+features	-0.507
+feder*	-0.469
+federal	-0.095
+federation	-0.374
+feel	-0.265
+feier*	0.456
+feiern	0.456
+feins*	0.058
+feinstaub	0.058
+feinstaub arztrezepte	0.058
+fell	0.258
+felt	0.431
+femal*	0.184
+female	0.184
+ferti*	0.537
+fertig	0.111
+festi*	0.381
+festive	-0.321
+feuer*	0.291
+feuerwerk	0.291
+few	-0.371
+few weeks	-0.385
+fewer	0.267
+fight	-0.042
+figur*	-0.346
+fille*	-0.428
+filled	-0.428
+final*	-0.438
+finally	-0.438
+finan*	-0.064
+financial	0.128
+find	0.190
+findi*	-0.213
+finding	-0.666
+findings	0.453
+finds that	0.426
+fine	-0.135
+finis*	-0.190
+finish	-0.190
+firma	0.158
+first	1.172
+first ever	-0.121
+first in	0.211
+first living	0.148
+first spotted	0.227
+first time	0.689
+fisch*	0.351
+fische	0.218
+fish	0.417
+fishe*	0.163
+fishi*	0.152
+fishing	0.152
+fitne*	0.172
+fitness	0.172
+fitness training	0.172
+five	0.348
+five new	0.123
+flexi*	-0.454
+flexible	-0.454
+fligh*	-0.294
+flock	-0.310
+flour*	0.238
+flugz*	-0.338
+flugzeug	-0.338
+flywa*	-0.439
+flyways	-0.439
+focus*	-0.310
+focused	-0.310
+fokus	-0.265
+folgt	0.085
+follo*	-0.043
+following	-0.382
+food	-0.035
+foot	-0.338
+foota*	-0.046
+footage	-0.046
+footage of	0.403
+for	0.116
+for animals	-0.063
+for local	-0.740
+for many	0.187
+for more	-0.493
+for most	0.141
+for nature	0.234
+for people	-0.088
+for rewilding	0.434
+for the	0.189
+for their	-0.426
+for this	0.116
+for wildlife	0.298
+for years	0.304
+fores*	0.464
+forest	0.185
+forest restoration	0.261
+forests in	0.259
+forev*	-0.120
+forever	-0.120
+formally	0.124
+forme*	0.297
+forsc*	0.190
+forschende	0.191
+forscher	-0.321
+forschung	0.200
+forschungsteam	0.120
+forst*	0.213
+forts*	-0.050
+fortschritte	-0.103
+forwa*	0.043
+forward	0.077
+fossi*	0.287
+fossile	0.117
+fossilen	0.227
+fossiler	0.186
+foste*	0.555
+foto	1.174
+foto getty	-0.414
+foto via	1.138
+found	-0.181
+found in	0.376
+found that	-0.202
+found*	-0.386
+founder	-0.187
+four	-0.123
+fr	0.090
+fr de	0.090
+franc*	0.231
+france	0.502
+france the	0.502
+frank*	0.852
+frankreich	0.348
+frankreich führt	0.145
+fraue*	-0.252
+frauen	0.169
+free	0.453
+freed*	-0.377
+freedom	-0.377
+frei	0.270
+freiw*	0.446
+freiwillige	0.446
+frenc*	0.326
+french	0.326
+fresh	0.410
+fresh hope	0.222
+fresh*	0.252
+freshwater	0.252
+freun*	0.199
+freundschaften	0.104
+frien*	-0.095
+friend	0.216
+friends	-0.065
+frog	0.179
+frog species	0.179
+from	1.080
+from countries	-0.211
+from fine	-0.135
+from its	0.336
+from july	0.199
+from rewilding	0.355
+from the	0.577
+from this	0.622
+from to	0.317
+fruit	-0.119
+frühe*	-0.110
+full	-0.226
+fund	0.602
+funde*	0.196
+fundr*	0.583
+fundraiser	0.337
+fundraising	0.331
+funkt*	0.141
+funktioniert	0.254
+furth*	0.174
+further	0.174
+futur*	-0.039
+future	-0.039
+future for	-0.103
+future of	0.330
+fußba*	-0.076
+fußballplatz	0.118
+fährt	0.110
+fällt	-0.360
+förde*	0.701
+fördern	0.305
+fördern die	0.247
+fördert	0.320
+führe*	0.231
+führen	0.231
+führt	0.312
+führt eine	0.222
+führt kostenlosen	0.169
+fünf	-0.104
+für	0.937
+für alle	0.593
+für das	-0.692
+für den	-0.314
+für die	-0.746
+für ein	-0.074
+für eine	0.321
+für einen	0.299
+für gute	0.094
+für jugendliche	-0.155
+für junge	0.120
+für kinder	0.199
+für koalas	0.079
+für mehr	-0.225
+für positivität	0.144
+für schüler	0.190
+für solarausbau	-0.092
+für straßenkinder	0.095
+für studierende	0.104
+für tausende	0.057
+ganz	-0.067
+ganze	-0.091
+garde*	-0.549
+garden	-0.134
+gardens	-0.415
+garte*	-0.848
+garten	-0.611
+gas	0.189
+gathe*	-0.287
+gave	-0.345
+gb	0.270
+gb erdwärme	0.118
+gebur*	-0.250
+geburten	-0.250
+gedac*	0.115
+gedacht	0.115
+gefan*	0.158
+gefangene	0.158
+gefäh*	-0.315
+gefährdet	-0.315
+gegen	0.790
+gegen die	0.124
+gegen einsamkeit	0.159
+gegen krebs	0.140
+gegen malaria	0.084
+gegen schmerzen	-0.175
+gehir*	-0.210
+gehirn	-0.210
+geht	0.208
+geht gegen	0.210
+gelän*	0.143
+gelände	0.143
+gemei*	-1.195
+gemeinden	-0.196
+gemeinsam	-0.162
+genau*	-0.056
+gener*	0.383
+general	0.135
+generous	-0.335
+genet*	-0.507
+genetic	-0.313
+gensc*	0.103
+genth*	0.088
+gentherapie	0.088
+georg*	-0.133
+george	-0.277
+georgia	0.144
+geret*	0.069
+gerettet	0.069
+geric*	0.226
+gericht	0.167
+gericht stärkt	0.113
+gesam*	0.105
+gesch*	-0.482
+geset*	0.057
+gesetz	0.057
+gesetz für	0.057
+gespr*	0.111
+gespräche	0.111
+gesta*	-0.345
+gestartet	-0.345
+gesti*	0.110
+gesuc*	-0.294
+gesun*	0.621
+gesundheit	0.371
+gesundheit von	0.140
+gesundheitssystem	0.122
+gesunken	0.114
+gets	0.176
+gets boost	0.413
+getti*	0.417
+getting	0.417
+getty	-0.327
+getty images	-0.327
+gewin*	0.145
+ghost	-0.582
+giant	0.096
+gibt	-0.227
+gibt es	-0.104
+gift	-0.195
+gift shopping	-0.207
+gifts	-0.402
+give	-0.214
+give it	-0.305
+given	-0.039
+gives	0.325
+gives away	0.324
+givin*	0.435
+giving	0.435
+glaub*	-0.107
+gleic*	0.147
+globa*	0.173
+global	-0.091
+global coalition	0.432
+globale	0.220
+globale waldbrand	0.094
+globaler	0.170
+gnn	-0.115
+go	0.123
+go solar	0.280
+goal	-0.308
+goal of	-0.176
+goes	-0.498
+goes to	-0.498
+going	-0.125
+golde*	-0.426
+golden	-0.426
+golf	0.358
+golf course	0.358
+good	-0.846
+good christmas	-0.729
+good good	0.172
+good news	-0.146
+good that	0.297
+googl*	0.098
+goril*	0.171
+gorillas	0.171
+gover*	-0.031
+government	0.126
+grant	0.218
+grant from	0.218
+grant*	0.087
+grants	-0.031
+grants from	-0.031
+grass*	-0.060
+grasslands	-0.060
+grati*	0.207
+gratis	0.207
+great	-0.322
+great*	0.150
+green	-0.100
+greifen	0.109
+greift	-0.089
+grew	-0.231
+grid	-0.261
+gross*	0.488
+groun*	-0.258
+ground	-0.170
+ground in	-0.050
+group	0.288
+grow	0.446
+growi*	-0.201
+growing	-0.201
+growing from	0.164
+grown	-0.323
+growt*	-0.153
+growth	-0.153
+growth of	-0.238
+großb*	0.166
+großbritannien	0.166
+große	-1.002
+große*	-0.155
+großen	-0.164
+grund*	-0.654
+grundeinkommen	0.186
+grundschulen	-0.194
+größe*	0.144
+größer	0.144
+größer als	0.144
+größt*	0.825
+größte	0.415
+größter	0.253
+größtes	0.128
+grüne	-0.521
+grünen	-0.207
+grüner	0.197
+grüner brennstoff	0.073
+guest*	-0.313
+guida*	-0.153
+guidance	-0.153
+guide	-0.074
+gut	-0.606
+gut für	-0.257
+gut läuft	0.318
+gute	1.765
+gute im	0.147
+gute nachrichten	1.789
+gute taten	0.094
+gute wochenmitte	0.080
+guten	0.778
+guten nachrichten	0.196
+guten start	0.412
+guten tag	-0.042
+guten wochenstart	0.117
+gutes	0.398
+gutes passiert	0.432
+guys	0.159
+günst*	-0.142
+günstig	0.077
+günstiger	-0.115
+günstiger grüner	0.073
+haben	0.044
+haben sich	0.110
+habit*	0.779
+habitat	0.517
+habitats	0.262
+had	0.533
+had to	-0.046
+halbi*	-0.114
+halbiert	-0.114
+half	-0.133
+halte*	0.087
+hambu*	0.137
+hamburg	0.137
+hand	0.178
+hanuk*	0.280
+hanukkah	0.280
+happen	0.273
+happens	-0.089
+hard	-0.038
+harve*	-0.317
+has	0.240
+has been	-0.347
+has launched	-0.221
+has long	-0.047
+has revealed	0.286
+has spent	-0.144
+hat	-1.258
+hat das	0.122
+hat die	0.175
+hat in	-0.294
+hat sich	-0.150
+hatch	0.190
+hatch in	0.190
+hatched at	-0.174
+hatched in	0.217
+haupt*	0.196
+hauptstadt	0.196
+haus	0.382
+haus für	-0.254
+haush*	-0.521
+haust*	0.137
+have	0.212
+have an	-0.400
+have been	0.326
+have hatched	0.217
+have increased	0.122
+have joined	-0.265
+have seen	0.325
+have to	0.181
+havin*	-0.035
+having	-0.035
+he	0.088
+he was	0.224
+head	-0.768
+heads	-0.242
+healt*	-0.170
+health	-0.366
+healthier	-0.135
+healthy	0.331
+heart	-0.852
+hecta*	-0.129
+heilt	0.090
+heilu*	0.072
+heizu*	0.172
+heizung	0.172
+heizung und	0.172
+hekta*	0.628
+held	-0.141
+help	1.103
+help them	0.192
+help to	0.389
+helpe*	0.195
+helped	0.195
+helpi*	-0.361
+helping	-0.361
+helping nature	-0.475
+helps	0.595
+her	-0.098
+her husband	-0.237
+herd	0.423
+here	-0.099
+hero	-0.071
+herst*	-0.096
+herstellen	-0.128
+herz	0.046
+herzl*	0.195
+hesse*	0.176
+hessen	0.176
+heute	-0.635
+heute die	-0.796
+hier	0.740
+hier kommt	0.629
+high	0.230
+high school	-0.358
+highe*	0.207
+highest	0.167
+highl*	0.447
+highlands	0.114
+highlighting	0.164
+highlights	-0.097
+hih	-0.228
+hih princess	-0.228
+hilft	-0.164
+hilft bei	-0.182
+hilft gegen	0.188
+him	-0.532
+himal*	-0.157
+hin	-0.054
+hin zu	-0.054
+hinte*	-0.229
+hinter	0.147
+his	0.216
+histo*	1.107
+historic	0.830
+historically	0.178
+historische	0.113
+history	0.334
+history of	-0.403
+hits	0.294
+hitze*	0.226
+hiv	0.408
+hobby	0.073
+hochs*	0.114
+hoffnung	-0.048
+holid*	-0.397
+holiday	-0.397
+holiday season	-0.267
+holt	-0.085
+holt alte	0.094
+holz	-0.102
+home	0.441
+home in	-0.395
+home to	0.692
+homel*	0.633
+homelessness	0.394
+homelessness in	0.159
+homes	0.044
+hondu*	0.050
+honduras	0.050
+honor*	-0.457
+hope	0.716
+hope for	0.222
+hospi*	-0.228
+hospital	-0.238
+hours	0.200
+hours of	0.274
+house	-0.266
+housi*	0.253
+housing	0.253
+housing first	0.202
+houst*	-0.163
+houston	-0.163
+hover*	-0.336
+how it	-0.444
+how much	-0.251
+hpv	0.096
+hpv impfung	0.096
+human	-0.384
+human*	-0.804
+humanity	-0.326
+humans	-0.479
+hunde	0.236
+hunde*	0.146
+hundr*	-0.114
+hundreds	-0.114
+hundreds of	-0.114
+hunge*	-0.156
+hunger	-0.156
+husba*	-0.237
+husband	-0.237
+hält	-0.230
+häuse*	0.172
+häuser	0.172
+häuser ohne	0.172
+höchststand kunststoff	0.047
+höchststand und	0.096
+iberi*	-0.058
+iberian	-0.058
+iberian highlands	-0.058
+ice	-0.074
+ich	-0.451
+iconi*	0.426
+iconic	0.426
+idea	-0.278
+ideen	-0.392
+ident*	0.198
+identified	0.198
+if	-0.136
+if you	-0.130
+ihnen	-0.253
+ihre	-0.240
+ihren	0.127
+ihren kindern	0.129
+ihrer	-0.202
+im	0.835
+im alltag	0.153
+im einsatz	0.154
+im kampf	0.131
+im kanton	-0.461
+im museum	0.172
+im vergangenen	0.117
+image	-0.179
+image*	-0.959
+images	-0.679
+images unsplash	-0.327
+immer	-0.956
+immer mehr	-0.800
+immer weniger	0.058
+immun*	-0.278
+impac*	-0.245
+impact	-0.292
+impfu*	0.163
+impfung	0.163
+impor*	0.247
+importance	0.040
+importance of	0.040
+important	0.318
+importierte	-0.111
+impro*	0.063
+in	1.775
+in africa	0.304
+in afrika	-0.195
+in an	0.496
+in argentina	0.110
+in august	-0.150
+in bangladesch	-0.422
+in bayern	0.130
+in berlin	-0.524
+in bolivia	0.037
+in brandenburg	0.088
+in brazil	0.440
+in british	0.163
+in bulgaria	0.065
+in central	-0.329
+in china	0.132
+in city	-0.119
+in countries	0.482
+in decade	0.221
+in den	0.497
+in der	-0.853
+in die	1.082
+in eigener	0.195
+in einem	-0.092
+in einen	-0.103
+in einer	0.086
+in england	0.324
+in eu	0.114
+in for	0.154
+in frankreich	0.150
+in hessen	0.110
+in his	-0.436
+in history	0.186
+in ihrer	-0.074
+in india	-0.037
+in indien	0.198
+in italy	0.407
+in jaguar	0.310
+in japan	0.176
+in just	0.341
+in kenia	0.095
+in kenya	0.195
+in los	-0.360
+in major	-0.103
+in may	0.180
+in mexico	0.244
+in mexiko	0.086
+in mid	-0.319
+in more	-0.044
+in nature	-0.324
+in north	0.379
+in on	-0.060
+in one	-0.133
+in order	-0.067
+in over	0.063
+in peru	0.421
+in portland	0.396
+in portugal	0.131
+in romania	0.068
+in south	-0.198
+in story	0.135
+in städten	-0.267
+in thailand	-0.220
+in the	0.059
+in this	-0.609
+in thüringen	0.227
+in time	-0.540
+in to	-0.140
+in two	0.364
+in vielen	-0.151
+in with	-0.409
+in österreich	0.081
+incar*	0.433
+inclu*	0.038
+increase	0.086
+increased	-0.143
+increased in	0.122
+increasingly	-0.334
+incredible	0.265
+incredibly	0.184
+indep*	0.178
+india	0.126
+india and	-0.031
+india have	-0.082
+indian	-0.074
+indie*	-0.056
+indien	-0.056
+indig*	-0.342
+indigenous	-0.198
+indiv*	0.156
+indon*	0.385
+indonesia	0.341
+indus*	0.085
+industrial	-0.173
+infan*	-0.186
+initi*	-0.145
+initiative	0.566
+initiatives	-0.180
+injur*	0.196
+injured	0.196
+inklu*	-0.404
+innen	-0.643
+innov*	0.145
+ins	-0.600
+ins wochenende	-0.330
+insid*	-0.326
+inside	-0.326
+inspi*	-0.031
+inspiration	-0.664
+inspired	0.178
+inspired by	0.280
+inspiring	0.204
+insta*	-0.291
+instagram	-0.137
+installations	-0.064
+inste*	0.465
+instead	0.465
+instead of	0.530
+intac*	-0.210
+intact	-0.210
+inter*	-1.102
+international	-0.679
+internationale	-0.273
+into	1.189
+into the	0.290
+into wetland	0.220
+intro*	0.136
+introduced	0.257
+inves*	-0.653
+investment	-0.678
+is	-0.175
+is being	0.365
+is bringing	0.158
+is giving	0.231
+is home	0.265
+is less	0.101
+is not	-0.225
+is now	0.406
+is often	0.148
+is possible	0.430
+is the	0.159
+is trying	0.066
+is working	-0.232
+islan*	1.329
+island	0.619
+islands	0.393
+isola*	0.185
+isolated	0.154
+issue*	-0.285
+issued	-0.285
+ist	-0.753
+ist auf	-0.267
+ist da	1.385
+ist der	-0.609
+ist die	0.090
+ist eine	-0.245
+it	0.054
+it been	0.183
+it has	0.102
+it may	-0.445
+it takes	0.185
+it to	-0.461
+it took	0.255
+it was	0.381
+italy	0.407
+italy central	0.407
+its	0.797
+its first	0.441
+its long	0.259
+its new	-0.629
+its own	0.437
+its th	-0.253
+itsel*	-0.035
+itself	-0.035
+ja	0.094
+jagd	0.041
+jagua*	0.499
+jaguar	0.442
+jaguare	0.057
+jahr	-0.457
+jahre	0.116
+jahre*	0.344
+jahren	0.337
+jahres	-0.047
+jahrz*	-0.058
+jahrzehnten	0.238
+janua*	-0.430
+japan	0.068
+je	-0.460
+jede	-0.156
+jede menge	0.095
+jelly	-0.074
+jetzt	-0.207
+jobs	-0.332
+join	-0.396
+join the	-0.308
+joine*	0.329
+joined	0.329
+joined the	-0.166
+jon	-0.114
+journ*	-0.144
+journey	-0.047
+jude	-0.081
+jugen*	-0.137
+jugendliche	0.276
+jugendliche in	0.093
+juli	-0.233
+july	0.199
+july to	0.199
+junge	0.258
+junge menschen	0.094
+junge*	0.259
+jungen	0.179
+just	-0.331
+just how	-0.184
+just in	-0.540
+just weeks	-0.062
+just what	-0.055
+justi*	-0.069
+juven*	0.293
+juvenile	0.293
+kampa*	-0.893
+kampagne	-0.729
+kampf	0.198
+kampf gegen	0.198
+kann	-0.784
+kann das	-0.131
+kanto*	-0.431
+kanton	-0.461
+kantone	0.052
+karl	-0.569
+kaum	-0.396
+keep	0.534
+keepi*	-0.406
+keeping	-0.406
+keine	0.147
+kenia	0.095
+kenya	0.195
+key	0.606
+ki	-0.195
+ki erkennt	0.115
+kids	-0.422
+kilom*	0.227
+kilometer	0.227
+kilow*	0.118
+kilowatt	0.118
+kilowatt hours	0.118
+kim	0.321
+kind	-0.062
+kinde*	1.108
+kinder	0.414
+kinder app	0.114
+kinder und	0.165
+kindergarten	0.258
+kindern	0.326
+kindn*	0.354
+kindness	0.354
+kindness is	0.126
+kirst*	0.312
+kirsten	0.312
+kirsten lynge	0.312
+klein*	-0.626
+kleine	-0.195
+kleines	-0.268
+klima	0.203
+klima*	0.063
+klimaanlage	0.172
+klimaanlage fitness	0.172
+klimareporter	-0.174
+klimareporter de	-0.174
+klimaresistenter	0.367
+klimaschutz	-0.236
+knack*	0.160
+knackt	0.130
+knackt marke	0.130
+kneip*	0.139
+kneipe	0.139
+kneipe foto	0.139
+known	0.639
+known as	0.059
+known to	-0.092
+koala	0.107
+koala*	0.136
+koalas	0.136
+kohle	0.239
+kohle in	0.099
+kohle*	0.159
+kolum*	0.115
+kolumbien	0.115
+komme*	-0.030
+kommen	-0.030
+kommt	0.682
+kommt der	0.353
+kommt unser	0.210
+konst*	0.210
+konstruktiven	0.210
+konstruktiven nachrichten	0.210
+konze*	0.274
+kopen*	0.252
+kopenhagen	0.252
+koste*	0.417
+kostenlos	0.083
+kostenlose	-0.119
+kostenlosen	0.223
+kostenloser	0.069
+kostenloses	-0.165
+kostenloses schulessen	-0.378
+kraft*	0.076
+krank*	0.158
+kraut*	-0.177
+krebs	0.244
+krebs foto	0.171
+krebs*	0.241
+kreis*	-0.046
+krise*	-0.328
+kultu*	-0.345
+kunst*	-0.150
+kunststoff	0.047
+kunststoff aus	0.047
+könne*	-0.147
+können	-0.147
+könnt*	-0.135
+könnten	-0.221
+körpe*	-0.323
+kühle*	0.103
+la	0.229
+lake	0.432
+land	-0.374
+land in	0.145
+lande*	0.282
+landm*	0.086
+lands*	-0.167
+landscape	-0.302
+landscape in	0.122
+landscapes	0.263
+langu*	0.224
+lapto*	-0.658
+large	0.410
+large scale	0.451
+large*	1.083
+largest	1.096
+largest wildlife	0.113
+lasse*	-0.236
+lassen	-0.236
+last	-0.081
+last decade	0.111
+last year	0.433
+lasti*	-0.087
+lasting	-0.087
+lasting change	0.131
+later	-0.322
+lates*	-0.083
+latest	-0.083
+launc*	-0.139
+launched	-0.359
+law	-0.655
+law the	-0.035
+law to	-0.371
+leade*	0.362
+leads	-0.050
+learn	-0.570
+learn more	-0.251
+learn*	0.482
+learned	0.107
+learning	0.375
+learning to	-0.252
+least	-0.636
+leave	0.065
+leavi*	-0.122
+leaving	-0.122
+leben	-0.626
+leben*	-1.190
+lebendige	-0.073
+lebensräume	-0.108
+lebt	0.180
+led	0.336
+led by	0.102
+left	-0.203
+left to	-0.139
+legal	-0.535
+legis*	-0.639
+legislation	-0.501
+leist*	0.259
+leisten	0.231
+leopa*	0.183
+lerne*	-0.654
+lernen	-0.585
+lesen	-0.229
+lesen ihren	0.129
+less	-0.305
+let	-0.257
+letti*	0.062
+letting	0.062
+letzt*	-0.548
+letzten	-0.211
+level	-0.136
+level*	0.104
+levels	0.104
+liban*	0.062
+libanon	0.062
+libanon schafft	0.062
+licht*	-0.132
+lichtblicke	0.362
+liebl*	-0.387
+liefe*	0.316
+life	0.654
+life into	0.119
+life supported	0.323
+light	-0.064
+lights	-0.101
+lights in	0.086
+like	-1.027
+link	0.254
+lion	-0.136
+liste*	-0.406
+litte*	-0.066
+litter	-0.066
+litter of	-0.066
+littl*	0.447
+little	0.447
+live	0.193
+lived	0.150
+livel*	-0.353
+livelihoods	-0.353
+lives	0.266
+livin*	0.878
+living	0.538
+living in	0.262
+loan	-0.180
+loan from	-0.037
+local	-0.685
+local communities	-0.615
+local*	-0.196
+locals	-0.196
+locat*	0.677
+located	0.424
+logge*	-0.137
+lokal*	0.127
+lokale	0.127
+long	0.615
+long held	0.114
+long term	0.666
+longe*	-0.358
+look	-0.614
+looki*	-0.294
+looking	-0.294
+looking for	-0.418
+los	-0.422
+los angeles	-0.422
+loud	0.036
+love	-0.500
+loved	-0.485
+loved one	-0.279
+lower	0.113
+lows	0.216
+luchs	0.044
+luchse	0.241
+lucy	0.334
+luft	0.131
+luft in	0.131
+lunch	-0.068
+lunge*	0.114
+lungenkrebs	0.114
+lynge	0.312
+lände*	-0.396
+ländern	-0.490
+lässt	-0.232
+läuft	0.490
+læsø	0.312
+lösun*	0.433
+lösungsorientierte	0.433
+lösungsorientierte nachrichten	0.433
+mache*	-0.053
+machen	-0.053
+machi*	0.145
+machine	0.424
+machines	-0.162
+macht	0.042
+made	-0.176
+magic*	0.214
+magical	0.214
+mai	-0.289
+mainz	0.116
+major	0.050
+major step	0.165
+make	0.200
+makes	-0.626
+makin*	-0.059
+making	-0.059
+mal	-0.449
+malar*	0.486
+malaria	0.486
+man	0.164
+man and	0.194
+manag*	-0.054
+manch*	0.064
+mangr*	0.147
+mangrovenwälder	0.042
+many	0.179
+march	-0.344
+marin*	0.982
+marine	0.982
+marine protected	0.475
+marke	0.160
+marke von	0.160
+marke*	-0.610
+marked	0.060
+market	-0.329
+marki*	0.381
+marking	0.381
+marks	0.434
+markt	-0.045
+marri*	0.246
+marriage	0.106
+married	0.246
+marro*	0.267
+marrow	0.267
+marrow transplant	0.267
+massi*	0.093
+massive	0.093
+mater*	-0.553
+materials	-0.133
+maternal	-0.333
+matte*	0.297
+matters	0.231
+matur*	-0.075
+mature	-0.075
+may	-0.683
+maybe	-0.408
+maßna*	0.088
+maßnahmen	0.088
+mdr	-0.192
+mdr de	-0.192
+meado*	-0.282
+meadows	-0.282
+meals	0.318
+mean	0.265
+meant	-0.157
+measu*	0.182
+media plattform	0.143
+medic*	-0.377
+medical	-0.133
+medie*	-0.326
+medien	-0.326
+medik*	0.144
+medikament	0.144
+mediz*	-0.189
+medizin	-0.361
+medizinische	0.172
+meere*	0.565
+meet	0.066
+meet conservationists	-0.251
+meet the	0.431
+meeti*	-0.601
+meeting	-0.462
+mehr	-0.223
+mehr als	0.278
+mehr menschen	0.253
+mehr mitspracherecht	0.075
+mehr organspenden	0.057
+mehr wohnraum	0.130
+mehrh*	-0.300
+mehrheit	-0.300
+meist*	0.098
+meisten	0.098
+membe*	0.639
+member	0.504
+member of	0.434
+member states	0.069
+members	0.135
+members of	0.289
+men	0.433
+menge	0.095
+menge gutes	0.432
+mensc*	0.575
+mensch	-0.344
+mensch und	-0.344
+menschen	0.760
+menschen die	-0.084
+menschen in	-0.072
+menschen mit	0.150
+menschen zum	0.200
+menschenleben	0.102
+messa*	-0.141
+message	-0.141
+metal*	0.097
+metallica	0.097
+metha*	0.194
+metho*	-0.058
+method	-0.070
+method of	-0.061
+metro*	-0.243
+mexic*	0.512
+mexico	0.512
+mexico passes	0.109
+mexik*	-0.097
+mexiko	-0.097
+michi*	-0.149
+michigan	-0.149
+micro*	-0.237
+microbes	-0.587
+mid	-0.319
+miete*	0.079
+mietv*	0.135
+mietverträge	0.135
+might	-0.213
+migra*	-0.246
+migratory	-0.246
+migratory flyways	-0.251
+mikro*	0.073
+mile	0.213
+miles	0.848
+miles of	0.223
+miles*	0.682
+milestone	0.619
+milli*	-0.891
+million in	-0.050
+millionen	-0.323
+millionen günstiger	0.073
+millionen menschen	-0.281
+millionen menschenleben	0.069
+millions	-0.170
+millions of	-0.120
+minde*	0.619
+mindestens	0.484
+miner*	0.112
+mini	0.150
+minis*	-0.150
+mirac*	-0.186
+missi*	0.869
+mission	0.581
+mit acht	0.280
+mit dem	-0.277
+mit der	-0.122
+mitar*	-0.032
+mitarbeiter	-0.032
+mitei*	-0.504
+miteinander	-0.504
+mitsp*	0.075
+mitspracherecht	0.075
+mitspracherecht für	0.075
+mitte*	0.393
+model	-0.443
+model*	-0.156
+moder*	-0.068
+mom	-0.310
+mom and	-0.135
+monat	0.302
+monat*	0.441
+monate	-0.228
+monats	0.670
+money	-0.181
+monit*	0.814
+monitoring	0.814
+monke*	0.151
+monte*	-0.230
+montenegro	-0.230
+month	0.485
+month*	0.320
+months	0.197
+moore	-0.111
+moors*	-0.111
+moorschutz	-0.111
+more	0.763
+more about	-0.251
+more good	0.170
+more than	0.791
+morni*	0.260
+morning	0.460
+morta*	0.216
+mortality	0.216
+mosqu*	-0.046
+mosquito	-0.046
+most	-0.512
+most endangered	0.187
+most of	-0.097
+mothe*	-0.459
+mother	-0.292
+mothers	-0.167
+motiv*	0.243
+motivieren	-0.053
+motor*	0.111
+mount*	0.137
+mountain	-0.322
+mountains	0.472
+mountains is	-0.039
+mouth	-0.519
+move	0.301
+move on	-0.069
+movem*	-0.324
+movement	-0.324
+movement and	-0.241
+multi*	0.558
+multiple	0.807
+museu*	0.141
+museum	0.141
+musik	-0.276
+muss	-0.707
+my	-0.167
+myste*	-0.742
+mädch*	0.140
+mädchen	0.140
+märz	-0.112
+müll	-0.407
+münch*	0.111
+müsse*	-0.304
+müssen	-0.304
+nach	0.327
+nach einem	-0.282
+nach jahren	0.395
+nachb*	-0.257
+nachbarn	0.304
+nachg*	-0.207
+nachh*	-0.088
+nachhaltiger	-0.231
+nachr*	2.516
+nachrichten	2.516
+nachrichten aus	0.585
+nachrichten des	0.670
+nachrichten die	0.554
+nachrichten für	0.612
+nachrichten im	0.117
+nachrichten zum	-0.322
+nachrichten überblick	0.433
+nacht	0.207
+nairo*	-0.035
+nairobi	-0.035
+name	0.040
+name of	0.040
+named	0.858
+named in	0.185
+nashv*	-0.338
+nashville	-0.338
+nashö*	0.270
+natio*	-0.333
+nation	-0.190
+nation of	0.265
+national	-0.201
+national parks	-0.373
+nationalpark	0.216
+nations	0.109
+nationwide	-0.206
+nativ*	0.235
+native	0.235
+natur	-0.092
+natur*	-0.636
+natura	-0.224
+natural	0.136
+naturally	0.113
+nature	-0.234
+nature and	-0.502
+nature based	0.195
+nature conservation	-0.213
+nature is	-0.315
+nature positive	-0.279
+nature recovery	-0.156
+nature reserve	0.301
+ndr	0.137
+ndr de	0.137
+near	0.682
+nearb*	-0.512
+nearby	-0.512
+neari*	0.330
+nearing	0.330
+nearl*	0.091
+nearly	0.091
+neck	-0.386
+need	0.171
+neede*	0.235
+needed	0.235
+needs	0.035
+needy	0.399
+neigh*	0.664
+neighbor	0.255
+neighborhood	-0.062
+neighbors	0.659
+nethe*	0.367
+netherlands	0.367
+netwo*	-0.189
+network	-0.189
+netzw*	0.340
+netzwerk	0.340
+neu	-0.221
+neuar*	-0.093
+neuartige	-0.093
+neue	0.915
+neue app	-0.213
+neue ausgabe	1.486
+neue ideen	-0.392
+neue technik	0.156
+neuen	-0.394
+neuen höchststand	-0.208
+neuer	0.307
+neues	0.233
+never	-0.125
+new	-0.088
+new car	0.401
+new frog	0.179
+new life	0.119
+new marine	0.351
+new milestone	0.210
+new opportunities	-0.188
+new research	-0.032
+new species	0.202
+new study	-0.279
+new york	-0.702
+new zealand	-0.056
+newly	-0.382
+news	0.404
+news from	0.170
+news stories	-0.228
+news this	0.237
+news worth	0.407
+next	-0.213
+nicht	-0.528
+nicht bei	-0.331
+nicht nur	-0.132
+nie	0.042
+niede*	-0.285
+niedr*	0.072
+night	0.074
+nimmt	0.158
+nine	0.077
+no	0.787
+noch	0.481
+noch nie	0.097
+nonpr*	0.308
+nonprofit	0.512
+north	0.457
+north*	0.242
+northeast	0.195
+northern	-0.188
+norwa*	-0.035
+norway	-0.035
+norwe*	-0.178
+not	-0.326
+not on	-0.288
+nothi*	0.376
+nothing	0.376
+notic*	0.239
+noticed	0.239
+noticed that	0.400
+novem*	-0.415
+november	-0.415
+november rekord	0.152
+now	1.354
+now from	-0.126
+now have	0.293
+nrw	-0.282
+numbe*	0.784
+number	0.680
+number of	0.558
+numbers	0.103
+nur	-0.093
+nur einer	-0.261
+nur noch	0.374
+nutze*	0.093
+nutzen	0.093
+nutzt	-0.177
+nutzu*	0.190
+nutzung	0.190
+obdac*	-0.156
+obdach	-0.336
+obdach und	-0.336
+obdachlose	0.111
+objec*	-0.644
+object	-0.644
+obst	-0.053
+obst und	-0.053
+ocean	0.139
+octob*	0.347
+october	0.347
+odds	-0.316
+odds of	-0.116
+oder	-1.356
+oder delta	-0.070
+oder ein	-0.313
+of	0.758
+of an	-0.318
+of bison	0.205
+of boston	0.205
+of conservation	0.201
+of corn	-0.053
+of europe	-0.237
+of his	0.230
+of how	-0.206
+of kindness	0.185
+of land	-0.186
+of life	0.054
+of local	0.206
+of malaria	0.362
+of michigan	0.113
+of nature	0.048
+of new	0.061
+of november	0.081
+of over	0.236
+of people	0.066
+of prey	0.347
+of progress	0.054
+of rewilding	-0.128
+of september	0.218
+of the	-0.749
+of their	0.659
+of this	0.355
+of those	0.081
+of what	-0.340
+off	-0.277
+off the	0.311
+offen*	-0.213
+offer	0.104
+offer*	0.184
+offering	0.066
+offering fresh	0.222
+office	-0.170
+officially	0.170
+ohio	-0.369
+ohne	0.403
+ohne heizung	0.172
+oil	0.520
+old	0.210
+old who	-0.144
+on	-1.403
+on december	0.301
+on her	0.225
+on november	-0.322
+on september	0.342
+on the	-0.152
+on their	0.280
+on track	-0.226
+once	-0.175
+one	1.555
+one of	1.208
+one that	-0.331
+onlin*	-0.622
+online	-0.622
+only	-0.219
+open	0.417
+open and	0.113
+opens	0.283
+opera*	0.171
+operational	-0.110
+opern	0.054
+opern tickets	0.054
+oppor*	-0.712
+opportunities	-0.866
+opportunities for	-0.169
+opportunities to	-0.143
+opportunity	0.153
+optim*	0.100
+optio*	-0.441
+or	-1.199
+orang*	-0.463
+orange	-0.296
+orangutans	-0.167
+order	-0.292
+order to	-0.067
+orego*	0.360
+oregon	0.360
+orf	0.182
+orf at	0.182
+organ*	0.522
+organspende	0.052
+organspenden	0.057
+organspenden schutzgebiet	0.057
+orpha*	0.165
+orphaned	0.165
+ostaf*	-0.425
+ostafrika	-0.425
+other	-0.613
+other*	0.415
+others	0.415
+otter	0.298
+otter*	0.214
+otters	0.214
+our	-0.921
+out	0.686
+out of	0.788
+out the	0.050
+out to	0.117
+over	-0.491
+over century	0.148
+over the	-0.730
+over years	-0.147
+own	0.118
+owner	-0.264
+pacif*	0.407
+pacific	0.407
+pagea*	-0.238
+pageant	-0.238
+pair	-0.058
+pair of	-0.058
+panel*	-0.561
+panels	-0.561
+panth*	0.310
+panthera	0.310
+paren*	-0.041
+paris	0.135
+park	0.096
+park in	0.082
+parks	-0.373
+parli*	-0.266
+parliament	-0.266
+part	-0.415
+part of	-0.415
+parti*	-0.507
+participants	-0.153
+particular	-0.538
+particularly	0.063
+partn*	0.290
+partner	-0.102
+partner squirrel	0.433
+partnership	0.203
+pass	0.301
+pass the	0.301
+passe*	-0.814
+passed	-0.701
+passed in	-0.366
+passes	-0.115
+passi*	0.413
+passiert	0.432
+passing	-0.092
+past	0.537
+pastu*	0.062
+path	0.128
+patie*	0.141
+patient	-0.057
+patienten	0.090
+patients	0.062
+pay	0.366
+peace	-1.027
+pengu*	0.150
+penguin	0.150
+penns*	0.143
+pennsylvania	0.143
+peopl*	-0.392
+people	-0.392
+people and	0.244
+people experiencing	0.235
+people thrive	-0.387
+people who	-0.273
+people with	0.160
+per	-0.040
+perce*	0.457
+percent	0.457
+percent in	0.233
+percent of	0.033
+perfe*	-0.183
+perfect	-0.412
+perma*	-0.323
+permi*	-0.310
+perso*	0.158
+person	0.319
+persp*	-0.457
+peru	0.301
+pet	-0.105
+pets	0.334
+pexel*	0.232
+pexels	0.232
+pexels cc	0.232
+pflan*	0.743
+pflanzen	0.307
+pflas*	0.071
+pflaster	0.071
+pflaster für	0.071
+pfleg*	-0.205
+pflege	-0.205
+pflic*	-0.593
+pflicht	-0.449
+phase	0.446
+phila*	0.329
+philanthropic	0.283
+photo*	-0.388
+photographer	-0.366
+photographer of	-0.366
+photographs	-0.179
+physi*	-0.355
+physical	-0.355
+picku*	-0.261
+pickup	-0.261
+pictu*	-0.074
+pictures	-0.063
+pilot*	0.108
+pilotprojekt	0.108
+pilze*	0.082
+pilzen	0.082
+pione*	0.260
+pioneering	0.389
+place	-0.577
+plan	0.032
+plane*	-0.400
+planet	-0.232
+plann*	0.145
+planned	-0.036
+planning	0.181
+plans	-0.215
+plans to	-0.215
+plant	-0.857
+plant*	-0.084
+plants	-0.320
+plast*	-0.044
+plastic	0.093
+platf*	-0.329
+platform	0.067
+platforms	-0.396
+platt*	-0.112
+plattform	0.143
+play	-0.207
+playi*	-0.103
+playing	-0.103
+plays	-0.272
+plus	0.161
+point	0.422
+point*	-0.104
+polan*	0.215
+poland	0.215
+polen	0.129
+polic*	-0.424
+policy	-0.258
+polis*	-0.521
+polish	-0.381
+polit*	-0.243
+popul*	1.040
+popular	-0.164
+population	0.735
+population has	0.099
+populations	0.417
+populations in	0.145
+portl*	0.625
+portland	0.396
+porto	0.169
+porto führt	0.169
+portu*	0.175
+portugal	0.131
+posit*	-0.210
+positive	-0.296
+positive entwicklungen	0.097
+positivität	0.144
+possi*	0.387
+possible	0.472
+pound*	0.180
+pounds	0.180
+power	-0.229
+power*	0.079
+powerful	0.257
+pract*	-1.074
+practical	-0.221
+practices	-0.821
+practitioners	-0.117
+practitioners and	-0.209
+pragu*	0.142
+prague	0.142
+preci*	0.160
+precious	0.160
+pregn*	-0.064
+pregnant	-0.064
+preis	0.058
+preis*	0.175
+prese*	-0.584
+presence	-0.331
+preserve	0.232
+preserves	0.231
+presi*	0.105
+president	-0.130
+press*	-0.215
+preve*	-0.144
+previ*	0.225
+previously	0.225
+prey	0.527
+price*	-0.081
+prices	-0.153
+princ*	-0.223
+princess	-0.228
+princess takamado	-0.228
+priso*	0.433
+prison	0.433
+priva*	-0.100
+private	-0.100
+pro	-0.343
+pro natura	-0.224
+proce*	0.101
+process	0.126
+produ*	-0.293
+produced	-0.194
+producing	0.183
+production	-0.502
+produziert	0.164
+profi*	0.205
+profitieren	0.132
+progr*	0.165
+program	0.438
+program in	-0.088
+program that	0.181
+progress	0.503
+proje*	1.200
+project	0.576
+project in	0.245
+projects	0.086
+projects across	0.246
+projects in	0.062
+projekt	0.858
+projekte	-0.586
+projekte die	-0.357
+prope*	-0.054
+propo*	-0.519
+proposal	-0.247
+proposed	-0.273
+prost*	0.314
+prosthetic	0.197
+protect	-0.377
+protected	1.027
+protected area	0.522
+protecting	0.177
+protection	-0.311
+protections	0.341
+protects the	-0.101
+prove*	0.277
+proves	0.209
+provi*	-0.372
+provided	-0.106
+providing	-0.196
+proze*	0.186
+prozent	0.335
+prozent weniger	0.099
+psych*	-0.298
+publi*	0.049
+public	0.285
+published	0.219
+pulle*	-0.073
+pulled	-0.073
+pulls	0.117
+pumpk*	0.308
+pup	0.385
+pups	0.274
+queer*	0.126
+queere	0.063
+queere menschen	0.063
+quest*	0.239
+question	0.239
+radio	-0.301
+rainf*	0.352
+rainforest	0.352
+raise	0.255
+raise*	0.292
+raised	0.292
+raisi*	0.437
+raising	0.437
+ranch	0.386
+range	0.078
+range*	0.143
+rangers	0.406
+ranke*	-0.522
+ranked	-0.522
+rare	-0.043
+rates	0.074
+rates are	-0.126
+re	-0.575
+reach*	0.277
+reached	0.589
+reaches	0.040
+reaches the	-0.081
+reaching	0.057
+read	-0.178
+read the	-0.038
+real	-0.368
+reali*	0.034
+realized	0.034
+reall*	0.146
+really	0.146
+reaso*	-0.757
+reason	-0.512
+reason to	-0.055
+rebui*	0.285
+recei*	0.720
+receive	0.331
+received	0.389
+recen*	0.071
+recently	-0.280
+recht*	0.237
+rechte	0.124
+recog*	0.549
+recognize	0.115
+recognizes	0.229
+recognizing	0.140
+recor*	1.527
+record	0.921
+recorded	0.536
+recov*	0.509
+recovery	0.422
+recovery in	0.439
+recovery source	0.146
+recyc*	0.538
+recycling	0.151
+red	0.103
+reduc*	-0.040
+reefs	0.562
+refle*	0.188
+reflects	0.188
+refor*	0.333
+refug*	0.261
+refuge	0.261
+regai*	0.418
+regel*	0.258
+regelmäßig	0.213
+regeln	-0.058
+regeln gegen	0.059
+regen*	0.116
+regenwald	0.189
+regio*	0.531
+region	0.279
+regionen	0.363
+regions	-0.110
+regis*	0.506
+regul*	-0.868
+regulierung	-0.341
+regulierung des	-0.341
+reine	-0.109
+reint*	0.242
+reintroduction	0.443
+reintroduction in	0.222
+reintroductions	-0.084
+reintroductions across	-0.159
+reise*	0.306
+reisen	0.126
+rekor*	0.247
+rekord	0.036
+rekord auf	0.103
+rekord bei	0.152
+rekord in	-0.296
+rekordhoch	0.127
+relat*	-0.186
+relea*	1.407
+release	0.184
+released	0.869
+released in	0.450
+releasing	0.277
+relia*	0.277
+reliable	0.277
+relie*	-0.106
+remai*	-0.385
+remaining	-0.078
+remar*	-0.862
+remarkable	-0.520
+remem*	0.039
+remember	0.039
+remin*	-0.516
+reminiscing	-0.408
+reminiscing about	-0.408
+remov*	0.242
+removing	0.136
+renat*	0.152
+renaturierung	0.152
+renaturierung annäherung	0.152
+renew*	0.760
+renewable	0.480
+renewable energy	0.480
+reope*	-0.371
+repai*	-0.302
+repair	-0.179
+repor*	0.308
+report	0.234
+reported	-0.175
+reports	0.249
+repro*	0.255
+requi*	-0.225
+requires	-0.532
+rescu*	1.257
+rescue	0.825
+rescued	0.498
+rescuing	0.245
+resea*	-1.034
+research	-0.594
+researchers	-0.755
+researchers at	-0.468
+reser*	0.619
+reserve	0.488
+reserve in	0.173
+resid*	0.580
+residents	0.516
+resol*	-0.359
+resolution	-0.053
+resta*	0.169
+resto*	0.697
+restoration	0.107
+restoration projects	0.129
+restored	0.698
+restoring	0.222
+restoring forests	0.259
+resul*	1.079
+results	0.958
+retai*	-0.377
+retailers	-0.273
+retir*	0.244
+retired	0.244
+rette*	0.480
+retten	-0.116
+rettet	0.596
+rettet millionen	0.073
+return	0.714
+return of	0.125
+return to	0.589
+returned	-0.255
+returning	-0.255
+returning to	-0.085
+returns	-0.032
+returns to	-0.032
+reuni*	-0.340
+reunited	-0.423
+reunited with	-0.423
+revea*	-0.158
+revealed	0.286
+reveals	-0.153
+revie*	-0.326
+review	-0.326
+revit*	0.334
+reviv*	0.069
+revive	0.069
+rewil*	0.183
+rewilding	0.116
+rewilding across	-0.340
+rewilding chile	-0.183
+rewilding efforts	0.086
+rewilding europe	0.238
+rewilding practitioners	-0.209
+rezep*	0.164
+rhino*	0.179
+rhinos	0.179
+rhodo*	-0.126
+rhodope	-0.126
+rhodope mountains	-0.126
+rich	0.180
+riesi*	0.046
+riesigen	-0.040
+right	-0.529
+right along	-0.251
+risk	-0.519
+risk of	-0.519
+river	1.053
+rivers	0.377
+rivers in	0.213
+roami*	-0.156
+roaming	-0.156
+robot	-0.118
+rock	-0.034
+role	0.179
+role in	0.179
+roll	-0.289
+roman*	-0.100
+romania	-0.268
+romania southern	-0.151
+room	0.050
+rough*	0.360
+roughly	0.360
+round*	0.407
+roundup	0.407
+roundup of	0.407
+run	0.461
+run by	0.072
+running from	0.199
+rückb*	0.304
+rückblick	0.304
+rückblick auf	0.210
+rückk*	0.270
+rückkehr	0.270
+rückkehr der	0.191
+sache	0.077
+safe	0.114
+said	0.288
+said the	0.226
+salmo*	0.370
+salmon	0.370
+salmon restoration	0.200
+same	-0.253
+samme*	0.133
+sammelt	0.104
+sampl*	-0.127
+san	-0.319
+sanct*	0.490
+sanctuary	0.490
+sanctuary in	0.444
+santa	-0.210
+sarco*	-0.081
+sarcoma	-0.081
+sarcoma rare	-0.081
+satel*	0.288
+saved	0.245
+saw	0.353
+say	-0.042
+sayin*	0.239
+saying	0.239
+says	-0.374
+scale	0.439
+scali*	-0.702
+scaling	-0.702
+scaling up	-0.553
+schad*	0.062
+schaf*	0.180
+schafft	0.325
+schafft todesstrafe	0.062
+schal*	0.529
+schau*	0.253
+schauen	0.253
+schauen zurück	0.253
+schli*	0.195
+schließt	0.195
+schme*	-0.527
+schmerzen	-0.175
+schne*	0.209
+schnell	0.095
+schon	-0.165
+schoo*	-0.477
+school	-0.905
+school tuition	0.105
+schoolchildren	-0.194
+schot*	0.156
+schre*	-0.201
+schreiben	0.122
+schri*	-0.213
+schul*	0.438
+schule	0.148
+schule für	0.091
+schulen	0.398
+schulen und	0.123
+schulessen	-0.378
+schulessen in	-0.378
+schut*	0.416
+schutz	0.194
+schutz von	0.199
+schutzgebiet	0.162
+schutzgebiet für	0.137
+schwa*	0.198
+schwe*	-0.092
+schweiz	-0.642
+schweiz weiter	-0.384
+schweizer	0.332
+schwi*	0.257
+schön*	-0.271
+schül*	-0.217
+schüler	-0.261
+schüler in	0.144
+schüler innen	-0.429
+schüt*	0.528
+schützen	0.403
+schützen und	0.170
+schützt	0.364
+scien*	-0.576
+science	-0.429
+scientific	-0.144
+scientists	-0.640
+scotl*	0.304
+scotland	0.304
+scott	0.168
+scott*	0.263
+scottish	0.263
+scrap*	0.045
+scree*	-0.229
+screening	-0.229
+sea	0.437
+sea otters	0.147
+seabi*	0.460
+seabirds	0.460
+seagr*	-0.563
+seagrass	-0.563
+seaso*	-0.822
+season	-0.861
+season for	-0.050
+season maybe	-0.408
+seasons	-0.126
+seatt*	-0.071
+seattle	-0.071
+seawe*	-0.045
+seaweed	-0.045
+sechs	0.406
+sechs gute	0.634
+sechs monate	-0.228
+secon*	0.348
+second	0.249
+secur*	0.208
+see	-0.568
+see in	-0.136
+seegr*	-0.193
+seegras	0.062
+seen	0.630
+seen the	-0.049
+sees	0.134
+sehen	0.125
+sein	0.033
+seine	0.109
+seine*	0.593
+seinen	0.780
+seit	0.091
+seit dem	-0.104
+sekun*	0.259
+selbs*	0.202
+selbst	0.089
+senat*	0.190
+senate	0.190
+senke*	-0.122
+senken	-0.122
+sense	-0.270
+senti*	0.176
+sentient	0.176
+septe*	0.907
+september	0.907
+september the	0.260
+serie*	-0.405
+series	-0.150
+series we	-0.251
+serve	0.126
+servi*	-0.674
+service	-0.522
+set	0.177
+sets	-0.090
+setti*	-0.642
+setting	-0.219
+settings	-0.423
+setze*	-0.180
+setzen	-0.180
+setzen sich	-0.180
+setzt	-0.132
+sex	0.305
+sexua*	0.113
+shape	-0.325
+share	-0.350
+share*	-0.246
+shared	-0.292
+shares	0.046
+shark*	0.175
+sharks	0.175
+sharp*	-0.286
+sharply	-0.286
+sharply in	-0.286
+she	-0.438
+she was	0.454
+sheld*	0.195
+sheldrick	0.195
+sheldrick wildlife	0.195
+shelt*	0.286
+shelter	-0.105
+shelters	0.486
+shimm*	-0.360
+shop	0.329
+shopp*	-0.265
+shopping	-0.207
+show	0.166
+show how	0.186
+showc*	-0.553
+showcase	-0.250
+shows	-0.199
+shows how	0.479
+shows that	-0.699
+sich	-0.352
+sich das	-0.100
+sich die	-0.064
+sich in	-0.137
+sich seit	-0.075
+sich weiter	-0.066
+sich weltweit	0.097
+siche*	0.208
+side	0.310
+sie	-0.655
+sie auch	-0.330
+siedl*	0.073
+sight*	-0.126
+signa*	-0.154
+signi*	-0.042
+significant	-0.042
+signs	0.395
+silve*	0.221
+simil*	0.032
+similar	0.032
+simpl*	-0.383
+simple	-0.383
+since	1.420
+since the	0.311
+sind	-0.602
+sind die	-0.236
+singa*	0.374
+singi*	0.437
+singing	0.437
+sites	0.234
+sits	-0.534
+sits in	-0.377
+sitti*	-0.395
+sitting	-0.395
+sitting in	-0.395
+six	0.628
+size	-0.258
+skill*	0.117
+skills	0.117
+small*	0.121
+smaller	0.121
+smart	-0.308
+smart*	-0.425
+smarte	-0.425
+snow	0.073
+so	1.368
+so viel	0.396
+socia*	-0.042
+social	-0.042
+social media	0.163
+socie*	-0.054
+society	-0.054
+solar	0.197
+solar and	-0.384
+solar panels	-0.448
+solar überholt	0.099
+solar*	1.164
+solaranlagen	0.287
+solaranlagen erstmals	0.287
+solarausbau	-0.092
+solarenergie	0.433
+solarenergie in	0.124
+solarmodule	0.139
+solarstrom	0.486
+solarstrom knackt	0.130
+solarzellen	0.182
+soll	-0.172
+solle*	-0.710
+sollen	-0.710
+solut*	-0.147
+solutions	-0.294
+some	0.352
+some of	0.141
+someo*	0.189
+someone	0.189
+somet*	0.219
+something	0.219
+somew*	-0.304
+somewhere	-0.397
+somme*	-0.100
+sommer	0.195
+sonde*	0.369
+sondern	0.282
+song	0.066
+sonne*	-0.191
+sonst	-0.099
+sourc*	-0.269
+source	-0.137
+south	0.379
+south*	0.731
+southeastern	0.377
+southern	0.122
+southern carpathian	-0.485
+southern carpathians	-0.151
+sozia*	0.287
+soziales	0.143
+soziales netzwerk	0.143
+space	-0.242
+spain	0.111
+spann*	0.424
+spannendsten	0.210
+spannendsten konstruktiven	0.210
+spanning	0.215
+spazi*	-0.359
+speak*	-0.149
+speaking	-0.149
+speci*	0.979
+special	-0.346
+species	1.326
+species across	0.315
+species discovered	0.414
+species has	0.130
+species of	0.120
+spect*	-0.400
+spend	-0.074
+spend hours	-0.074
+spenden	0.063
+spenden für	0.063
+spide*	0.164
+spieg*	0.310
+spiegel	0.310
+spiegel de	0.144
+spiel*	0.163
+spielerisch	0.163
+spinn*	0.056
+spitz*	-0.077
+sport	-0.507
+sport für	0.082
+sport*	-0.645
+spotl*	-0.701
+spotlight	-0.583
+spots	0.481
+spott*	0.366
+spotted	0.366
+spotted in	0.227
+sprec*	0.134
+sprin*	0.169
+squar*	-0.324
+square	-0.324
+square miles	0.283
+squir*	0.433
+squirrel	0.433
+squirrel news	0.433
+st	-0.148
+stabil	0.105
+stadt	-0.055
+stadt*	0.331
+staff	0.561
+staff at	0.497
+stand	0.327
+stand*	-0.129
+standard	-0.601
+standing	0.380
+star	-0.364
+stark	0.078
+stark bedrohten	-0.161
+stark*	0.283
+stars	-0.364
+start	0.492
+start in	0.627
+start ins	-0.215
+start*	-0.204
+startet	-0.283
+starts	-0.342
+state	-1.260
+state is	-0.439
+state*	0.696
+states	0.825
+stati*	-0.447
+stations	-0.318
+statt	0.046
+statu*	-0.173
+status	0.121
+steck*	0.419
+steer*	0.083
+steers	0.083
+stehe*	-0.137
+stehen	-0.137
+steht	-0.170
+steig*	-0.327
+steigert	-0.170
+steigert die	-0.170
+steigt auf	0.110
+stell*	-0.398
+stellen	-0.324
+stellt	0.176
+step	0.535
+step towards	0.134
+sterb*	0.085
+steue*	0.167
+steuer	0.167
+steuer auf	0.167
+stewa*	-0.200
+stewardship	-0.200
+stift*	-0.109
+still	-0.251
+stimm*	0.204
+stock	-0.081
+stock*	0.169
+stopp*	0.155
+stoppt	0.155
+stori*	-0.447
+stories	-0.314
+story	0.366
+story begins	0.177
+story of	0.430
+strai*	0.470
+straight	0.174
+stran*	0.445
+strange	-0.315
+strangers	0.677
+straß*	-0.549
+straßen	-0.686
+straßenkinder	0.095
+stree*	0.394
+street	-0.076
+streets	0.470
+streets of	0.339
+strei*	0.242
+strip*	0.396
+strippers	0.396
+strom	0.285
+strom wie	0.316
+strom*	-0.193
+stron*	0.046
+strong	0.333
+stude*	0.171
+student	-0.192
+students	0.529
+studi*	-0.212
+studie zeigt	-0.073
+studien	-0.270
+studierende	0.104
+study	-0.498
+study finds	-0.419
+study shows	-0.468
+stunn*	0.094
+städt*	-0.141
+städte	0.126
+städten	-0.267
+stärk*	0.276
+stärken	-0.062
+stärkt	0.338
+stärkt rechte	0.124
+störc*	0.156
+störche	0.156
+subsp*	0.273
+subspecies	0.273
+subst*	0.070
+succe*	0.553
+success	0.372
+success in	0.189
+successful	0.365
+successfully	-0.032
+such	0.258
+such as	0.129
+sudde*	-0.293
+suddenly	-0.293
+sugge*	-0.715
+suggests	-0.715
+summe*	-0.173
+summer	-0.291
+summi*	-0.226
+summit	-0.226
+super*	-0.107
+superhero	0.166
+supermarkt	-0.053
+suppl*	0.661
+supplies	0.267
+supply	0.271
+suppo*	0.031
+support	-0.272
+support for	0.108
+supported	0.714
+supported by	0.541
+supporting	-0.140
+supports	-0.153
+surfa*	0.058
+surface	0.058
+surge*	-0.402
+surpr*	-0.301
+surprise	-0.407
+surrounded	-0.175
+surrounding	0.177
+surve*	0.081
+surveillance	0.091
+survey of	0.395
+survi*	0.238
+susta*	0.089
+sustainable	-0.278
+synag*	0.280
+synagogues	0.280
+syste*	-0.211
+systems	-0.183
+süßwa*	0.214
+t:ab	0.181
+t:about	0.277
+t:acres	0.173
+t:acros*	-0.062
+t:across	-0.062
+t:adapt*	0.563
+t:adaptation	0.563
+t:adven*	-0.572
+t:affor*	0.151
+t:afric*	0.124
+t:africa	0.124
+t:afrik*	-0.123
+t:afrika	-0.262
+t:after	1.784
+t:again	0.188
+t:agric*	-0.247
+t:agriculture	-0.247
+t:ai	-0.629
+t:aktio*	0.202
+t:all	-0.107
+t:alle	0.240
+t:alles	-0.562
+t:alpha*	0.047
+t:alphabetisierung	0.047
+t:als	0.552
+t:alte	0.094
+t:alter*	-0.090
+t:alternativen	0.067
+t:alzhe*	-0.253
+t:alzheimer	-0.253
+t:am	0.179
+t:amazi*	-0.287
+t:amazing	-0.287
+t:amazo*	0.106
+t:amazon	0.081
+t:ameri*	0.150
+t:americans	-0.094
+t:amt	0.144
+t:an	0.443
+t:and	-1.365
+t:andes	-0.312
+t:anima*	0.152
+t:animal	0.735
+t:animals	-0.407
+t:annua*	-0.185
+t:annual	-0.185
+t:annäh*	0.270
+t:annäherung	0.270
+t:apenn*	0.384
+t:apennines	0.384
+t:app	-0.304
+t:approach	-0.152
+t:arbei*	-0.224
+t:are	1.049
+t:area	0.395
+t:argen*	0.110
+t:argentina	0.110
+t:arkti*	-0.321
+t:arktis	-0.321
+t:aroun*	-0.075
+t:around	-0.075
+t:art	-0.288
+t:arten*	-0.056
+t:artenvielfalt	0.064
+t:arztr*	0.058
+t:arztrezepte	0.058
+t:as	-0.060
+t:asia	0.036
+t:at	0.424
+t:auf	0.747
+t:auffo*	0.093
+t:aufforstung	0.093
+t:augus*	0.191
+t:august	0.191
+t:aus	0.432
+t:ausge*	0.187
+t:austr*	-0.275
+t:australian	-0.131
+t:australien	0.079
+t:autis*	0.487
+t:autistic	0.487
+t:auto	-0.672
+t:autos	0.459
+t:away	0.492
+t:azubi	-0.237
+t:baby	0.601
+t:babys	0.085
+t:back	0.568
+t:bahn	-0.056
+t:ban	-0.279
+t:bangl*	-0.422
+t:bangladesch	-0.422
+t:batte*	-0.071
+t:bauen	-0.096
+t:bauge*	0.130
+t:baugebot	0.130
+t:baust*	0.133
+t:baustoff	0.133
+t:baut	0.179
+t:bayer*	-0.925
+t:bayern	-0.407
+t:be	0.266
+t:bear	0.345
+t:beave*	0.046
+t:beavers	0.046
+t:becom*	-0.171
+t:becomes	-0.451
+t:befor*	-0.065
+t:before	-0.065
+t:bei	0.575
+t:beim	-0.297
+t:belie*	-0.224
+t:beliebter	-0.224
+t:beloh*	0.310
+t:belohnt	0.106
+t:belohnungen	0.146
+t:berli*	0.264
+t:berlin	0.143
+t:besch*	0.197
+t:beschließt	0.121
+t:besse*	-0.685
+t:besser	-0.444
+t:bessere	-0.276
+t:best	0.266
+t:beweg*	0.107
+t:bewegung	0.107
+t:biete*	0.100
+t:big	0.049
+t:bike	0.195
+t:bilan*	0.180
+t:bilanz	0.180
+t:billi*	0.735
+t:billigpakete	0.090
+t:billion	0.743
+t:biodi*	-0.587
+t:biodiversity	-0.369
+t:biodiversität	-0.219
+t:bird	-0.103
+t:birdl*	0.099
+t:birdlife	0.099
+t:birds	-0.045
+t:birth*	-0.361
+t:birthday	-0.361
+t:bison	0.326
+t:bleib*	0.083
+t:blue	0.372
+t:bluts*	0.097
+t:boliv*	0.136
+t:bolivia	0.136
+t:bone	0.267
+t:books	-0.342
+t:boom	-0.353
+t:borde*	-0.128
+t:brand*	0.213
+t:brandenburg	0.088
+t:brazi*	0.440
+t:brazil	0.440
+t:break*	-0.236
+t:breakthrough	-0.100
+t:breat*	-0.050
+t:brenn*	-0.264
+t:brennstoff	0.073
+t:bring	-0.244
+t:bring*	0.671
+t:bringing	0.344
+t:brings	0.126
+t:bringt	0.087
+t:briti*	0.175
+t:build*	-0.395
+t:busin*	-0.340
+t:by	-0.371
+t:bäume	0.084
+t:bürge*	0.123
+t:bürgermeister	0.123
+t:calif*	0.036
+t:california	0.036
+t:calle*	-0.293
+t:called	-0.293
+t:can	-0.079
+t:cance*	-0.386
+t:cancer	-0.155
+t:capit*	-0.597
+t:captu*	-0.130
+t:car	0.262
+t:carbo*	-0.383
+t:carbon	-0.383
+t:care	0.420
+t:carol*	0.216
+t:carolina	0.216
+t:carpa*	-0.251
+t:carpathians	-0.251
+t:cat	0.132
+t:celeb*	0.367
+t:celebrates	0.176
+t:centr*	0.187
+t:central	0.187
+t:centu*	0.137
+t:century	0.137
+t:chain	-0.178
+t:chanc*	-0.790
+t:chance	-0.333
+t:chang*	-0.224
+t:change	0.186
+t:chari*	0.081
+t:chart*	-0.426
+t:chick*	0.394
+t:chicks	0.394
+t:child*	0.074
+t:children	0.074
+t:china	0.192
+t:chris*	-0.944
+t:christmas	-0.752
+t:chron*	0.080
+t:chronische	0.080
+t:ciner*	0.153
+t:cinereous	0.153
+t:city	-0.200
+t:clean	-0.371
+t:clima*	0.270
+t:climate	0.270
+t:cloth*	-0.397
+t:coast*	0.565
+t:coastal	0.697
+t:color*	0.221
+t:colorado	0.221
+t:comeb*	-0.119
+t:comeback	-0.119
+t:commu*	-0.582
+t:communities	-0.289
+t:community	-0.292
+t:conse*	0.490
+t:conservation	0.378
+t:conti*	0.203
+t:continues	0.203
+t:corri*	0.464
+t:corridor	0.238
+t:costs	-0.058
+t:count*	0.271
+t:countries	0.186
+t:cours*	0.248
+t:course	0.248
+t:crew	-0.321
+t:criti*	0.167
+t:critically	0.097
+t:cross*	0.113
+t:crossing	0.113
+t:cuts	-0.107
+t:da	-0.340
+t:daily	-0.302
+t:dam	0.260
+t:dank	0.091
+t:das	-0.124
+t:dax	-0.819
+t:decad*	0.424
+t:decade	0.424
+t:decem*	0.170
+t:december	0.170
+t:deep	0.110
+t:delta	0.339
+t:dem	-0.083
+t:demok*	0.134
+t:den	-0.235
+t:denn	-0.380
+t:depre*	0.220
+t:depressionsrisiko	0.220
+t:der	-1.600
+t:des	-0.312
+t:deser*	-0.082
+t:desig*	-0.809
+t:detec*	-0.030
+t:deutl*	0.086
+t:deutlich	0.086
+t:deuts*	1.339
+t:deutschland	0.891
+t:deutschlands	0.308
+t:digit*	-0.118
+t:disco*	0.226
+t:discover	-0.175
+t:discovered	0.402
+t:diver*	-0.074
+t:diverse	-0.140
+t:doesn	0.039
+t:dog	-0.137
+t:dolla*	0.515
+t:dollar	0.292
+t:dollars	0.222
+t:dolph*	0.274
+t:dolphins	0.274
+t:donat*	0.376
+t:donation	0.269
+t:donor	0.416
+t:dorf	-0.202
+t:down	0.081
+t:dresd*	0.134
+t:dresden	0.134
+t:drive*	0.262
+t:durch	-0.037
+t:durch*	0.250
+t:durchbruch	0.064
+t:dänem*	0.112
+t:dänemark	0.112
+t:effor*	0.501
+t:efforts	0.501
+t:eigen*	-0.187
+t:ein	0.999
+t:eine	-0.057
+t:einsa*	0.313
+t:einsamkeit	0.159
+t:einsatz	0.154
+t:einsc*	-0.264
+t:elect*	0.073
+t:electric	0.334
+t:elekt*	0.305
+t:eleph*	0.278
+t:elephant	0.179
+t:elter*	0.349
+t:eltern	0.129
+t:elternzeit	0.220
+t:emerg*	0.128
+t:emergency	0.128
+t:emiss*	0.094
+t:emissionen	0.094
+t:emplo*	-0.318
+t:endan*	0.250
+t:endangered	0.250
+t:energ*	0.051
+t:energien	0.081
+t:energiewende	-0.084
+t:engla*	0.293
+t:england	0.237
+t:englands	0.056
+t:entde*	-0.448
+t:entdeckt	-0.448
+t:entsc*	0.034
+t:erdwä*	0.118
+t:erdwärme	0.118
+t:erfol*	-0.456
+t:erfolgreich	0.105
+t:erhol*	0.281
+t:erholt	0.255
+t:erken*	0.241
+t:erkennt	0.195
+t:erneu*	-0.275
+t:erneuerbare	0.083
+t:errei*	0.076
+t:erreicht	0.076
+t:erste	-0.267
+t:erste*	0.562
+t:ersten	0.107
+t:erster	0.176
+t:erstes	0.279
+t:erstm*	0.159
+t:erstmals	0.159
+t:eröff*	0.129
+t:eröffnet	0.129
+t:eu	0.365
+t:euro	0.105
+t:europ*	0.300
+t:europa	-0.214
+t:europas	0.185
+t:european	0.062
+t:ever	-0.102
+t:every*	-0.156
+t:evs	0.351
+t:ex	0.231
+t:exosk*	0.153
+t:exoskelett	0.153
+t:expan*	-0.239
+t:expands	-0.239
+t:fahrr*	0.145
+t:fall	-0.177
+t:famil*	0.244
+t:families	0.270
+t:family	-0.206
+t:fast	-0.075
+t:feins*	0.058
+t:feinstaub	0.058
+t:festi*	0.292
+t:feuer*	0.291
+t:feuerwerk	0.291
+t:few	0.142
+t:final*	-0.556
+t:finally	-0.556
+t:finan*	-0.152
+t:find	0.456
+t:finde*	0.075
+t:finds	-0.157
+t:first	0.143
+t:fisch*	0.319
+t:fitne*	0.172
+t:fitness	0.172
+t:fligh*	-0.294
+t:flugz*	-0.338
+t:flugzeug	-0.338
+t:flywa*	-0.439
+t:flyways	-0.439
+t:food	-0.064
+t:foota*	0.238
+t:footage	0.238
+t:forest	0.398
+t:forests	-0.427
+t:forev*	0.080
+t:forever	0.080
+t:forsc*	-0.119
+t:forschende	0.130
+t:forts*	0.080
+t:fortschritte	0.080
+t:fossi*	0.243
+t:fossiler	0.186
+t:foste*	0.204
+t:found	0.255
+t:frank*	0.110
+t:frankreich	0.110
+t:fraue*	-0.146
+t:frauen	0.102
+t:free	0.560
+t:frenc*	0.326
+t:french	0.326
+t:freun*	0.136
+t:frien*	-0.469
+t:frog	0.179
+t:from	-0.293
+t:fund	-0.035
+t:futur*	-0.046
+t:future	-0.046
+t:fußba*	0.118
+t:fußballplatz	0.118
+t:führt	0.346
+t:für	-0.553
+t:gb	0.270
+t:gebur*	-0.250
+t:gedac*	0.115
+t:gedacht	0.115
+t:gefan*	0.158
+t:gegen	0.904
+t:geht	-0.032
+t:gemüs*	0.158
+t:gener*	-0.066
+t:gensc*	0.103
+t:geric*	0.226
+t:gericht	0.167
+t:geset*	0.057
+t:gesetz	0.057
+t:gesun*	0.401
+t:gesundheit	0.276
+t:gets	0.035
+t:gewin*	0.145
+t:ghost	-0.582
+t:giant	0.333
+t:gibt	0.132
+t:gift	-0.135
+t:gifts	-0.402
+t:give	0.117
+t:gives	0.125
+t:givin*	0.352
+t:giving	0.352
+t:gleic*	0.199
+t:globa*	-0.369
+t:global	-0.633
+t:globale	0.094
+t:globaler	0.170
+t:go	0.280
+t:golde*	-0.426
+t:golden	-0.426
+t:golf	0.358
+t:good	-0.554
+t:googl*	0.098
+t:grati*	0.207
+t:gratis	0.207
+t:greif*	0.168
+t:grew	-0.231
+t:grid	0.042
+t:gross*	0.174
+t:grown	-0.226
+t:growt*	-0.064
+t:growth	-0.064
+t:große	-0.343
+t:grund*	-0.069
+t:grundeinkommen	0.186
+t:größe*	0.144
+t:größer	0.144
+t:größt*	0.627
+t:größte	0.246
+t:größter	0.253
+t:größtes	0.128
+t:grünen	-0.207
+t:grüner	0.197
+t:guide	-0.074
+t:gut	-0.567
+t:gute	0.110
+t:günstiger	0.073
+t:habit*	0.380
+t:habitat	0.380
+t:hanuk*	0.280
+t:hanukkah	0.280
+t:hat	-0.344
+t:hatch	0.190
+t:haus	0.199
+t:haust*	0.137
+t:he	-0.087
+t:head	-0.454
+t:healt*	-0.543
+t:health	-0.278
+t:heart	-0.617
+t:heilu*	0.072
+t:heizu*	0.172
+t:heizung	0.172
+t:help	0.117
+t:helps	0.307
+t:her	0.605
+t:hesse*	0.109
+t:hessen	0.109
+t:high	0.088
+t:highl*	0.064
+t:highlands	0.114
+t:highlights	-0.051
+t:hilft	0.364
+t:him	-0.755
+t:himal*	-0.157
+t:his	-0.140
+t:histo*	0.522
+t:historic	0.374
+t:history	0.280
+t:hiv	0.408
+t:hoffn*	0.198
+t:hoffnung	0.167
+t:holid*	-0.267
+t:holiday	-0.267
+t:holt	0.188
+t:holz	-0.102
+t:homel*	0.515
+t:homelessness	0.276
+t:hope	0.657
+t:hospital	-0.039
+t:hours	-0.039
+t:housi*	0.202
+t:housing	0.202
+t:how	0.115
+t:hpv	0.096
+t:hunde	0.236
+t:hunde*	0.078
+t:häuse*	0.172
+t:häuser	0.172
+t:höchs*	0.164
+t:höchststand	0.047
+t:iberi*	-0.058
+t:iberian	-0.058
+t:ice	-0.074
+t:im	0.252
+t:immer	-0.049
+t:impac*	-0.237
+t:impact	-0.237
+t:impfu*	0.163
+t:impfung	0.163
+t:in	2.420
+t:incre*	0.111
+t:india	0.139
+t:indig*	0.042
+t:indigenous	0.042
+t:indon*	0.168
+t:infan*	-0.346
+t:inklu*	-0.404
+t:innen	-0.369
+t:inspi*	0.205
+t:inspired	-0.102
+t:inspiring	0.306
+t:insta*	0.252
+t:instagram	0.252
+t:inter*	-0.263
+t:into	1.013
+t:is	-0.229
+t:islan*	1.109
+t:island	0.442
+t:islands	0.382
+t:ist	0.060
+t:it	-0.283
+t:jagd	0.041
+t:jagua*	0.387
+t:jaguar	0.330
+t:jaguare	0.057
+t:jahre*	0.321
+t:jahren	0.314
+t:jahres	-0.047
+t:japan	0.128
+t:jetzt	-0.046
+t:join	-0.461
+t:journ*	-0.067
+t:jugen*	-0.402
+t:junge	0.258
+t:just	0.353
+t:kampf	0.131
+t:kann	-0.243
+t:kanto*	-0.372
+t:keep	0.171
+t:ki	-0.195
+t:kids	-0.422
+t:kilom*	0.455
+t:kilometer	0.455
+t:kinde*	0.642
+t:kinder	0.194
+t:kindergarten	0.258
+t:kindn*	0.300
+t:kindness	0.300
+t:klima*	0.054
+t:klimaanlage	0.172
+t:klimaschutz	-0.236
+t:knack*	0.130
+t:knackt	0.130
+t:kneip*	0.139
+t:kneipe	0.139
+t:know	-0.081
+t:koala*	0.086
+t:koalas	0.086
+t:kohle	0.145
+t:kolum*	0.090
+t:kolumbien	0.090
+t:kopen*	0.174
+t:kopenhagen	0.174
+t:koste*	0.216
+t:kostenlose	0.270
+t:kostenloser	0.069
+t:kostenloses	-0.243
+t:krank*	0.158
+t:krebs	0.211
+t:krebs*	0.086
+t:kunst*	0.047
+t:kunststoff	0.047
+t:könne*	0.225
+t:können	0.225
+t:körpe*	-0.323
+t:land	0.221
+t:langu*	0.224
+t:large*	0.324
+t:largest	0.324
+t:launc*	0.220
+t:law	-0.367
+t:leads	-0.050
+t:learn*	-0.522
+t:learning	-0.399
+t:leben	-0.249
+t:leben*	-0.652
+t:left	-0.227
+t:legal	-0.298
+t:lerne*	-0.585
+t:lernen	-0.585
+t:lesen	0.367
+t:liban*	0.062
+t:libanon	0.062
+t:life	-0.403
+t:light*	-0.101
+t:lights	-0.101
+t:like	-0.539
+t:link	0.254
+t:local	-0.423
+t:long	0.355
+t:longe*	-0.358
+t:love	-0.237
+t:loved	-0.504
+t:luft	0.131
+t:lunge*	0.114
+t:lungenkrebs	0.114
+t:lände*	-0.063
+t:mache*	0.142
+t:machen	0.142
+t:machines	-0.162
+t:macht	0.309
+t:made	-0.492
+t:major	0.105
+t:make	0.240
+t:makes	-0.371
+t:makin*	-0.339
+t:making	-0.339
+t:malar*	0.486
+t:malaria	0.486
+t:mangr*	0.042
+t:mangrovenwälder	0.042
+t:marin*	0.351
+t:marine	0.351
+t:marke	0.130
+t:marke*	-0.433
+t:marks	0.317
+t:marro*	0.267
+t:marrow	0.267
+t:mater*	-0.279
+t:maternal	-0.042
+t:media	0.147
+t:medical	0.128
+t:medik*	0.144
+t:medikament	0.144
+t:meere*	0.565
+t:meet	0.431
+t:meeti*	-0.462
+t:meeting	-0.462
+t:mehr	0.546
+t:mehrh*	-0.300
+t:mehrheit	-0.300
+t:mensc*	0.457
+t:menschen	0.342
+t:menschenleben	0.057
+t:metal*	0.097
+t:metallica	0.097
+t:mexic*	0.312
+t:mexico	0.312
+t:mexik*	0.158
+t:mexiko	0.158
+t:miete*	0.079
+t:mikro*	0.073
+t:mile	0.312
+t:miles*	0.531
+t:milestone	0.531
+t:milli*	0.788
+t:million	0.581
+t:millionen	-0.262
+t:millions	0.469
+t:minde*	0.271
+t:mini	0.119
+t:minis*	-0.150
+t:missi*	0.599
+t:mission	0.458
+t:mitsp*	0.075
+t:mitspracherecht	0.075
+t:mom	-0.310
+t:monat*	0.441
+t:monats	0.670
+t:moors*	-0.111
+t:moorschutz	-0.111
+t:more	0.321
+t:morta*	0.216
+t:mortality	0.216
+t:most	-0.733
+t:mothe*	-0.270
+t:motiv*	0.313
+t:mount*	0.387
+t:mountains	0.387
+t:movem*	-0.151
+t:movement	-0.151
+t:museu*	0.141
+t:museum	0.141
+t:musik	-0.276
+t:muss	-0.707
+t:myste*	-0.742
+t:mädch*	0.140
+t:mädchen	0.140
+t:müll	-0.407
+t:nach	0.412
+t:nachb*	-0.439
+t:nachh*	0.212
+t:nachr*	0.178
+t:nachrichten	0.178
+t:named	0.395
+t:natio*	0.798
+t:national	0.290
+t:nationalpark	0.216
+t:natur	0.304
+t:natur*	-1.504
+t:natural	0.053
+t:nature	-1.459
+t:nearl*	0.178
+t:nearly	0.178
+t:neigh*	0.131
+t:neighbors	0.206
+t:nethe*	0.367
+t:netherlands	0.367
+t:netwo*	-0.117
+t:network	-0.117
+t:neue	0.185
+t:neuen	0.047
+t:neues	0.085
+t:new	1.121
+t:news	0.039
+t:nicht	-0.250
+t:nie	0.150
+t:no	0.306
+t:noch	0.113
+t:nonpr*	0.363
+t:nonprofit	0.363
+t:novem*	0.263
+t:november	0.263
+t:now	0.222
+t:nrw	-0.282
+t:nur	-0.072
+t:obdac*	-0.156
+t:obdach	-0.336
+t:obdachlose	0.111
+t:octob*	-0.152
+t:october	-0.152
+t:of	0.560
+t:off	0.383
+t:offer	-0.040
+t:ohne	0.437
+t:old	0.213
+t:on	-1.348
+t:once	0.268
+t:one	0.284
+t:onlin*	0.050
+t:online	0.050
+t:open	-0.161
+t:opern	0.054
+t:orang*	-0.427
+t:organ*	0.231
+t:organspende	0.052
+t:organspenden	0.057
+t:orpha*	0.165
+t:orphaned	0.165
+t:ostaf*	-0.425
+t:ostafrika	-0.425
+t:other*	0.247
+t:others	0.247
+t:otter	0.298
+t:otter*	0.147
+t:otters	0.147
+t:our	-0.427
+t:out	0.334
+t:over	0.345
+t:panel*	-0.350
+t:panels	-0.350
+t:paris	0.135
+t:park	0.157
+t:parti*	0.191
+t:partn*	-0.350
+t:partner	-0.218
+t:passe*	-0.115
+t:passes	-0.115
+t:patie*	0.266
+t:patient	-0.114
+t:patients	0.323
+t:peace	-0.621
+t:pengu*	0.150
+t:penguin	0.150
+t:peopl*	-0.054
+t:people	-0.054
+t:perma*	-0.205
+t:pets	0.334
+t:pflan*	0.272
+t:pflanzen	0.237
+t:pflas*	0.071
+t:pflaster	0.071
+t:pfleg*	-0.205
+t:pflege	-0.205
+t:pflic*	-0.449
+t:pflicht	-0.449
+t:pilze*	0.082
+t:pilzen	0.082
+t:plane*	-0.328
+t:planet	-0.328
+t:plant*	-0.423
+t:plants	-0.423
+t:plast*	0.036
+t:platt*	-0.197
+t:plays	-0.272
+t:point	0.302
+t:polen	0.129
+t:polic*	-0.276
+t:popul*	0.353
+t:population	0.405
+t:populations	0.151
+t:portl*	0.469
+t:porto	0.169
+t:posit*	0.148
+t:positivität	0.144
+t:pract*	-0.208
+t:pragu*	0.142
+t:prague	0.142
+t:preis*	0.175
+t:prese*	0.332
+t:preserve	0.232
+t:price*	-0.032
+t:pro	-0.247
+t:produ*	-0.102
+t:progr*	0.357
+t:program	0.246
+t:proje*	0.080
+t:project	0.250
+t:projects	0.081
+t:prost*	0.197
+t:prosthetic	0.197
+t:prote*	0.278
+t:protect	-0.180
+t:protected	0.423
+t:protecting	0.177
+t:protects	-0.089
+t:provi*	-0.072
+t:queer*	0.126
+t:queere	0.063
+t:rainf*	0.297
+t:rainforest	0.297
+t:ranch	0.386
+t:range*	0.231
+t:rangers	0.406
+t:rare	0.146
+t:rates	-0.170
+t:re	0.173
+t:reach*	0.531
+t:reaches	0.531
+t:real	-0.537
+t:reaso*	-0.464
+t:recei*	0.317
+t:recht*	0.237
+t:rechte	0.124
+t:recog*	0.412
+t:recor*	0.516
+t:record	0.516
+t:recov*	0.289
+t:recovery	0.289
+t:red	0.503
+t:refug*	0.261
+t:refuge	0.261
+t:regel*	0.162
+t:regeln	0.059
+t:regen*	0.116
+t:regenwald	0.189
+t:regul*	-0.422
+t:regulierung	-0.341
+t:reint*	0.537
+t:reintroduction	0.344
+t:reise*	0.259
+t:rekor*	0.705
+t:rekord	0.036
+t:rekordhoch	0.127
+t:relea*	0.480
+t:released	0.400
+t:renat*	0.152
+t:renaturierung	0.152
+t:renew*	0.434
+t:repai*	-0.470
+t:repair	-0.347
+t:repor*	0.119
+t:report	0.119
+t:rescu*	1.092
+t:rescue	0.562
+t:rescued	0.365
+t:resea*	-0.173
+t:researchers	-0.171
+t:resta*	0.169
+t:resto*	0.273
+t:restoration	0.282
+t:restoring	-0.110
+t:rette*	0.333
+t:rettet	0.333
+t:retur*	0.470
+t:return	0.410
+t:reuni*	-0.105
+t:revie*	-0.211
+t:review	-0.211
+t:rewil*	0.181
+t:rewilding	0.114
+t:rezep*	0.164
+t:rhino*	0.179
+t:rhinos	0.179
+t:rhodo*	-0.188
+t:rhodope	-0.279
+t:right	-0.377
+t:risk	-0.587
+t:river	0.329
+t:river*	0.377
+t:rivers	0.377
+t:robot	-0.118
+t:role	-0.087
+t:roman*	-0.166
+t:romania	-0.166
+t:room	-0.074
+t:rückk*	0.270
+t:rückkehr	0.270
+t:safe	0.114
+t:salmo*	0.370
+t:salmon	0.370
+t:samme*	0.133
+t:sammelt	0.104
+t:save	0.099
+t:saved	0.068
+t:schad*	0.062
+t:schaf*	0.114
+t:schafft	0.260
+t:schla*	-0.127
+t:schli*	0.118
+t:schließt	0.118
+t:schme*	-0.175
+t:schne*	-0.097
+t:schoo*	-0.511
+t:school	-0.511
+t:schot*	0.156
+t:schre*	-0.079
+t:schreiben	0.096
+t:schul*	0.139
+t:schulen	0.220
+t:schulessen	-0.378
+t:schut*	0.374
+t:schutz	0.230
+t:schutzgebiet	0.162
+t:schwa*	0.198
+t:schwe*	0.241
+t:schweiz	-0.323
+t:schweizer	0.519
+t:schwi*	0.177
+t:schül*	-0.328
+t:schüler	-0.328
+t:schüt*	0.271
+t:schützt	0.271
+t:scien*	-1.096
+t:scientists	-1.040
+t:sea	0.269
+t:seabi*	0.460
+t:seabirds	0.460
+t:seagr*	-0.439
+t:seagrass	-0.439
+t:seaso*	-0.841
+t:season	-0.675
+t:seawe*	-0.045
+t:seaweed	-0.045
+t:sechs	-0.130
+t:secon*	0.611
+t:second	0.251
+t:see	0.113
+t:sees	0.134
+t:selbs*	0.113
+t:senti*	0.176
+t:sentient	0.176
+t:serve	0.126
+t:setzt	-0.410
+t:sex	0.305
+t:shape	-0.525
+t:shark*	0.175
+t:sharks	0.175
+t:sharp*	-0.286
+t:sharply	-0.286
+t:shelt*	0.286
+t:shelter	-0.105
+t:shelters	0.391
+t:shopp*	-0.265
+t:shopping	-0.207
+t:shows	-0.136
+t:sich	0.349
+t:siche*	0.177
+t:since	0.484
+t:sind	0.260
+t:singa*	0.374
+t:six	0.345
+t:smart	-0.534
+t:smart*	-0.425
+t:smarte	-0.425
+t:so	0.709
+t:socia*	0.233
+t:social	0.233
+t:solar*	0.898
+t:solarausbau	-0.092
+t:solarmodule	0.139
+t:solarstrom	0.193
+t:solarzellen	0.182
+t:somet*	-0.429
+t:something	-0.429
+t:south	-0.172
+t:south*	0.264
+t:southern	0.045
+t:spazi*	-0.225
+t:speci*	0.735
+t:species	0.735
+t:spend*	0.063
+t:spenden	0.063
+t:sport	-0.115
+t:sport*	-0.297
+t:spots	0.481
+t:stabil	0.105
+t:stadt	-0.112
+t:start*	-0.451
+t:startet	-0.368
+t:state	-0.548
+t:statt	0.115
+t:steig*	-0.706
+t:steigt	-0.375
+t:stell*	0.150
+t:stellt	0.150
+t:stopp*	0.155
+t:stoppt	0.155
+t:stori*	-0.095
+t:stories	-0.095
+t:stran*	0.479
+t:strangers	0.382
+t:straß*	0.095
+t:straßenkinder	0.095
+t:stree*	-0.147
+t:street	-0.147
+t:strip*	0.396
+t:strippers	0.396
+t:stude*	0.176
+t:student	-0.395
+t:students	0.571
+t:studi*	0.484
+t:studie	0.309
+t:studierende	0.104
+t:study	-0.343
+t:städt*	0.149
+t:stärk*	0.118
+t:stärkt	0.262
+t:störc*	0.156
+t:störche	0.156
+t:succe*	0.435
+t:success	0.256
+t:summi*	-0.359
+t:summit	-0.359
+t:super*	-0.050
+t:superhero	0.166
+t:suppo*	-0.060
+t:support	-0.147
+t:surge*	-0.138
+t:surpr*	-0.197
+t:surprise	-0.303
+t:surve*	-0.483
+t:survey	-0.346
+t:survi*	0.310
+t:synag*	0.280
+t:synagogues	0.280
+t:süßwa*	0.214
+t:tag	-0.445
+t:tage	0.070
+t:take	-0.391
+t:taten	0.094
+t:tause*	0.144
+t:tausende	0.144
+t:techn*	0.044
+t:technik	0.156
+t:teen	0.040
+t:teena*	0.108
+t:teraw*	0.130
+t:terawattstunden	0.130
+t:teste*	-0.576
+t:testen	0.136
+t:testet	-0.402
+t:testf*	-0.311
+t:testflug	-0.311
+t:than	0.618
+t:thank*	0.548
+t:thanks	0.238
+t:thanksgiving	0.311
+t:that	-1.295
+t:the	-1.028
+t:their	-0.222
+t:them	0.113
+t:therapie	0.152
+t:therapy	-0.180
+t:these	-0.328
+t:they	0.356
+t:this	0.033
+t:thous*	0.373
+t:thousands	0.373
+t:thriv*	0.213
+t:thrive	-0.115
+t:thriving	0.232
+t:thüri*	0.227
+t:thüringen	0.227
+t:ticke*	-0.195
+t:tickets	0.054
+t:tiefs*	0.120
+t:tiefstand	0.120
+t:tiger	0.097
+t:tilca*	0.143
+t:tilcayo	0.143
+t:time	-0.331
+t:tiny	0.203
+t:to	-1.149
+t:todes*	0.152
+t:todesfälle	0.090
+t:todesstrafe	0.062
+t:toget*	0.142
+t:together	0.142
+t:touri*	0.213
+t:tourism	0.213
+t:toys	0.396
+t:trail	0.261
+t:train*	0.264
+t:training	0.264
+t:trans*	-0.102
+t:transport	-0.192
+t:trass*	0.094
+t:trassen	0.094
+t:treat*	-0.135
+t:tree	-0.273
+t:trees	-0.088
+t:treib*	0.252
+t:trial	0.202
+t:trink*	0.145
+t:truly	-0.267
+t:trust	-0.199
+t:turne*	0.185
+t:turned	0.185
+t:turni*	0.399
+t:turning	0.399
+t:turns	0.209
+t:two	0.505
+t:ugand*	0.360
+t:uganda	0.193
+t:uk	-0.189
+t:umwel*	0.129
+t:unbek*	-0.162
+t:und	-0.068
+t:under	-0.578
+t:unear*	-0.524
+t:unearthed	-0.299
+t:unexp*	-0.437
+t:unhou*	0.226
+t:unhoused	0.226
+t:unive*	-0.046
+t:universelles	0.130
+t:unser*	-0.852
+t:unsere	-0.565
+t:unter*	-0.070
+t:up	-0.410
+t:urban	0.062
+t:us	-0.658
+t:usa	0.239
+t:using	-0.053
+t:uzbek*	0.141
+t:uzbekistan	0.141
+t:verbe*	0.140
+t:verbessert	0.140
+t:verbi*	0.360
+t:verbietet	0.360
+t:verbraucht	-0.119
+t:verbrenner	0.091
+t:verpa*	0.102
+t:verri*	0.103
+t:verringert	0.103
+t:versc*	0.200
+t:verschenkt	0.106
+t:verschärft	0.094
+t:verst*	-0.343
+t:viel	-0.086
+t:viert*	-0.140
+t:viral	0.266
+t:virtu*	-0.186
+t:virtual	-0.186
+t:vital	0.421
+t:vogel	0.072
+t:voice*	-0.251
+t:voices	-0.251
+t:volun*	0.152
+t:volunteers	0.221
+t:vom	0.729
+t:von	1.066
+t:vor	0.078
+t:vultu*	0.153
+t:vulture	0.153
+t:wachs*	0.109
+t:wachsen	0.109
+t:waldb*	0.094
+t:waldbrand	0.094
+t:walde*	-0.275
+t:waldes	-0.275
+t:wale	0.117
+t:walk	-0.041
+t:want	-0.322
+t:was	-0.148
+t:wasse*	-0.157
+t:wasser	-0.230
+t:wasserversorgung	0.073
+t:waste	-0.678
+t:watch	-0.280
+t:water	-0.041
+t:water*	0.227
+t:we	0.558
+t:week	0.407
+t:weeks	0.341
+t:weihn*	-0.067
+t:weite*	-0.108
+t:weiter	-0.171
+t:welfa*	0.445
+t:welfare	0.445
+t:welt	0.321
+t:weltg*	0.199
+t:weltw*	0.354
+t:weltweit	0.107
+t:weltweite	0.093
+t:weltweiter	0.154
+t:wenig*	0.756
+t:weniger	0.756
+t:werbu*	0.119
+t:werbung	0.119
+t:werde*	0.355
+t:werden	0.355
+t:were	-0.175
+t:wetla*	0.358
+t:wetland	0.358
+t:whale	0.438
+t:what	-0.230
+t:when	-0.137
+t:where	0.223
+t:who	-0.500
+t:wie	0.092
+t:wieder	-0.048
+t:wild	0.117
+t:wildc*	0.246
+t:wilde*	-0.366
+t:wilder	-0.452
+t:wildl*	-0.110
+t:wildlife	-0.110
+t:wildt*	0.248
+t:wins	-0.182
+t:winte*	-0.338
+t:winter	-0.338
+t:wird	-0.619
+t:wirku*	0.082
+t:wirkung	-0.102
+t:with	-0.669
+t:woche	0.070
+t:wohnh*	0.093
+t:wohnheim	0.093
+t:wohnr*	0.130
+t:wohnraum	0.130
+t:wohnu*	-0.139
+t:wohnungslose	-0.313
+t:wohnungstausch	0.116
+t:wolf	0.079
+t:work	-0.281
+t:world	-0.222
+t:world*	-0.252
+t:worldwide	-0.252
+t:wunde*	0.080
+t:wunden	0.080
+t:wälde*	-0.467
+t:wälder	-0.467
+t:year	0.509
+t:years	-0.151
+t:york	-0.316
+t:you	-0.731
+t:young	0.042
+t:your	-0.509
+t:zeigt	0.096
+t:zeit	0.064
+t:zentr*	0.168
+t:zero	-0.170
+t:zu	0.092
+t:zufri*	-0.210
+t:zum	0.049
+t:zur	-0.100
+t:zurüc*	0.693
+t:zurück	0.693
+t:zwisc*	0.270
+t:zwischen	0.270
+t:öffne*	0.122
+t:ökost*	-0.199
+t:ökostrom	-0.199
+t:öster*	0.081
+t:österreich	0.081
+t:überh*	0.421
+t:überholt	0.358
+table*	-0.193
+tag	-0.431
+tag besser	0.243
+tag der	-0.445
+tage	-0.074
+tage woche	0.070
+tages*	-0.062
+tagesschau	-0.062
+tagesschau de	-0.062
+takam*	-0.228
+takamado	-0.228
+take	-0.435
+take the	0.311
+taken	0.385
+takes	0.110
+takin*	-0.377
+taking	-0.377
+targe*	0.711
+target	0.385
+tarif*	-0.367
+tarife	-0.367
+taten	0.094
+taten foto	0.094
+tatto*	0.177
+tausc*	0.183
+tause*	0.144
+tausende	0.144
+tausende jaguare	0.057
+teach*	0.310
+team	-0.321
+techn*	-0.283
+technik	0.156
+technology	-0.241
+teen	0.040
+teena*	0.320
+teenager	-0.069
+teil	0.033
+teles*	-0.431
+teraw*	0.130
+terawattstunden	0.130
+terawattstunden mehr	0.130
+term	0.666
+test	0.074
+teste*	-0.703
+tested	-0.242
+testen	-0.094
+testet	-0.366
+testf*	-0.311
+testflug	-0.311
+texas	0.620
+th	0.081
+thail*	-0.220
+thailand	-0.220
+than	1.578
+than decade	-0.050
+than in	0.410
+than the	0.223
+than years	-0.170
+thank*	1.262
+thanks	0.952
+thanks to	0.952
+thanksgiving	0.311
+that	-1.751
+that could	0.066
+that further	0.108
+that has	-0.192
+that is	-0.347
+that it	0.314
+that she	0.266
+that someone	0.065
+that the	-0.122
+that there	0.290
+that was	0.182
+that would	-0.724
+the	-0.226
+the americas	-0.176
+the andes	-0.191
+the animal	0.153
+the animals	-0.080
+the annual	0.147
+the area	0.098
+the baby	0.298
+the best	0.274
+the bison	-0.145
+the central	0.384
+the city	0.195
+the community	-0.338
+the company	0.131
+the congo	0.128
+the continent	0.228
+the country	-0.555
+the creation	0.173
+the endangered	0.278
+the eu	0.117
+the european	-0.637
+the family	0.429
+the findings	0.453
+the first	0.483
+the flyways	-0.251
+the former	-0.059
+the future	0.552
+the general	0.135
+the gift	-0.110
+the good	-0.457
+the great	-0.322
+the ground	-0.263
+the growing	-0.165
+the growth	-0.238
+the highest	0.167
+the iconic	-0.115
+the importance	0.040
+the international	-0.812
+the island	0.256
+the land	-0.129
+the landscape	-0.345
+the largest	0.378
+the last	0.292
+the local	-0.131
+the more	0.257
+the most	0.117
+the mouth	-0.519
+the name	0.040
+the nation	-0.454
+the national	-1.075
+the netherlands	0.367
+the newly	-0.382
+the next	-0.344
+the number	0.558
+the odds	-0.600
+the oder	-0.070
+the past	0.533
+the perfect	-0.354
+the planet	-0.328
+the public	0.184
+the rainforest	0.167
+the ranch	0.386
+the region	0.157
+the release	0.274
+the remarkable	-0.093
+the reserve	0.118
+the rewilding	-0.218
+the rules	-0.211
+the same	-0.307
+the school	0.091
+the season	-0.410
+the second	-0.238
+the senate	0.190
+the sheldrick	0.195
+the south	0.362
+the southeastern	0.217
+the southern	-0.219
+the spotlight	-0.296
+the story	0.398
+the streets	0.470
+the surface	0.058
+the th	-0.280
+the tilcayo	0.143
+the time	0.277
+the top	-0.576
+the tree	-0.071
+the united	0.150
+the university	-0.610
+the use	0.681
+the water	-0.061
+the week	-0.313
+the west	-0.173
+the wild	0.501
+the world	0.514
+the year	-1.194
+their	-0.570
+their vital	-0.251
+them	-0.172
+them to	-0.049
+thema	0.228
+then	-0.079
+thera*	-0.219
+therapie	0.152
+therapy	-0.033
+there	-0.280
+there was	0.304
+these	-0.859
+they	-0.068
+they are	-0.300
+they re	-0.204
+they say	-0.062
+they were	-0.196
+thing	-0.096
+third	0.584
+this	-0.814
+this article	-0.227
+this holiday	-0.267
+this iconic	0.541
+this is	0.046
+this series	-0.251
+this was	-0.081
+this week	0.407
+this year	-0.340
+those	0.214
+thoug*	0.270
+though	0.094
+thought	0.177
+thous*	0.078
+thousands	0.078
+thousands of	0.078
+three	-0.203
+three months	-0.104
+thriv*	0.166
+thrive	0.054
+thriving	0.106
+thriving in	0.088
+throu*	0.086
+through	0.086
+through the	0.051
+thüri*	0.227
+thüringen	0.227
+ticke*	-0.308
+tickets	0.054
+tiefs*	0.120
+tiefstand	0.120
+tiefstand bahn	0.094
+tiere	0.102
+tiers*	0.283
+tiger	0.170
+tilca*	0.205
+tilcayo	0.205
+time	0.286
+time for	-0.540
+time in	0.234
+time the	-0.075
+time to	0.220
+times	0.314
+tiny	0.386
+to	0.511
+to almost	-0.079
+to an	0.077
+to around	0.128
+to be	-0.105
+to bring	-0.207
+to celebrate	-0.031
+to come	0.334
+to deliver	0.159
+to do	0.141
+to find	-0.082
+to give	-0.441
+to help	0.529
+to his	0.310
+to its	0.407
+to join	-0.375
+to landscape	0.164
+to learn	-0.355
+to live	-0.297
+to local	-0.219
+to make	-0.103
+to more	-0.039
+to move	0.370
+to new	-0.319
+to one	0.164
+to our	-0.063
+to pay	0.242
+to protect	-0.513
+to raise	0.255
+to read	-0.325
+to record	-0.172
+to rescue	0.163
+to save	0.131
+to september	0.199
+to share	-0.127
+to take	-0.090
+to the	0.921
+to their	0.441
+to this	-0.097
+today	-0.381
+todes*	0.183
+todesfälle	0.121
+todesfälle durch	0.089
+todesstrafe	0.062
+todesstrafe ab	0.062
+toget*	-0.090
+together	-0.090
+told	0.089
+told good	0.172
+tons	-0.508
+took	-0.106
+tools	0.051
+top	-0.968
+total	0.129
+touch*	0.375
+touri*	0.264
+tourism	0.206
+tourism and	-0.238
+towar*	0.168
+toward	-0.091
+towards	0.258
+toys	0.396
+trace*	0.353
+track	-0.182
+track as	-0.226
+trade	-0.195
+tradi*	0.257
+trail	0.261
+train*	-0.180
+training	0.433
+training im	0.172
+transmission	0.052
+transplant	0.267
+transport	-0.192
+traps	-0.098
+trass*	0.094
+trassen	0.094
+trassen zurück	0.094
+trave*	-0.729
+travel	-0.619
+treat*	-0.143
+tree	-0.403
+treff*	0.282
+treib*	0.252
+trend	0.065
+trial	0.402
+tribu*	0.332
+tributary	0.332
+trink*	0.189
+trinkwasser	0.129
+trinkwasser und	0.129
+trip	-0.542
+tripl*	0.090
+triple	0.090
+trout	-0.127
+truck	-0.260
+truly	-0.088
+trust	0.755
+trust in	0.130
+tryin*	0.149
+trying	0.149
+trying to	0.149
+tuesd*	0.114
+tuesday	0.114
+tuiti*	0.105
+tuition	0.105
+tumor*	-0.278
+turki*	-0.567
+turkish	-0.567
+turn	-0.751
+turne*	0.378
+turned	0.378
+turned into	0.232
+turni*	0.253
+turning	0.253
+turning point	0.302
+turns	0.095
+tut	-0.274
+tv	0.128
+tv de	0.128
+two	0.548
+two weeks	-0.098
+two years	0.118
+ugand*	0.599
+uganda	0.433
+ultra	0.128
+ultra fast	0.128
+um	0.160
+um das	0.178
+um den	0.090
+um die	-0.346
+um in	0.172
+umwel*	-0.308
+umwelt	-0.174
+unbek*	-0.162
+und	0.186
+und das	-0.104
+und den	0.510
+und der	-0.659
+und die	-0.388
+und ein	0.941
+und eine	-0.689
+und gb	0.270
+und gemüse	-0.053
+und immer	-0.264
+und in	0.034
+und jugendliche	0.228
+und klimaanlage	0.172
+und mit	0.179
+und natur	-0.220
+und neue	0.093
+und spannendsten	0.210
+und wohnungslose	-0.336
+under	-0.833
+under solar	-0.350
+under the	-0.130
+under*	-0.136
+unear*	-0.524
+unearthed	-0.299
+unexp*	-0.740
+unexpected	-0.387
+unexpectedly	-0.353
+ungar*	0.108
+ungarn	0.108
+unhou*	0.226
+unhoused	0.226
+uni	0.102
+uniqu*	0.120
+unique	0.120
+unite*	0.304
+united	0.304
+united states	0.304
+unive*	-0.629
+universal	-0.085
+universe	-0.295
+universelles	0.130
+university	-0.450
+university of	-0.584
+uns	-0.815
+unser	0.304
+unser rückblick	0.210
+unser*	0.357
+unsere	0.576
+unsere neue	1.549
+unserem	-0.050
+unserem partner	0.433
+unserer	-0.169
+unspl*	1.430
+unsplash	1.430
+unsplash cc	1.842
+unsplash die	0.168
+unsplash ein	-0.276
+unsplash eine	-0.220
+unter	-0.089
+unter*	0.228
+unterricht	0.131
+unvei*	-0.352
+unveiled	-0.352
+up	-0.954
+up and	-0.608
+up from	0.111
+up in	-0.165
+up the	0.110
+up to	-0.067
+up wildlife	-0.472
+up with	-0.046
+uplif*	-0.327
+uplifting	-0.327
+upper	-0.162
+urban	0.062
+urlau*	0.152
+urlaub	0.152
+us	-1.002
+usa	0.315
+use	0.816
+use of	0.966
+used	0.052
+users	-0.258
+using	0.504
+utili*	-0.187
+utrec*	0.139
+utrecht	0.139
+uzbek*	0.141
+uzbekistan	0.141
+valua*	0.568
+valuable	0.568
+value	0.286
+value*	0.338
+valued	0.338
+vast	0.121
+ve	-0.077
+vehic*	0.344
+vehicle	-0.095
+vehicles	0.439
+verbe*	0.253
+verbessert	0.209
+verbessert sich	0.139
+verbi*	0.318
+verbietet	0.360
+verbinden	0.207
+verbr*	0.172
+verbraucht	-0.119
+verbrenner	0.091
+verdo*	0.114
+verdoppeln	-0.070
+verdoppelt	0.184
+verdr*	0.150
+verdreifacht	0.150
+verfa*	-0.100
+verga*	0.210
+vergangenen	0.210
+vergangenen monat	0.210
+verha*	-0.086
+veror*	-0.130
+verpa*	0.403
+verri*	0.103
+verringert	0.103
+verschenkt	0.140
+verschärft	0.170
+versi*	-0.248
+verst*	-0.256
+versu*	-0.230
+versucht	-0.126
+verte*	0.084
+verwa*	-0.320
+very	0.131
+verzi*	-0.053
+verän*	0.106
+via	0.679
+via br	0.070
+via euronews	0.577
+via fr	0.090
+via klimareporter	-0.174
+via mdr	-0.192
+via ndr	0.137
+via orf	0.182
+via spiegel	0.144
+via tagesschau	-0.062
+via tv	0.128
+via watson	0.198
+victo*	0.545
+viel	0.214
+viel strom	0.316
+viele	-0.445
+viele*	-0.066
+vielen	-0.151
+viell*	-0.063
+vielleicht	-0.063
+vier	-0.059
+viert*	-0.116
+vietn*	0.252
+vietnam	0.224
+views	-0.893
+vikto*	0.086
+viktoria	0.086
+villa*	-0.241
+village	-0.091
+villagers	-0.407
+villages	-0.092
+viral	0.101
+virgi*	0.203
+virginia	0.203
+virtu*	-0.186
+virtual	-0.186
+visit*	-0.397
+visitors	-0.206
+vital	0.286
+vital work	-0.251
+vogel	0.072
+vogel*	-0.273
+voice*	-0.251
+voices	-0.251
+voices of	-0.251
+volle*	0.091
+voller	0.505
+volun*	0.110
+volunteered	-0.271
+volunteered to	-0.406
+volunteers	0.584
+volunteers with	0.364
+vom bis	-0.372
+vom fußballplatz	0.118
+von	1.573
+von der	-0.338
+von mädchen	0.140
+von terawattstunden	0.130
+von unserem	0.433
+vor	-0.494
+voran	-0.110
+vorbild	0.103
+vorfr*	0.216
+vorfreude	0.216
+vorur*	-0.507
+vorurteile	-0.507
+vorurteile abzubauen	-0.507
+vorze*	-0.151
+vultu*	0.153
+vulture	0.153
+vulture chicks	0.153
+väter	0.149
+wachs*	0.190
+wachsen	0.109
+wachsen wieder	0.036
+wald	1.138
+waldb*	0.094
+waldbrand	0.094
+waldbrand emissionen	0.094
+walde*	-0.275
+waldes	-0.275
+wale	0.196
+wale in	0.132
+wales	0.273
+walk	0.188
+walk in	0.292
+walke*	-0.353
+walki*	0.062
+walking	0.062
+walli*	-0.051
+wallis	-0.051
+wande*	-0.276
+want	-0.235
+want to	0.205
+war	-0.405
+waren	-0.309
+warm	-0.267
+warum	-0.259
+was	-0.360
+was at	0.186
+was diagnosed	0.295
+was the	0.148
+washi*	-0.308
+washington	-0.308
+wasse*	0.371
+wasser	0.297
+wasser im	0.484
+wasserversorgung	0.073
+wasserversorgung rettet	0.073
+waste	-0.290
+watch	-0.280
+watch*	0.186
+watching	0.186
+water	0.376
+water for	-0.034
+water*	0.819
+waters	0.523
+watery	-0.185
+watso*	0.198
+watson	0.198
+watson de	0.198
+way	-0.437
+we	-0.552
+we can	0.057
+we meet	-0.364
+websi*	-0.257
+website	-0.257
+wedne*	-0.191
+wednesday	-0.191
+week	0.130
+week december	0.170
+week october	0.237
+weekl*	0.407
+weekly	0.407
+weekly roundup	0.407
+weeks	-0.272
+wege	0.043
+wegwe*	-0.062
+weibc*	0.474
+weibchen	0.474
+weigh*	-0.416
+weihn*	-0.404
+weit	-0.289
+weite*	-0.197
+weiter	-0.441
+welch*	-0.385
+welche	-0.197
+welco*	-0.561
+welcomed	-0.561
+welfa*	0.445
+welfare	0.445
+welfare law	0.237
+well	-0.399
+well being	-0.043
+welt	0.655
+welt auch	0.292
+welt jede	0.140
+weltg*	0.199
+weltw*	0.559
+weltweit	0.689
+weltweit und	-0.120
+weltweite	0.156
+weltweite alphabetisierung	0.047
+weltweiter	0.154
+weltweiter auto	-0.422
+weltweiter renaturierung	0.152
+wenig*	0.827
+weniger	0.827
+weniger todesfälle	0.089
+went	-0.225
+wer	-0.614
+werbu*	0.119
+werbung	0.119
+werbung für	0.119
+werden	-0.103
+were	-0.402
+west	-0.049
+weste*	0.201
+western	0.201
+wetla*	0.891
+wetland	0.334
+wetlands	0.557
+wette*	0.249
+whale	0.438
+whale*	0.267
+whales	0.267
+what	-0.297
+when	-0.933
+when he	-0.094
+when it	0.115
+when someone	0.124
+when the	-0.040
+where	-0.120
+which	-0.774
+which has	-0.092
+while	-0.757
+while also	-0.440
+while remaining	-0.164
+white	-1.417
+who	-0.333
+who had	0.078
+who has	-0.434
+whole	-0.169
+wicht*	0.065
+wichtigsten	0.210
+wichtigsten und	0.210
+wider*	-0.130
+wie	-0.744
+wie nie	-0.055
+wie vor	-0.082
+wiede*	0.570
+wieder	0.172
+wiederbelebung	0.393
+wiese*	-0.351
+wild	-0.115
+wild in	0.126
+wild nature	-0.304
+wildc*	0.246
+wildcat	0.246
+wilde	-0.356
+wilde*	-0.154
+wilder	-0.671
+wilderness	0.432
+wildl*	0.514
+wildlife	0.453
+wildlife comeback	-0.454
+wildlife crossing	0.113
+wildlife photographer	-0.179
+wildlife reintroductions	-0.159
+wildlife sanctuary	0.129
+wildlife trust	0.195
+wildn*	-0.076
+wildt*	0.248
+wildtiere	0.180
+will	0.510
+will be	0.176
+will help	-0.324
+will support	-0.205
+wind	0.080
+wind farms	-0.179
+winne*	-0.316
+wins	-0.373
+winte*	-0.346
+winter	-0.346
+wir den	-0.146
+wir schauen	0.253
+wird	-0.895
+wird in	-0.082
+wirku*	0.082
+wirkung	-0.102
+wisse*	-0.431
+wissenschaftlich	-0.208
+with	1.163
+with an	0.301
+with just	-0.148
+with mom	-0.257
+with more	0.444
+with new	-0.445
+with no	0.392
+with the	-1.125
+withi*	0.097
+within	0.097
+within two	-0.036
+witho*	-0.169
+without	-0.169
+wo	0.291
+woche	0.697
+woche*	-0.088
+wochenende	-0.345
+wochenmitte	0.080
+wochenstart	0.117
+wohne*	0.108
+wohnen	0.108
+wohnh*	0.093
+wohnheim	0.093
+wohnr*	0.130
+wohnraum	0.130
+wohnraum durch	0.130
+wohnu*	-0.394
+wohnungen	0.090
+wohnungslose	-0.313
+wohnungslose menschen	-0.336
+wohnungstausch	0.116
+wolle*	-0.230
+wollen	-0.230
+woman	-0.153
+women	0.239
+wonde*	0.391
+wonderland	0.391
+words	-0.491
+work	-1.176
+work in	-0.491
+work right	-0.251
+worke*	-0.359
+worked	-0.614
+worki*	-0.478
+working	-0.249
+working to	-0.109
+works	-0.133
+world	0.330
+world first	0.412
+world largest	0.278
+world migratory	-0.251
+world*	-0.226
+worldwide	-0.226
+worth	0.488
+worth celebrating	0.407
+would	-0.817
+would*	0.062
+wouldn	0.062
+wrapp*	-0.374
+wunde*	0.080
+wunden	0.080
+wurde	0.297
+wurde*	-0.390
+wurden	-0.390
+wurden in	-0.145
+wächs*	0.290
+wächst	0.290
+wälde*	0.311
+wälder	0.311
+wälder wachsen	0.051
+year	0.271
+year absence	0.137
+year competition	-0.366
+year european	-0.371
+year for	-0.182
+year from	0.441
+year old	0.311
+years	0.500
+years after	0.215
+years and	-0.108
+years for	0.189
+years later	-0.077
+years of	-0.056
+yet	-0.137
+york	-0.702
+york verschenkt	0.054
+you	-1.467
+you can	-0.266
+you don	-0.130
+you re	-0.408
+you to	-0.446
+young	0.108
+your	-0.488
+your weekly	0.407
+yunga*	0.136
+yungas	0.136
+yungas cloud	0.136
+zahl	0.100
+zahl der	0.350
+zeala*	-0.056
+zealand	-0.056
+zehn	0.116
+zehn jahren	0.116
+zeige*	0.695
+zeigen	0.695
+zeigen dass	0.663
+zeigt	0.489
+zeigt dass	-0.125
+zeigt ein	0.351
+zeigt eine	0.040
+zeigt sich	-0.090
+zeigt wie	0.392
+zeit	-0.152
+zentr*	-0.136
+zero	-0.170
+zoo	0.412
+zu	-1.824
+zu einer	-0.156
+zu stärken	0.215
+zufri*	-0.210
+zugel*	0.242
+zugelassen	0.242
+zukun*	-0.039
+zukunft	0.248
+zum	-0.880
+zum ersten	-0.263
+zum neuen	-0.176
+zum standard	-0.601
+zum tag	-0.445
+zum thema	0.228
+zur	0.076
+zurüc*	1.207
+zurück	1.290
+zurück auf	0.253
+zurück in	0.303
+zusam*	0.738
+zusammen	0.502
+zusammengestellt	0.433
+zusammengestellt von	0.433
+zwei jahren	-0.179
+zwisc*	-0.281
+zwischen	-0.232
+zwischen eu	0.270
+züric*	0.110
+zürich	0.110
+öffne*	0.122
+ökolo*	-0.137
+ökost*	-0.199
+ökostrom	-0.199
+ökosy*	-0.117
+ökosysteme	-0.210
+öl	-0.772
+öster*	0.210
+österreich	0.142
+über	-0.214
+übera*	-0.065
+überall	-0.065
+überb*	0.433
+überblick	0.433
+überblick zusammengestellt	0.433
+überg*	0.114
+überh*	0.421
+überholt	0.453
+überholt kohle	0.099
+überl*	0.137
+überz*	0.041
+überzeugt	0.041

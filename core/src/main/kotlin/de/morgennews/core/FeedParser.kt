@@ -18,6 +18,9 @@ import org.xml.sax.helpers.DefaultHandler
 
 class FeedFormatException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
+/** Ein gelesener Feed mit dem Namen, den er sich selbst gibt. */
+class ParsedFeed(val title: String, val items: List<FeedItem>)
+
 /** Liest RSS 2.0, RSS 1.0 und Atom, auch wenn der Feed kleine Fehler hat. */
 object FeedParser {
     private const val MEDIA = "http://search.yahoo.com/mrss"
@@ -26,7 +29,9 @@ object FeedParser {
     /** Gewünschte Bildbreite: scharf genug für die große Karte, ohne unnötig Daten zu laden. */
     private const val TARGET_WIDTH = 1200
 
-    fun parse(bytes: ByteArray, charsetFromHttp: String? = null): List<FeedItem> {
+    fun parse(bytes: ByteArray, charsetFromHttp: String? = null): List<FeedItem> = parseFeed(bytes, charsetFromHttp).items
+
+    fun parseFeed(bytes: ByteArray, charsetFromHttp: String? = null): ParsedFeed {
         val handler = Handler()
         try {
             val factory = SAXParserFactory.newInstance().apply { isNamespaceAware = true }
@@ -44,7 +49,7 @@ object FeedParser {
             if (handler.items.isEmpty()) throw FeedFormatException("Kein lesbarer Feed", e)
         }
         if (!handler.isFeed) throw FeedFormatException("Die Adresse liefert keinen Feed")
-        return handler.items
+        return ParsedFeed(HtmlText.plain(handler.feedTitle), handler.items)
     }
 
     private fun decode(bytes: ByteArray, fromHttp: String?): String {
@@ -79,6 +84,7 @@ object FeedParser {
     private class Handler : DefaultHandler() {
         val items = mutableListOf<FeedItem>()
         var isFeed = false
+        var feedTitle = ""
         private val text = StringBuilder()
         private var inItem = false
         private var depth = 0
@@ -125,7 +131,11 @@ object FeedParser {
         }
 
         override fun endElement(uri: String, local: String, qName: String) {
-            if (!inItem) return
+            if (!inItem) {
+                // Der erste Titel gehört dem Feed. Spätere stehen etwa bei seinem Bild.
+                if (local == "title" && feedTitle.isEmpty() && items.isEmpty()) feedTitle = text.toString().trim()
+                return
+            }
             if (local == "item" || local == "entry") {
                 finish()
                 inItem = false
@@ -185,8 +195,11 @@ object FeedParser {
                 categories = categories.map(HtmlText::plain).filter { it.isNotEmpty() }.distinct(),
                 videoId = videoId.ifEmpty { null },
                 premiumFlag = premium,
+                words = maxOf(countWords(summary), countWords(content)),
             )
         }
+
+        private fun countWords(html: String) = if (html.length < 1_500) 0 else HtmlText.plain(html).count { it == ' ' } + 1
 
         private fun pickImage(base: String): String? {
             val sized = images.filter { it.width != null }

@@ -19,6 +19,16 @@ data class NewsItem(
     val isVideo: Boolean = false,
     val hasImage: Boolean = false,
     val isOpinion: Boolean = false,
+    /** Nur gesetzt, wenn der Filter die Meldung für „Only Good News“ freigegeben hat. */
+    val goodTopic: GoodTopic? = null,
+    /** Art und Lesezeit eines Beitrags in „Tiefgang“, soweit bekannt. */
+    val kind: DepthKind? = null,
+    val minutes: Int? = null,
+    val author: String? = null,
+    /** Schon vor dem letzten Abruf angezeigt worden. */
+    val seen: Boolean = false,
+    /** Der Nutzer folgt der Quelle oder der Person. */
+    val followed: Boolean = false,
 )
 
 /** Fasst Meldungen über dasselbe Ereignis zusammen. */

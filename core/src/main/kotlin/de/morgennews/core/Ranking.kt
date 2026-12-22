@@ -48,7 +48,8 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
     /** @param now Zeitpunkt des letzten Abrufs. So bleibt eine alte Ausgabe auch ohne Internet vollständig. */
     fun edition(items: List<NewsItem>, now: Long): Edition {
         val groups = Duplicates.group(items)
-        val sections = Section.entries.filter { it != Section.HEUTE }.associateWith { page(it, groups, now) }
+        val sections = Section.entries.filter { it != Section.HEUTE }
+            .associateWith { if (it == Section.GOOD_NEWS) goodNews(items, now) else page(it, groups, now) }
         val news = sections.filterKeys { it in WEIGHTS }
         val top = top(news.values.flatten())
         val used = top.flatMapTo(HashSet()) { story -> story.items.map { it.id } }
@@ -57,7 +58,9 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         for (section in WEIGHTS.keys.sortedByDescending { WEIGHTS.getValue(it) } + Section.TIEFGANG + Section.GOOD_NEWS) {
             val limit = if (section in WEIGHTS) 3 else 1
             val open = sections.getValue(section).filter { s -> !s.lead.isVideo && s.items.none { it.id in used } && s.points.none { it.value < 0 } }
-            today[section] = shortlist(open, section, limit)
+            // Das Good-News-Bild steht groß auf der Startseite, deshalb hat eine der ersten Meldungen mit Bild Vorrang.
+            val choice = if (section == Section.GOOD_NEWS) open.take(6).sortedByDescending { it.lead.hasImage } else open
+            today[section] = shortlist(choice, section, limit)
                 .onEach { s -> s.items.mapTo(used) { it.id } }
         }
         return Edition(top, today, sections)
@@ -75,10 +78,44 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         return result.sortedBy { open.indexOf(it) }
     }
 
+    /**
+     * „Only Good News“ läuft außerhalb des Punktesystems: nur freigegebene Meldungen, die neuen zuerst, danach ältere noch ungesehene.
+     * Weitere Quellen zum selben Ereignis werden nicht angeboten, denn die hat der Filter nicht geprüft.
+     */
+    private fun goodNews(items: List<NewsItem>, now: Long): List<Story> {
+        val section = Section.GOOD_NEWS
+        val left = Duplicates.group(items.filter { it.goodTopic != null && section in it.sections && now - it.published <= section.keepDays * 24 * HOUR })
+            .map { g -> Story(g.maxWith(compareBy<NewsItem> { it.hasImage }.thenBy { it.published }), emptyList(), section, emptyList()) }
+            .sortedByDescending { it.lead.published }.toMutableList()
+        val (fresh, older) = left.partition { now - it.lead.published <= GOOD_FRESH * HOUR }
+        val unseen = older.filter { !it.lead.seen }
+        // Bevor die Seite fast leer ist, darf auch schon Gesehenes noch einmal erscheinen.
+        val again = older.filter { it.lead.seen }.take((GOOD_MIN - fresh.size - unseen.size).coerceAtLeast(0))
+        val result = mutableListOf<Story>()
+        for (part in listOf(fresh, unseen, again)) result += varied(part, result)
+        return result.take(LONG_PAGE)
+    }
+
+    /** Aktualität mit Abwechslung: Jede weitere Meldung zum selben Thema oder aus derselben Quelle zählt wie ein halber Tag. */
+    private fun varied(stories: List<Story>, before: List<Story>): List<Story> {
+        val left = stories.toMutableList()
+        val topics = before.groupingBy { it.lead.goodTopic }.eachCountTo(HashMap())
+        val sources = before.groupingBy { it.lead.publisher }.eachCountTo(HashMap())
+        val result = mutableListOf<Story>()
+        while (left.isNotEmpty()) {
+            val next = left.maxBy { it.lead.published / HOUR - 12L * ((topics[it.lead.goodTopic] ?: 0) + (sources[it.lead.publisher] ?: 0)) }
+            left -= next
+            result += next
+            topics.merge(next.lead.goodTopic, 1, Int::plus)
+            sources.merge(next.lead.publisher, 1, Int::plus)
+        }
+        return result
+    }
+
     private fun page(section: Section, groups: List<List<NewsItem>>, now: Long): List<Story> {
         val fitting = groups.filter { g -> g.any { section in it.sections } }
-        if (section == Section.VIDEOS || section == Section.GOOD_NEWS) {
-            // Good News laufen außerhalb des Punktesystems, Videos sind nur eine Sammelansicht.
+        if (section == Section.VIDEOS) {
+            // Videos sind nur eine Sammelansicht.
             return fitting.map { story(it, section, listOf(Points("neueste zuerst", 1))) }
                 .filter { now - it.lead.published <= section.keepDays * 24 * HOUR }.sortedByDescending { it.lead.published }.take(PAGE)
         }
@@ -107,6 +144,7 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
     private fun score(group: List<NewsItem>, section: Section, now: Long, hours: Int): Story? {
         val age = max(0, now - newest(group, section))
         if (age > hours * HOUR) return null
+        if (section == Section.TIEFGANG) return depth(group)
         val points = mutableListOf<Points>()
         WEIGHTS[section]?.let { points += Points("Sparte ${section.title}", it) }
         val ageHours = (age / HOUR).toInt()
@@ -129,6 +167,20 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         if (lead.lean == Lean.AMTLICH && base.publishers == 1) points += Points("amtliche Mitteilung", -15)
         if (section == Section.DEUTSCHLAND && base.publishers == 1 && onlyOtherState(text)) points += Points("Landespolitik ohne bundesweite Bedeutung", -25)
         return base.copy(points = points, focus = focus)
+    }
+
+    /** „Tiefgang“ zählt, wie gründlich ein Beitrag ist und ob er zu deinen Themen passt. Die Uhrzeit spielt keine Rolle. */
+    private fun depth(group: List<NewsItem>): Story {
+        val base = story(group, Section.TIEFGANG, emptyList())
+        val lead = base.lead
+        val points = mutableListOf(Points("Hintergrund statt Tagesmeldung", 5))
+        lead.kind?.let { points += Points(it.label, it.points) }
+        lead.minutes?.let { points += Points("$it Minuten Lesezeit", (it / 2).coerceIn(1, 8)) }
+        if (lead.followed) points += Points("du folgst dieser Stimme", 15)
+        if (settings.focusStrength != FocusStrength.AUS) settings.topics.firstOrNull { it.matches(lead.title) }?.let { points += Points("dein Thema „${it.name}“", 6) }
+        if (lead.seen) points += Points("schon gesehen", -12)
+        (Depth.aside(lead.title, lead.teaser) ?: Clutter.of(lead.title, lead.link))?.let { points += Points(it, -40) }
+        return base.copy(points = points)
     }
 
     /** Lakers, Baden-Württemberg und Energie. */
@@ -169,6 +221,8 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         val left = stories.sortedWith(ORDER).toMutableList()
         val result = mutableListOf<Story>()
         val perPublisher = HashMap<String, Int>()
+        val perTopic = HashMap<DepthTopic, Int>()
+        val size = if (section == Section.TIEFGANG) LONG_PAGE else PAGE
         val balanced = section in POLITICS || section == Section.TIEFGANG
         val first = min(FIRST, left.size)
         val maxFocus = first / 2
@@ -177,9 +231,11 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
             else { s -> s.lead.lean == Lean.KONSERVATIV_LIBERAL || s.lead.lean == Lean.MITTE }
         val wantedOther = if (balanced) min(2, left.count(other)) else 0
 
-        fun rank(s: Story) = s.score - if (s.publishers > 1) 0 else min(perPublisher[s.lead.publisher] ?: 0, 6) * 4
+        fun rank(s: Story) = s.score - if (s.publishers > 1) 0 else min(perPublisher[s.lead.publisher] ?: 0, 6) * 4 -
+            // In „Tiefgang“ wechseln sich auch die Themen ab.
+            if (section == Section.TIEFGANG) min(perTopic[topicOf(s)] ?: 0, 6) * 2 else 0
 
-        while (left.isNotEmpty() && result.size < PAGE) {
+        while (left.isNotEmpty() && result.size < size) {
             val inFirst = balanced && result.size < first
             var pick = left.maxWith(compareBy<Story> { rank(it) }.thenBy { it.lead.published })
             var place = pick
@@ -205,9 +261,12 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
             left.remove(pick)
             result += place
             perPublisher.merge(place.lead.publisher, 1, Int::plus)
+            if (section == Section.TIEFGANG) perTopic.merge(topicOf(place), 1, Int::plus)
         }
         return result
     }
+
+    private fun topicOf(s: Story) = Depth.topic(s.lead.source, s.lead.title, s.lead.teaser)
 
     /** „Das Wichtigste heute“: jedes Ereignis einmal, höchstens zwei aus einer Sparte, höchstens die Hälfte mit Schwerpunkt-Bonus. */
     private fun top(stories: List<Story>): List<Story> {
@@ -242,6 +301,10 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         private const val FIRST = 10
         private const val TOP = 5
         private const val PAGE = 21
+        /** Diese Seiten haben Themenfilter und brauchen deshalb mehr Auswahl. */
+        private const val LONG_PAGE = 60
+        private const val GOOD_FRESH = 48
+        private const val GOOD_MIN = 5
         private val ORDER = compareByDescending<Story> { it.score }.thenByDescending { it.lead.published }
 
         private val LAKERS = wordPattern("Lakers*,Dončić*,Doncic*,LeBron*,Reaves*,Redick*,Pelinka*,Ayton*".split(','))

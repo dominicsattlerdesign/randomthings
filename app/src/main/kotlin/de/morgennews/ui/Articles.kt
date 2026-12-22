@@ -41,6 +41,7 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import de.morgennews.R
 import de.morgennews.core.Lean
+import de.morgennews.core.NewsItem
 import de.morgennews.core.Section
 import de.morgennews.core.Story
 import de.morgennews.data.Article
@@ -84,17 +85,18 @@ fun StoryList(stories: List<Story>, articles: Map<String, Article>, accent: Colo
 @Composable
 fun StoryRow(
     story: Story, articles: Map<String, Article>, accent: Color, credit: String?,
-    onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit, showSection: Boolean = false,
+    onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit, showSection: Boolean = false, onSourceInfo: ((NewsItem) -> Unit)? = null,
 ) {
     val article = articles[story.lead.id] ?: return
     var why by rememberSaveable(story.lead.id) { mutableStateOf(false) }
     var views by rememberSaveable(story.lead.id) { mutableStateOf(false) }
     Column {
-        ArticleRow(article, accent, credit, onOpen, onToggleSaved, listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null))
+        ArticleRow(article, accent, credit, onOpen, onToggleSaved, 
+            listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null) + if (story.section == Section.TIEFGANG) depthMarks(story.lead) else emptyList())
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             if (story.others.isNotEmpty()) TextLink(if (views) "Weniger" else "Andere Blickwinkel (${story.others.size})", accent) { views = !views }
-            // In „Only Good News“ entscheidet der Filter, dort gibt es nichts zu erklären.
-            if (story.section != Section.GOOD_NEWS && story.section != Section.VIDEOS) TextLink("Warum sehe ich das?", accent) { why = !why }
+            onSourceInfo?.let { TextLink("Quelle", accent) { it(story.lead) } }
+            if (story.section != Section.VIDEOS) TextLink("Warum sehe ich das?", accent) { why = !why }
         }
         if (views) for (other in story.others) Column(Modifier.fillMaxWidth().clickable { articles[other.id]?.let(onOpen) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(other.source + if (other.lean == Lean.KEINE) "" else " · ${other.lean.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -106,14 +108,6 @@ fun StoryRow(
 }
 
 @Composable
-private fun TextLink(text: String, accent: Color, onClick: () -> Unit) {
-    Text(
-        text, Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
-        style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.SemiBold,
-    )
-}
-
-@Composable
 fun ArticleRow(
     article: Article, accent: Color, credit: String?, onOpen: (Article) -> Unit, onToggleSaved: (Article) -> Unit, marks: List<String> = emptyList(),
 ) {
@@ -122,7 +116,7 @@ fun ArticleRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            (marks + listOfNotNull(if (article.isOpinion) "Meinung" else null)).takeIf { it.isNotEmpty() }?.let {
+            (marks + listOfNotNull(if (article.isOpinion) "Meinung" else null)).distinct().takeIf { it.isNotEmpty() }?.let {
                 Text(it.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.Bold)
             }
             // Neue Fassung, neuer Zustand: Nach einem Textwechsel steht wieder die Übersetzung da.

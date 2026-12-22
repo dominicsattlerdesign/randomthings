@@ -3,9 +3,15 @@ package de.morgennews
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.morgennews.core.GoodCandidate
+import de.morgennews.core.GoodNewsFilter
+import de.morgennews.core.GoodTopic
+import de.morgennews.core.GoodVerdict
 import de.morgennews.core.Lean
 import de.morgennews.core.Section
 import de.morgennews.core.Source
+import de.morgennews.core.Voice
+import de.morgennews.data.FoundFeed
 import de.morgennews.data.FeedClient
 import de.morgennews.data.NewsDatabase
 import de.morgennews.data.NewsRepository
@@ -46,7 +52,12 @@ class NewsRepositoryTest {
         Source(path, server.url("/$path").toString(), "de", Lean.MITTE, sections.toSet())
 
     private fun repository(vararg sources: Source, at: Instant = start) =
-        NewsRepository(db.dao(), FeedClient(), sources.toList(), Clock.fixed(at, ZoneOffset.UTC))
+        NewsRepository(db.dao(), FeedClient(), sources.toList(), Clock.fixed(at, ZoneOffset.UTC), ::testFilter)
+
+    /** Lässt alles durch, was nicht „schlecht“ heißt und nicht abgelehnt wurde. Den echten Filter prüft GoodNewsFilterTest. */
+    private fun testFilter(rejected: List<GoodCandidate>) = GoodNewsFilter { c ->
+        GoodVerdict(GoodTopic.NATUR.takeUnless { "schlecht" in c.title || rejected.any { it.title.substringBefore(' ') == c.title.substringBefore(' ') } }, 1.0, "")
+    }
 
     private fun item(title: String, link: String, date: String) = "<item><title>$title</title><link>$link</link><pubDate>$date</pubDate></item>"
     private fun rss(vararg items: String) = "<rss><channel>${items.joinToString("")}</channel></rss>"
@@ -150,5 +161,80 @@ class NewsRepositoryTest {
         assertEquals(2, stories.size)
         assertEquals(1, stories.first().others.size)
         assertEquals(listOf(false, true), repo.shown(Section.WIRTSCHAFT).map { it.isOpinion })
+    }
+
+    private fun serve(vararg pages: Pair<String, String>) {
+        server.dispatcher = object : mockwebserver3.Dispatcher() {
+            override fun dispatch(request: mockwebserver3.RecordedRequest) = pages.toMap()[request.url.encodedPath]?.let { ok(it) } ?: MockResponse(code = 404)
+        }
+    }
+
+    @Test fun `Only Good News zeigt nur Freigegebenes und lernt aus dem Einspruch, auch wenn die Meldung schon gelöscht ist`() = runBlocking {
+        serve("/gut" to rss(item("Biber kehren heim", "https://a.de/1", today), item("Wale erholen sich", "https://a.de/2", today), item("Alles schlecht", "https://a.de/3", today)))
+        val s = source("gut", Section.GOOD_NEWS)
+        val repo = repository(s)
+        repo.refresh()
+        assertEquals(setOf("Biber kehren heim", "Wale erholen sich"), repo.shown(Section.GOOD_NEWS).map { it.title }.toSet())
+        repo.rejectGoodNews(repo.shown(Section.GOOD_NEWS).first { it.title.startsWith("Biber") })
+        assertEquals(listOf("Wale erholen sich"), repo.shown(Section.GOOD_NEWS).map { it.title })
+
+        serve("/gut" to rss(item("Biber bauen Dämme", "https://a.de/9", "Mon, 11 Jan 2027 05:00:00 GMT"), item("Otter sind zurück", "https://a.de/8", "Mon, 11 Jan 2027 05:00:00 GMT")))
+        val later = repository(s, at = start + Duration.ofDays(20))
+        later.refresh()
+        assertEquals(listOf("Otter sind zurück"), later.shown(Section.GOOD_NEWS).map { it.title })
+        later.takeBackRejection("https://a.de/1")
+        assertEquals(2, later.shown(Section.GOOD_NEWS).size)
+    }
+
+    @Test fun `Gesehenes bleibt bis zum nächsten Abruf stehen und macht dann Ungesehenem Platz`() = runBlocking {
+        val old = "Thu, 17 Dec 2026 05:00:00 GMT"
+        serve("/gut" to rss(*"Biber Wale Otter Luchse Störche Lachse".split(' ').mapIndexed { i, w -> item("$w kehren zurück", "https://a.de/$i", old) }.toTypedArray()))
+        val s = source("gut", Section.GOOD_NEWS)
+        val repo = repository(s)
+        repo.refresh()
+        repo.markSeen(listOf("https://a.de/0"))
+        assertEquals(6, repo.shown(Section.GOOD_NEWS).size)
+        val later = repository(s, at = start + Duration.ofHours(8))
+        later.refresh()
+        assertEquals(5, later.shown(Section.GOOD_NEWS).size)
+        assertTrue(later.shown(Section.GOOD_NEWS).none { it.title.startsWith("Biber") })
+    }
+
+    @Test fun `Stimmen in Tiefgang lassen sich stummschalten und bevorzugen`() = runBlocking {
+        fun by(title: String, link: String, author: String) = "<item><title>$title</title><link>$link</link><author>$author</author><pubDate>$today</pubDate></item>"
+        serve("/a" to rss(by("Zinsen und Schulden", "https://a.de/1", "Anna Beispiel"), by("Rente im Umbau", "https://a.de/2", "Ben Muster")), "/b" to rss(by("Kohle vor dem Ende", "https://b.de/1", "Cem Probe")))
+        val repo = repository(source("a", Section.TIEFGANG), source("b", Section.TIEFGANG))
+        repo.refresh()
+        repo.chooseVoice(Voice.ofAuthor("Ben Muster"), muted = false)
+        assertEquals("Rente im Umbau", repo.shown(Section.TIEFGANG).first().title)
+        repo.chooseVoice(Voice.ofAuthor("Anna Beispiel"), muted = true)
+        repo.chooseVoice(Voice.ofSource("b"), muted = true)
+        assertEquals(listOf("Rente im Umbau"), repo.shown(Section.TIEFGANG).map { it.title })
+        repo.chooseVoice(Voice.ofSource("b"), null)
+        assertEquals(2, repo.shown(Section.TIEFGANG).size)
+    }
+
+    @Test fun `eigene Quelle wird aus einem Feed vorgeschlagen, abgerufen und samt Meldungen entfernt`() = runBlocking {
+        val repo = repository(source("a", Section.TIEFGANG))
+        val own = de.morgennews.data.OwnSource(server.url("/blog").toString(), "Mein Blog", "de", Lean.MITTE.id, Section.TIEFGANG.id, false)
+        serve("/blog" to rss(item("Eigener Beitrag", "https://blog.de/1", today)), "/a" to rss(item("Anderer Beitrag über Steuern", "https://a.de/1", today)))
+        repo.addSource(own)
+        repo.refresh()
+        assertEquals(setOf("Mein Blog", "a"), repo.shown(Section.TIEFGANG).map { it.sourceName }.toSet())
+        repo.removeSource(own.url)
+        assertEquals(listOf("a"), repo.shown(Section.TIEFGANG).map { it.sourceName })
+        assertEquals(1, repo.sources.first().size)
+    }
+
+    @Test fun `unbrauchbare Adressen werden verständlich abgelehnt`() = runBlocking {
+        val result = repository().findFeed("kein Feed") as FoundFeed.Failed
+        assertTrue(result.reason.startsWith("Das ist keine Internetadresse"))
+    }
+
+    /** Nur mit LIVE=1: sucht Feeds im echten Internet. */
+    @Test fun `findet Feeds echter Seiten`() = runBlocking {
+        org.junit.Assume.assumeTrue(System.getenv("LIVE") == "1")
+        for (address in listOf("netzpolitik.org", "https://www.volksverpetzer.de", "https://www.youtube.com/@mailab", "https://www.youtube.com/channel/UCv1WDP5EiipMQ__C4Cg6aow", "example.org"))
+            println("$address -> " + when (val r = repository().findFeed(address)) { is FoundFeed.Found -> "${r.source} ${r.newest}"; is FoundFeed.Failed -> r.reason })
     }
 }

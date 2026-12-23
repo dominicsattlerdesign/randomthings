@@ -9,6 +9,7 @@ import de.morgennews.core.Section
 import de.morgennews.data.Article
 import de.morgennews.data.ArticleSection
 import de.morgennews.data.NewsDatabase
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,6 +28,9 @@ class StartProbe {
         assertEquals("Wale & Otter" to 1_797_915_600_000, item.title to item.published?.toEpochMilli())
     }
 
+    private val app get() = instrumentation.targetContext.applicationContext as MorgenNewsApp
+    private val settings get() = app.settings
+
     @Test fun starten() {
         val now = System.currentTimeMillis()
         fun article(id: String, title: String, source: String, kind: String? = null) =
@@ -43,7 +47,7 @@ class StartProbe {
             )
         }
         database.close()
-        runBlocking { (instrumentation.targetContext.applicationContext as MorgenNewsApp).settings.setWelcomed() }
+        runBlocking { settings.setWelcomed() }
         instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         find("Bundestag beschließt")
         click(Section.GOOD_NEWS.title)
@@ -52,6 +56,31 @@ class StartProbe {
         // Die Reiter rechts werden erst durch Blättern sichtbar.
         for (section in listOf(Section.NBA, Section.DEUTSCHLAND, Section.SCHWEIZ, Section.USA, Section.FUSSBALL, Section.ENERGIE, Section.WIRTSCHAFT, Section.KI, Section.TIEFGANG)) click(section.title)
         find("Analyse · 12 Min. Lesezeit")
+        // Jede Seite der Einstellungen. Die Zurück-Taste führt wieder zur Übersicht.
+        click("Einstellungen")
+        for ((page, content) in listOf(
+            "Am Morgen" to "Montag bis Freitag", "Sparten" to "Diese Reihenfolge gilt", "Schwerpunkte und Vorlieben" to "Meine Themen", "Schlüsselwörter" to "Nie sehen",
+            "Schrift, Bilder, Ergebnisse" to "Schriftgröße", "Quellen" to "eingeschalteten Quellen", "Übersetzung" to "Mozilla",
+        )) {
+            click(page)
+            find(content)
+            if (page == "Quellen") {
+                click("Eigene Quelle hinzufügen")
+                find("Adresse der Website oder des Kanals")
+                click("Abbrechen")
+                find(content)
+            }
+            screen.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        }
+        // Ein Schlüsselwort und eine ausgeblendete Sparte wirken auch hier.
+        runBlocking {
+            settings.setKeyword(de.morgennews.core.Keyword("wahlrecht"), false)
+            settings.setSections(de.morgennews.data.SectionPlan(hidden = setOf(Section.NBA)))
+            val edition = kotlinx.coroutines.withTimeout(120_000) { app.repository.edition().first { it.edition.sections.getValue(Section.DEUTSCHLAND).isEmpty() } }.edition
+            check(edition.sections.getValue(Section.TIEFGANG).isNotEmpty())
+        }
+        click("Nachrichten")
+        find(Section.DEUTSCHLAND.title, exact = true)
     }
 
     /** Während die Leiste rollt, kann ein eben gefundener Reiter schon veraltet sein. Dann wird er neu gesucht. */

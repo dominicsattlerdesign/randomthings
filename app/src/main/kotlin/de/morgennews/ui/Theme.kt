@@ -10,6 +10,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
@@ -47,9 +48,9 @@ internal val goodNewsBackground = Color(0xFFFEFEF6) to Color(0xFF1A1E16)
 val LakersGold = Color(0xFFE0A526)
 
 /** Überschriften in der Serifenschrift des Geräts, wie in einer Zeitung. Getrennt werden sie nur bei großer Schrift, wenn lange Wörter sonst nicht passen. */
-private fun typography(largeFont: Boolean) = Typography().run {
+private fun typography(largeFont: Boolean, scale: Float) = Typography().run {
     val hyphenation = if (largeFont) Hyphens.Auto else Hyphens.None
-    fun androidx.compose.ui.text.TextStyle.headline(size: Int, line: Int, weight: FontWeight = FontWeight.Bold) =
+    fun TextStyle.headline(size: Int, line: Int, weight: FontWeight = FontWeight.Bold) =
         copy(fontFamily = FontFamily.Serif, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = 0.sp, hyphens = hyphenation, lineBreak = LineBreak.Heading)
     copy(
         headlineMedium = headlineMedium.headline(28, 34), headlineSmall = headlineSmall.headline(23, 29),
@@ -57,12 +58,20 @@ private fun typography(largeFont: Boolean) = Typography().run {
         bodyLarge = bodyLarge.copy(letterSpacing = 0.1.sp, hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph), bodyMedium = bodyMedium.copy(letterSpacing = 0.1.sp, hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
         labelMedium = labelMedium.copy(letterSpacing = 0.1.sp), labelSmall = labelSmall.copy(letterSpacing = 0.1.sp),
     )
+}.run {
+    fun TextStyle.scaled() = copy(fontSize = fontSize * scale, lineHeight = lineHeight * scale)
+    if (scale == 1f) this else Typography(
+        displayLarge.scaled(), displayMedium.scaled(), displaySmall.scaled(), headlineLarge.scaled(), headlineMedium.scaled(), headlineSmall.scaled(),
+        titleLarge.scaled(), titleMedium.scaled(), titleSmall.scaled(), bodyLarge.scaled(), bodyMedium.scaled(), bodySmall.scaled(),
+        labelLarge.scaled(), labelMedium.scaled(), labelSmall.scaled(),
+    )
 }
 
+/** @param fontScale Schriftgröße aus den Einstellungen der App. Sie wirkt zusätzlich zur Schriftgröße des Geräts. */
 @Composable
-fun MorgenNewsTheme(content: @Composable () -> Unit) {
-    val largeFont = LocalDensity.current.fontScale > 1.2f
-    val typography = remember(largeFont) { typography(largeFont) }
+fun MorgenNewsTheme(fontScale: Float = 1f, content: @Composable () -> Unit) {
+    val largeFont = LocalDensity.current.fontScale * fontScale > 1.2f
+    val typography = remember(largeFont, fontScale) { typography(largeFont, fontScale) }
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) dark else light, typography = typography, content = content)
 }
 

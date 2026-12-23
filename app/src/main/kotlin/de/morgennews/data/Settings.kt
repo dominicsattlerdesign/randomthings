@@ -11,13 +11,50 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import de.morgennews.core.Briefing
+import de.morgennews.core.FocusStrength
+import de.morgennews.core.FocusTopic
+import de.morgennews.core.Keyword
+import de.morgennews.core.Lean
 import de.morgennews.core.MorningSettings
+import de.morgennews.core.RankingSettings
 import de.morgennews.core.Section
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+/** Was die Auswahl der Meldungen bestimmt. Gelerntes aus „Mehr davon“ steht in der Datenbank. */
+data class Selection(
+    val ranking: RankingSettings = RankingSettings(),
+    /** Vom Nutzer geänderte Ausrichtungen und ausgeschaltete Quellen, jeweils nach Adresse des Feeds. */
+    val leans: Map<String, Lean> = emptyMap(),
+    val disabled: Set<String> = emptySet(),
+)
+
+/** Alle Sparten in der gewählten Reihenfolge. „Heute“ steht immer vorn und ist immer sichtbar. */
+data class SectionPlan(val order: List<Section> = Section.entries, val hidden: Set<Section> = emptySet()) {
+    val visible: List<Section> get() = order.filter { it !in hidden }
+
+    /** Tauscht den Platz mit der Nachbarin. */
+    fun move(section: Section, by: Int): SectionPlan {
+        val from = order.indexOf(section)
+        val to = from + by
+        if (from < 1 || to !in 1..order.lastIndex) return this
+        return copy(order = order.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
+    companion object {
+        fun of(order: List<Section>, hidden: Set<Section>) =
+            SectionPlan((listOf(Section.HEUTE) + order + Section.entries).distinct(), hidden - Section.HEUTE)
+    }
+}
+
+enum class PictureMode(val id: String, val label: String) { ALWAYS("immer", "Immer"), WIFI("wlan", "Nur im WLAN"), NEVER("nie", "Nie") }
+enum class FontSize(val id: String, val label: String, val scale: Float) {
+    SMALL("klein", "Klein", 0.9f), NORMAL("normal", "Normal", 1f), LARGE("gross", "Groß", 1.15f), HUGE("sehr_gross", "Sehr groß", 1.35f)
+}
+data class Look(val pictures: PictureMode = PictureMode.ALWAYS, val font: FontSize = FontSize.NORMAL)
 
 /** Kleine Einstellungen und Zustände. Bleibt auf dem Gerät. */
 class Settings(private val store: DataStore<Preferences>) {
@@ -44,7 +81,8 @@ class Settings(private val store: DataStore<Preferences>) {
             data[MORNING] ?: standard.enabled,
             data[WEEKDAY]?.let { LocalTime.ofSecondOfDay(it * 60L) } ?: standard.weekday,
             data[WEEKEND]?.let { LocalTime.ofSecondOfDay(it * 60L) } ?: standard.weekend,
-            data[ONLY_GOOD] ?: standard.onlyGoodNews,
+            // Ist die Sparte ausgeblendet, käme sonst eine leere Benachrichtigung.
+            (data[ONLY_GOOD] ?: standard.onlyGoodNews) && Section.GOOD_NEWS !in hidden(data),
         )
     }.distinctUntilChanged()
 
@@ -54,6 +92,79 @@ class Settings(private val store: DataStore<Preferences>) {
             it[WEEKDAY] = morning.weekday.toSecondOfDay() / 60
             it[WEEKEND] = morning.weekend.toSecondOfDay() / 60
             it[ONLY_GOOD] = morning.onlyGoodNews
+        }
+    }
+
+    val sections: Flow<SectionPlan> = store.data.map { data ->
+        SectionPlan.of(data[SECTION_ORDER].orEmpty().split(',').mapNotNull(Section::of), hidden(data))
+    }.distinctUntilChanged()
+
+    private fun hidden(data: Preferences) = data[HIDDEN_SECTIONS].orEmpty().mapNotNullTo(HashSet<Section>(), Section::of) - Section.HEUTE
+
+    suspend fun setSections(plan: SectionPlan) {
+        store.edit { data ->
+            data[SECTION_ORDER] = plan.order.joinToString(",") { it.id }
+            data[HIDDEN_SECTIONS] = plan.hidden.mapTo(HashSet()) { it.id }
+        }
+    }
+
+    val look: Flow<Look> = store.data.map { data ->
+        Look(PictureMode.entries.find { it.id == data[PICTURES] } ?: PictureMode.ALWAYS, FontSize.entries.find { it.id == data[FONT] } ?: FontSize.NORMAL)
+    }.distinctUntilChanged()
+
+    suspend fun setLook(look: Look) {
+        store.edit { it[PICTURES] = look.pictures.id; it[FONT] = look.font.id }
+    }
+
+    val selection: Flow<Selection> = store.data.map { data ->
+        Selection(
+            RankingSettings(
+                focusStrength = FocusStrength.entries.find { it.name == data[FOCUS] } ?: FocusStrength.LEICHT,
+                topics = data[TOPICS]?.let(::readTopics) ?: FocusTopic.default,
+                always = data[ALWAYS].orEmpty().sorted().map(::Keyword), never = data[NEVER].orEmpty().sorted().map(::Keyword), hidden = hidden(data),
+            ),
+            data[LEANS].orEmpty().associate { it.substringAfter('|') to Lean.of(it.substringBefore('|')) }, data[DISABLED].orEmpty(),
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setFocusStrength(strength: FocusStrength) {
+        store.edit { it[FOCUS] = strength.name }
+    }
+
+    /** @param topics `null` stellt die mitgelieferten Themen wieder her */
+    suspend fun setTopics(topics: List<FocusTopic>?) {
+        store.edit { data ->
+            if (topics == null) data -= TOPICS
+            else data[TOPICS] = topics.joinToString("\n") { t -> listOf(t.name, t.sections.joinToString(",") { it.id }, t.words.joinToString(",")).joinToString("\t") { it.replace(Regex("[\t\n]"), " ") } }
+        }
+    }
+
+    private fun readTopics(text: String) = text.lines().map { it.split('\t') }.filter { it.size == 3 }
+        .map { (name, sections, words) -> FocusTopic(name, sections.split(',').mapNotNullTo(LinkedHashSet(), Section::of), words.split(',')) }
+
+    /** Ein Wort steht nur in einer der beiden Listen. @param always `null` löscht es */
+    suspend fun setKeyword(word: Keyword, always: Boolean?) {
+        store.edit { data ->
+            for ((key, here) in listOf(ALWAYS to true, NEVER to false)) {
+                val others = data[key].orEmpty().filterNotTo(HashSet()) { it.equals(word.text, ignoreCase = true) }
+                data[key] = if (always == here) others + word.text else others
+            }
+        }
+    }
+
+    suspend fun setLean(url: String, lean: Lean) {
+        store.edit { data -> data[LEANS] = data[LEANS].orEmpty().filterNotTo(HashSet()) { it.substringAfter('|') == url } + "${lean.id}|$url" }
+    }
+
+    suspend fun setEnabled(url: String, enabled: Boolean) {
+        store.edit { it[DISABLED] = if (enabled) it[DISABLED].orEmpty() - url else it[DISABLED].orEmpty() + url }
+    }
+
+    /** Vergisst alles zu einer entfernten Quelle. */
+    suspend fun forget(url: String) {
+        store.edit { data ->
+            data[LEANS] = data[LEANS].orEmpty().filterNotTo(HashSet()) { it.substringAfter('|') == url }
+            data[DISABLED] = data[DISABLED].orEmpty() - url
         }
     }
 
@@ -96,6 +207,16 @@ class Settings(private val store: DataStore<Preferences>) {
         private val ONLY_GOOD = booleanPreferencesKey("morgen_nur_good_news")
         private val DELIVERIES = stringSetPreferencesKey("morgen_gezeigt")
         private val PREPARED = stringPreferencesKey("morgen_text")
+        private val SECTION_ORDER = stringPreferencesKey("sparten_reihenfolge")
+        private val HIDDEN_SECTIONS = stringSetPreferencesKey("sparten_ausgeblendet")
+        private val PICTURES = stringPreferencesKey("bilder")
+        private val FONT = stringPreferencesKey("schrift")
+        private val FOCUS = stringPreferencesKey("hervorhebung")
+        private val TOPICS = stringPreferencesKey("themen")
+        private val ALWAYS = stringSetPreferencesKey("woerter_immer")
+        private val NEVER = stringSetPreferencesKey("woerter_nie")
+        private val LEANS = stringSetPreferencesKey("ausrichtungen")
+        private val DISABLED = stringSetPreferencesKey("quellen_aus")
         private val WELCOMED = booleanPreferencesKey("begruesst")
         private val HIDE_RESULTS = booleanPreferencesKey("ergebnisse_verbergen")
 

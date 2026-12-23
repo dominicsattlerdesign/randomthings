@@ -28,10 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
@@ -58,7 +54,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.morgennews.Pictures
 import de.morgennews.R
@@ -75,25 +70,30 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(viewModel: NewsViewModel) {
-    val sections = Section.entries
-    val pager = rememberPagerState { sections.size }
+    val plan = viewModel.sections.collectAsStateWithLifecycle().value ?: return
+    val sections = plan.visible
+    var last by rememberSaveable { mutableStateOf(Section.HEUTE.id) }
+    // Nach einer Änderung der Reihenfolge meint dieselbe Seitenzahl eine andere Sparte.
+    val pager = key(sections.joinToString { it.id }) { rememberPagerState(sections.indexOfFirst { it.id == last }.coerceAtLeast(0)) { sections.size } }
+    LaunchedEffect(pager, pager.currentPage) { last = sections[pager.currentPage].id }
     val scope = rememberCoroutineScope()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
-    val current = sections[pager.currentPage]
+    val current = sections[pager.currentPage.coerceAtMost(sections.lastIndex)]
     val accent by animateColorAsState(current.accent, label = "Kennfarbe")
     val unseen by viewModel.unseen.collectAsStateWithLifecycle()
     val shown by viewModel.edition.collectAsStateWithLifecycle()
-    val show: (Section) -> Unit = { scope.launch { pager.animateScrollToPage(sections.indexOf(it)) } }
+    val show: (Section) -> Unit = { scope.launch { pager.animateScrollToPage(sections.indexOf(it).coerceAtLeast(0)) } }
     BackHandler(enabled = pager.currentPage != 0) { show(Section.HEUTE) }
     LaunchedEffect(pager.settledPage, shown?.edition) {
         val edition = shown?.edition ?: return@LaunchedEffect
         delay(1_500)
         viewModel.markVisited(sections[pager.settledPage], edition)
     }
-    PrefetchPictures(shown)
+    PrefetchPictures(shown, viewModel)
+    val votes by viewModel.votes.collectAsStateWithLifecycle()
     val requested by viewModel.requested.collectAsStateWithLifecycle()
-    LaunchedEffect(requested) {
-        requested?.let { pager.scrollToPage(sections.indexOf(it)); viewModel.opened() }
+    LaunchedEffect(requested, pager) {
+        requested?.let { pager.scrollToPage(sections.indexOf(it).coerceAtLeast(0)); viewModel.opened() }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -124,11 +124,10 @@ fun NewsScreen(viewModel: NewsViewModel) {
             }
         }
         PullToRefreshBox(refreshing, onRefresh = viewModel::refresh, Modifier.fillMaxSize()) {
-            RejectionNotice(viewModel, Modifier.align(Alignment.BottomCenter).zIndex(1f))
-            CompositionLocalProvider(LocalHideResults provides (shown?.hideResults == true)) {
+            CompositionLocalProvider(LocalHideResults provides (shown?.hideResults == true), LocalVotes provides votes) {
                 HorizontalPager(pager, Modifier.fillMaxSize(), key = { sections[it].id }) { page ->
                     val section = sections[page]
-                    if (section == Section.HEUTE) TodayPage(viewModel, show) else SectionPage(viewModel, section)
+                    if (section == Section.HEUTE) TodayPage(viewModel, sections, show) else SectionPage(viewModel, section)
                 }
             }
         }
@@ -145,28 +144,17 @@ private fun TabLabel(title: String, selected: Boolean, dot: Color?) {
 
 /** Hebt die Bilder der Startseite und den Anfang jeder Sparte für später auf. */
 @Composable
-private fun PrefetchPictures(shown: ShownEdition?) {
+private fun PrefetchPictures(shown: ShownEdition?, viewModel: NewsViewModel) {
     val context = LocalContext.current
     val urls = remember(shown?.edition) {
         shown?.pictures()
     }
-    LaunchedEffect(urls) {
+    val look by viewModel.look.collectAsStateWithLifecycle()
+    LaunchedEffect(urls, look?.pictures) {
         delay(5_000)
-        urls?.let { Pictures.prefetch(context, it) }
+        val mode = look?.pictures ?: return@LaunchedEffect
+        urls?.let { Pictures.prefetch(context, it, mode) }
     }
-}
-
-/** Bestätigt einen Einspruch in „Only Good News“ und bietet an, ihn zurückzunehmen. */
-@Composable
-private fun RejectionNotice(viewModel: NewsViewModel, modifier: Modifier) {
-    val host = remember { SnackbarHostState() }
-    val rejected by viewModel.rejected.collectAsStateWithLifecycle()
-    LaunchedEffect(rejected) {
-        val article = rejected ?: return@LaunchedEffect
-        val answer = host.showSnackbar("Entfernt. Ähnliches prüfe ich ab jetzt strenger.", actionLabel = "Rückgängig", duration = SnackbarDuration.Long)
-        viewModel.rejectionShown(article, takeBack = answer == SnackbarResult.ActionPerformed)
-    }
-    SnackbarHost(host, modifier)
 }
 
 @Composable
@@ -211,7 +199,7 @@ private fun FilteredPage(section: Section, shown: ShownEdition, viewModel: NewsV
 
 /** Startseite: in etwa drei Minuten durchgelesen, mit einem klaren Ende. */
 @Composable
-private fun TodayPage(viewModel: NewsViewModel, onShowAll: (Section) -> Unit) {
+private fun TodayPage(viewModel: NewsViewModel, sections: List<Section>, onShowAll: (Section) -> Unit) {
     val shown by viewModel.edition.collectAsStateWithLifecycle()
     val actions = rememberArticleActions(viewModel)
     LazyColumn(Modifier.fillMaxSize(), rememberLazyListState(), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -235,7 +223,7 @@ private fun TodayPage(viewModel: NewsViewModel, onShowAll: (Section) -> Unit) {
                 StoryBlock(stories, articles, actions, line = LakersGold) { game?.let { LastGame(it, actions) } }
             }
         }
-        for (section in Section.entries - Section.TIEFGANG - Section.GOOD_NEWS) {
+        for (section in sections - Section.TIEFGANG - Section.GOOD_NEWS) {
             val stories = edition.today[section].orEmpty()
             if (stories.isEmpty()) continue
             item(key = "titel-${section.id}") { SectionTitle(section.title, section.accent) { onShowAll(section) } }

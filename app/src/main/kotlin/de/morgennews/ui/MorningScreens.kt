@@ -136,15 +136,15 @@ private fun Permission(title: String, reason: String, granted: Boolean, ask: () 
 
 /** Der Abschnitt „Am Morgen“ in den Einstellungen. */
 @Composable
-fun MorningOptions(viewModel: NewsViewModel, plan: MorningSettings) {
+fun MorningOptions(viewModel: NewsViewModel, plan: MorningSettings, goodNewsHidden: Boolean) {
     val deliveries by viewModel.deliveries.collectAsStateWithLifecycle()
     val permissions = rememberPermissions()
-    ScreenTitle("Am Morgen")
     SwitchRow("Benachrichtigung", "Rund 45 Minuten vorher holt die App neue Meldungen.", plan.enabled) { viewModel.setMorning(plan.copy(enabled = it)) }
     if (!plan.enabled) return
     TimeRow("Montag bis Freitag", plan.weekday) { viewModel.setMorning(plan.copy(weekday = it)) }
     TimeRow("Samstag und Sonntag", plan.weekend) { viewModel.setMorning(plan.copy(weekend = it)) }
-    SwitchRow("Nur Good News am Morgen", "Die Benachrichtigung enthält nur gute Nachrichten und öffnet „Only Good News“.", plan.onlyGoodNews) { viewModel.setMorning(plan.copy(onlyGoodNews = it)) }
+    if (goodNewsHidden) Text("„Nur Good News am Morgen“ gibt es, sobald die Sparte wieder eingeblendet ist.", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else SwitchRow("Nur Good News am Morgen", "Die Benachrichtigung enthält nur gute Nachrichten und öffnet „Only Good News“.", plan.onlyGoodNews) { viewModel.setMorning(plan.copy(onlyGoodNews = it)) }
     if (!permissions.notifications) Missing("Benachrichtigungen sind nicht erlaubt. Morgens kann die App nichts anzeigen.", permissions.askNotifications)
     if (!permissions.nightWork) Missing("Die App darf nachts nicht frei arbeiten. Die Meldungen am Morgen können älter sein.", permissions.askNightWork)
     if (permissions.notifications) TextButton(viewModel::tryNotification, Modifier.padding(horizontal = 4.dp)) { Text("Benachrichtigung jetzt ausprobieren") }

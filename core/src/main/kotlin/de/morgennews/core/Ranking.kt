@@ -4,7 +4,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Ein Bestandteil der Punktzahl. `text` erscheint unter „Warum sehe ich das?“. */
-data class Points(val text: String, val value: Int)
+data class Points(val text: String, val value: Int, val kind: Kind = Kind.PLAIN) {
+    /** Nur [FOCUS] und [TASTE] sind persönliche Vorlieben. Für sie gelten die Regeln gegen die Bubble. */
+    enum class Kind { PLAIN, FOCUS, TASTE }
+}
 
 /** Eine Meldung mit den weiteren Quellen zum selben Ereignis und der Begründung ihres Platzes. */
 data class Story(
@@ -18,9 +21,13 @@ data class Story(
     val lifted: Boolean = false,
     /** Zusammenfassung des Spiels, von dem der Bericht handelt. */
     val video: NewsItem? = null,
+    /** Das Schlüsselwort des Nutzers, das die Meldung enthält. */
+    val keyword: String? = null,
 ) {
     val score: Int get() = points.sumOf { it.value }
     val items: List<NewsItem> get() = listOf(lead) + others
+    /** Hat durch eine persönliche Vorliebe Punkte gewonnen. */
+    val favoured: Boolean get() = points.any { it.kind != Points.Kind.PLAIN && it.value > 0 }
     /** Unabhängige Quellen; eine amtliche Mitteilung ist keine. */
     val publishers: Int get() = items.filter { it.lean != Lean.AMTLICH }.distinctBy { it.publisher }.size.coerceAtLeast(1)
 
@@ -47,6 +54,12 @@ data class Edition(
 data class RankingSettings(
     val focusStrength: FocusStrength = FocusStrength.LEICHT,
     val topics: List<FocusTopic> = FocusTopic.default,
+    val taste: Taste = Taste.NONE,
+    /** Schlüsselwörter, die immer erscheinen sollen, und solche, die nie erscheinen sollen. */
+    val always: List<Keyword> = emptyList(),
+    val never: List<Keyword> = emptyList(),
+    /** Ausgeblendete Sparten. Ihre Meldungen erscheinen nirgends, außer sie passen auch in eine andere. */
+    val hidden: Set<Section> = emptySet(),
 )
 
 /**
@@ -57,7 +70,12 @@ data class RankingSettings(
 class Ranking(private val settings: RankingSettings = RankingSettings()) {
 
     /** @param now Zeitpunkt des letzten Abrufs. So bleibt eine alte Ausgabe auch ohne Internet vollständig. */
-    fun edition(items: List<NewsItem>, now: Long): Edition {
+    fun edition(all: List<NewsItem>, now: Long): Edition {
+        val items = all.mapNotNull { item ->
+            if (settings.never.any { it.matches(item) }) null
+            else if (settings.hidden.isEmpty()) item
+            else (item.sections - settings.hidden).takeIf { it.isNotEmpty() }?.let { item.copy(sections = it) }
+        }
         val groups = Duplicates.group(items)
         val sections = Section.entries.filter { it != Section.HEUTE }
             .associateWith { if (it == Section.GOOD_NEWS) goodNews(items, now) else page(it, groups, now) }
@@ -65,16 +83,17 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         val top = top(news.values.flatten())
         val used = top.flatMapTo(HashSet()) { story -> story.items.map { it.id } }
         val lakers = sections.getValue(Section.NBA)
-            .filter { s -> SectionFilter.LAKERS.matches(s.lead) && !s.lead.isVideo && s.items.none { it.id in used } && s.points.none { it.value < 0 } }
+            .filter { s -> SectionFilter.LAKERS.matches(s.lead) && !s.lead.isVideo && s.items.none { it.id in used } && !s.penalized }
             .take(LAKERS_CARD).onEach { s -> s.items.mapTo(used) { it.id } }
         val today = LinkedHashMap<Section, List<Story>>()
         // Gewichtige Sparten dürfen zuerst wählen, denn auf der Startseite steht jedes Ereignis nur einmal.
         for (section in WEIGHTS.keys.sortedByDescending { WEIGHTS.getValue(it) } + Section.TIEFGANG + Section.GOOD_NEWS) {
             val limit = if (section in WEIGHTS) 3 else 1
-            val open = sections.getValue(section).filter { s -> !s.lead.isVideo && s.items.none { it.id in used } && s.points.none { it.value < 0 } }
+            val open = sections.getValue(section).filter { s -> !s.lead.isVideo && s.items.none { it.id in used } && !s.penalized }
             // Das Good-News-Bild steht groß auf der Startseite, deshalb hat eine der ersten Meldungen mit Bild Vorrang.
             val choice = if (section == Section.GOOD_NEWS) open.take(6).sortedByDescending { it.lead.hasImage } else open
-            today[section] = shortlist(choice, section, limit)
+            // Was ein Schlüsselwort enthält, soll man auch auf der Startseite finden.
+            today[section] = shortlist(choice.sortedByDescending { it.keyword != null }, section, limit)
                 .onEach { s -> s.items.mapTo(used) { it.id } }
         }
         val games = Matches.Assignment(items)
@@ -85,13 +104,15 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         )
     }
 
+    private val Story.penalized get() = points.any { it.value < 0 && it.kind == Points.Kind.PLAIN }
+
     /** Verschiedene Quellen zuerst. In Politiksparten trägt höchstens die Hälfte den Schwerpunkt-Bonus. */
     private fun shortlist(open: List<Story>, section: Section, limit: Int): List<Story> {
         val result = mutableListOf<Story>()
         fun fill(allowed: (Story) -> Boolean) {
             for (s in open) if (result.size < limit && s !in result && allowed(s)) result += s
         }
-        val balanced: (Story) -> Boolean = { s -> section !in POLITICS || s.focus == null || result.count { it.focus != null } < limit / 2 }
+        val balanced: (Story) -> Boolean = { s -> section !in POLITICS || !s.favoured || result.count { it.favoured } < limit / 2 }
         fill { s -> balanced(s) && result.none { it.lead.publisher == s.lead.publisher } }
         fill(balanced)
         return result.sortedBy { open.indexOf(it) }
@@ -171,10 +192,12 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
 
     private fun score(group: List<NewsItem>, section: Section, now: Long, hours: Int): Story? {
         val age = max(0, now - newest(group, section))
-        if (age > hours * HOUR) return null
-        if (section == Section.TIEFGANG) return depth(group)
+        val keyword = settings.always.firstOrNull { k -> group.any { section in it.sections && k.matches(it) } }?.text
+        if (age > (if (keyword == null) hours else max(hours, steps(section).last())) * HOUR) return null
+        if (section == Section.TIEFGANG) return depth(group, keyword)
         val points = mutableListOf<Points>()
-        WEIGHTS[section]?.let { points += Points("Sparte ${section.title}", it) }
+        val wish = settings.taste.section(section)
+        WEIGHTS[section]?.let { points += Points("Sparte ${section.title}" + (if (wish == 0) "" else if (wish > 0) " (davon willst du mehr)" else " (davon willst du weniger)"), it + wish) }
         val ageHours = (age / HOUR).toInt()
         val span = max(24, hours)
         points += Points(if (ageHours < 1) "ganz neu" else if (ageHours < 48) "$ageHours Stunden alt" else "${ageHours / 24} Tage alt", (20 * (span - ageHours) / span).coerceAtLeast(0))
@@ -188,17 +211,24 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         var focus: String? = null
         if (section in POLITICS && settings.focusStrength != FocusStrength.AUS) {
             focus = focusOf(base, section)
-            if (focus != null) points += Points("dein Schwerpunkt „$focus“", min(settings.focusStrength.points, MAX_BONUS - (special?.value ?: 0)))
+            if (focus != null) points += Points("dein Schwerpunkt „$focus“", min(settings.focusStrength.points, MAX_BONUS - (special?.value ?: 0)), Points.Kind.FOCUS)
+        }
+        var room = MAX_BONUS - (special?.value ?: 0) - points.filter { it.kind == Points.Kind.FOCUS }.sumOf { it.value }
+        val wishes = listOfNotNull(keyword?.let { Points("dein Schlüsselwort „$it“", KEYWORD, Points.Kind.TASTE) }) + settings.taste.of(lead)
+        for (p in wishes) {
+            // Ein Ereignis, über das mehrere berichten, rückt in der Politik nicht nach hinten, auch wenn du weniger davon willst.
+            if (p.value < 0 && (section !in POLITICS || base.publishers == 1)) points += p
+            if (p.value > 0 && room > 0) points += p.copy(value = min(p.value, room)).also { room -= it.value }
         }
         Clutter.of(lead.title, lead.link)?.let { points += Points(it, -40) }
         if (lead.isVideo && section in POLITICS) points += Points("nur als Video", -10)
         if (lead.lean == Lean.AMTLICH && base.publishers == 1) points += Points("amtliche Mitteilung", -15)
         if (section == Section.DEUTSCHLAND && base.publishers == 1 && onlyOtherState(text)) points += Points("Landespolitik ohne bundesweite Bedeutung", -25)
-        return base.copy(points = points, focus = focus)
+        return base.copy(points = points, focus = focus, keyword = keyword)
     }
 
     /** „Tiefgang“ zählt, wie gründlich ein Beitrag ist und ob er zu deinen Themen passt. Die Uhrzeit spielt keine Rolle. */
-    private fun depth(group: List<NewsItem>): Story {
+    private fun depth(group: List<NewsItem>, keyword: String?): Story {
         val base = story(group, Section.TIEFGANG, emptyList())
         val lead = base.lead
         val points = mutableListOf(Points("Hintergrund statt Tagesmeldung", 5))
@@ -206,9 +236,11 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         lead.minutes?.let { points += Points("$it Minuten Lesezeit", (it / 2).coerceIn(1, 8)) }
         if (lead.followed) points += Points("du folgst dieser Stimme", 15)
         if (settings.focusStrength != FocusStrength.AUS) settings.topics.firstOrNull { it.matches(lead.title) }?.let { points += Points("dein Thema „${it.name}“", 6) }
+        keyword?.let { points += Points("dein Schlüsselwort „$it“", KEYWORD, Points.Kind.TASTE) }
+        points += settings.taste.of(lead)
         if (lead.seen) points += Points("schon gesehen", -12)
         (Depth.aside(lead.title, lead.teaser) ?: Clutter.of(lead.title, lead.link))?.let { points += Points(it, -40) }
-        return base.copy(points = points)
+        return base.copy(points = points, keyword = keyword)
     }
 
     /** Lakers, Baden-Württemberg und Energie. */
@@ -229,20 +261,30 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
     }
 
     /**
-     * Ein Schwerpunkt darf eine Nachricht nicht verdrängen, die mehr Quellen melden und die ohne ihn weiter vorn stünde.
+     * Eine persönliche Vorliebe darf eine Nachricht nicht verdrängen, die mehr Quellen melden und die ohne sie weiter vorn stünde.
      * Die Punkte sind schon so gewählt, dass das selten vorkommt; hier wird es für jeden Fall ausgeschlossen.
      */
-    private fun capBonus(stories: List<Story>): List<Story> = stories.map { s ->
-        val focus = s.points.lastOrNull { s.focus != null && it.text.startsWith("dein Schwerpunkt") } ?: return@map s
-        val plain = s.score - focus.value
-        val limit = stories.filter { it.publishers > s.publishers }.minOfOrNull { other -> other.withoutFocus().score.takeIf { it > plain } ?: Int.MAX_VALUE } ?: Int.MAX_VALUE
-        if (s.score < limit) s else {
-            val rest = limit - 1 - plain
-            if (rest <= 0) s.withoutFocus() else s.copy(points = s.points.map { if (it === focus) it.copy(value = rest) else it })
+    private fun capBonus(stories: List<Story>): List<Story> {
+        val bare = stories.map { it.publishers to it.withoutBonus().score }
+        return stories.map { s ->
+            if (!s.points.any(::isBonus)) return@map s
+            val plain = s.withoutBonus().score
+            val limit = bare.filter { (publishers, score) -> publishers > s.publishers && score > plain }.minOfOrNull { it.second } ?: return@map s
+            var excess = s.score - (limit - 1)
+            if (excess <= 0) return@map s
+            // Zuerst schrumpft, was zuletzt dazukam. Der Schwerpunkt bleibt am längsten.
+            val points = s.points.reversed().mapNotNull { p ->
+                if (!isBonus(p)) return@mapNotNull p
+                val cut = min(excess, p.value)
+                excess -= cut
+                p.copy(value = p.value - cut).takeIf { it.value > 0 }
+            }.reversed()
+            s.copy(points = points, focus = s.focus.takeIf { points.any { it.kind == Points.Kind.FOCUS } })
         }
     }
 
-    private fun Story.withoutFocus() = if (focus == null) this else copy(points = points.filterNot { it.text.startsWith("dein Schwerpunkt") }, focus = null)
+    private fun isBonus(p: Points) = p.kind != Points.Kind.PLAIN && p.value > 0
+    private fun Story.withoutBonus() = copy(points = points.filterNot(::isBonus), focus = null)
 
     /** Sortiert nach Punkten, sorgt für Abwechslung bei den Quellen und wendet die Regeln gegen die Bubble an. */
     private fun arrange(stories: List<Story>, section: Section): List<Story> {
@@ -252,8 +294,10 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         val perTopic = HashMap<DepthTopic, Int>()
         val size = if (section == Section.TIEFGANG) LONG_PAGE else PAGE
         val balanced = section in POLITICS || section == Section.TIEFGANG
+        // Der Anteil des Bevorzugten ist nur in der Politik begrenzt. Zwei andere Ausrichtungen vorn gibt es auch in „Tiefgang“.
+        val favoured: (Story) -> Boolean = { section in POLITICS && it.favoured }
         val first = min(FIRST, left.size)
-        val maxFocus = first / 2
+        val maxFavoured = first / 2
         val other: (Story) -> Boolean =
             if (left.count { it.lead.lean == Lean.KONSERVATIV_LIBERAL } >= 2) { s -> s.lead.lean == Lean.KONSERVATIV_LIBERAL }
             else { s -> s.lead.lean == Lean.KONSERVATIV_LIBERAL || s.lead.lean == Lean.MITTE }
@@ -267,12 +311,12 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
             val inFirst = balanced && result.size < first
             var pick = left.maxWith(compareBy<Story> { rank(it) }.thenBy { it.lead.published })
             var place = pick
-            if (inFirst && pick.focus != null && result.count { it.focus != null } >= maxFocus) {
+            if (inFirst && favoured(pick) && result.count(favoured) >= maxFavoured) {
                 // Große Ereignisse behalten ihren Platz, nur ohne Bonus. Einzelmeldungen rücken hinter die ersten zehn.
-                val neutral = left.filter { it.focus == null }.maxByOrNull(::rank)
+                val neutral = left.filterNot(favoured).maxByOrNull(::rank)
                 if (pick.publishers == 1 && neutral != null) { pick = neutral; place = neutral }
                 else {
-                    val stripped = pick.withoutFocus()
+                    val stripped = pick.withoutBonus()
                     left[left.indexOf(pick)] = stripped
                     continue
                 }
@@ -280,16 +324,22 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
             if (inFirst) {
                 val missing = wantedOther - result.count(other)
                 if (missing >= first - result.size && missing > 0 && !other(pick)) {
-                    val lifted = left.filter { other(it) && (it.focus == null || result.count { r -> r.focus != null } < maxFocus) }.maxByOrNull(::rank)
+                    val lifted = left.filter { other(it) && (!favoured(it) || result.count(favoured) < maxFavoured) }.maxByOrNull(::rank)
                         ?: left.filter(other).maxBy(::rank)
                     pick = lifted
-                    place = (if (result.count { it.focus != null } >= maxFocus) lifted.withoutFocus() else lifted).copy(lifted = true)
+                    place = (if (result.count(favoured) >= maxFavoured) lifted.withoutBonus() else lifted).copy(lifted = true)
                 }
             }
             left.remove(pick)
             result += place
             perPublisher.merge(place.lead.publisher, 1, Int::plus)
             if (section == Section.TIEFGANG) perTopic.merge(topicOf(place), 1, Int::plus)
+        }
+        // Was ein Schlüsselwort enthält, fällt nicht hinten herunter. Der Platz ganz vorn bleibt davon unberührt.
+        for (wanted in left.filter { it.keyword != null }) {
+            val place = result.indexOfLast { it.keyword == null }.takeIf { it >= FIRST } ?: break
+            result.removeAt(place)
+            result += wanted
         }
         return result
     }
@@ -298,14 +348,14 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
 
     /** „Das Wichtigste heute“: jedes Ereignis einmal, höchstens zwei aus einer Sparte, höchstens die Hälfte mit Schwerpunkt-Bonus. */
     private fun top(stories: List<Story>): List<Story> {
-        val best = stories.filter { !it.lead.isVideo && !it.lead.isOpinion && it.points.none { p -> p.value <= -HEAVY } }
+        val best = stories.filter { !it.lead.isVideo && !it.lead.isOpinion && it.points.none { p -> p.value <= -HEAVY && p.kind == Points.Kind.PLAIN } }
             .sortedWith(ORDER).distinctBy { it.items.map { i -> i.id }.sorted().first() }
         val result = mutableListOf<Story>()
         for (s in best) {
             if (result.size == TOP) break
             if (result.count { it.section == s.section } >= 2) continue
-            if (s.focus != null && result.count { it.focus != null } >= TOP / 2) {
-                if (s.publishers > 1) result += s.withoutFocus()
+            if (s.section in POLITICS && s.favoured && result.count { it.section in POLITICS && it.favoured } >= TOP / 2) {
+                if (s.publishers > 1) result += s.withoutBonus()
                 continue
             }
             result += s
@@ -320,9 +370,10 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         )
         val POLITICS = setOf(Section.DEUTSCHLAND, Section.SCHWEIZ, Section.USA)
 
-        /** Alle Schwerpunkte zusammen bleiben unter dem, was eine zweite Quelle zählt. */
+        /** Alle Vorlieben zusammen bleiben unter dem, was eine zweite Quelle zählt, auch samt der gewünschten Verschiebung der Sparte. */
         const val MAX_BONUS = 20
         private val REPORTED = listOf(0, 25, 38, 48, 55)
+        private const val KEYWORD = 12
         private const val HEAVY = 25
         private const val HOUR = 3_600_000L
         private const val ENOUGH = 10

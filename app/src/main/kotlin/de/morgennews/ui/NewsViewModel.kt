@@ -4,14 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.morgennews.core.Cover
 import de.morgennews.core.Edition
+import de.morgennews.core.FocusStrength
+import de.morgennews.core.FocusTopic
+import de.morgennews.core.Keyword
+import de.morgennews.core.Lean
 import de.morgennews.core.MorningSettings
 import de.morgennews.core.Section
 import de.morgennews.core.Source
+import de.morgennews.core.Taste
 import de.morgennews.data.Article
 import de.morgennews.data.FeedState
 import de.morgennews.data.FoundFeed
+import de.morgennews.data.Look
 import de.morgennews.data.NewsRepository
 import de.morgennews.data.OwnSource
+import de.morgennews.data.SectionPlan
+import de.morgennews.data.Selection
 import de.morgennews.data.Settings
 import de.morgennews.data.ShownEdition
 import de.morgennews.data.VoiceChoice
@@ -43,9 +51,47 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     val ownSources: StateFlow<List<OwnSource>> = repository.ownSources.asState(emptyList())
     val voices: StateFlow<List<VoiceChoice>> = repository.voices.asState(emptyList())
 
-    /** Die zuletzt mit „Das ist keine Good News“ entfernte Meldung, solange der Hinweis dazu sichtbar ist. */
-    private val _rejected = MutableStateFlow<Article?>(null)
-    val rejected: StateFlow<Article?> = _rejected
+    /** Eine kurze Bestätigung am unteren Rand, die sich rückgängig machen lässt. */
+    class Notice(val text: String, val undo: suspend () -> Unit)
+    private val _notice = MutableStateFlow<Notice?>(null)
+    val notice: StateFlow<Notice?> = _notice
+
+    fun noticeShown(notice: Notice, takeBack: Boolean) {
+        _notice.compareAndSet(notice, null)
+        if (takeBack) viewModelScope.launch { notice.undo() }
+    }
+
+    /** `null`, solange die Einstellungen noch nicht gelesen sind. */
+    val look: StateFlow<Look?> = settings.look.map { it as Look? }.asState(null)
+    val sections: StateFlow<SectionPlan?> = settings.sections.map { it as SectionPlan? }.asState(null)
+    val selection: StateFlow<Selection?> = settings.selection.map { it as Selection? }.asState(null)
+    /** „Mehr davon“ und „Weniger davon“ je Meldung */
+    val votes: StateFlow<Map<String, Boolean>> = repository.votes.map { v -> v.associate { it.articleId to it.more } }.asState(emptyMap())
+    val taste: StateFlow<Taste> = repository.votes.map(repository::taste).asState(Taste.NONE)
+
+    fun setLook(look: Look) = change { setLook(look) }
+    fun setSections(plan: SectionPlan) = change { setSections(plan) }
+    fun setFocusStrength(strength: FocusStrength) = change { setFocusStrength(strength) }
+    fun setTopics(topics: List<FocusTopic>?) = change { setTopics(topics) }
+    fun setKeyword(word: Keyword, always: Boolean?) = change { setKeyword(word, always) }
+    fun setLean(url: String, lean: Lean) = change { setLean(url, lean) }
+    fun setSourceEnabled(url: String, enabled: Boolean) = change { setEnabled(url, enabled) }
+    private fun change(edit: suspend Settings.() -> Unit) { viewModelScope.launch { settings.edit() } }
+
+    fun vote(article: Article, section: Section, more: Boolean) {
+        val before = votes.value[article.id]
+        val now = more.takeIf { it != before }
+        viewModelScope.launch {
+            repository.vote(article, section, now)
+            _notice.value = Notice(
+                when (now) { true -> "Ab dem nächsten Abruf zeige ich etwas mehr davon."; false -> "Ab dem nächsten Abruf zeige ich etwas weniger davon."; null -> "Wahl aufgehoben." },
+            ) { repository.vote(article, section, before) }
+        }
+    }
+
+    fun forgetVotes() {
+        viewModelScope.launch { repository.forgetVotes() }
+    }
     val saved: StateFlow<List<Article>> = repository.saved.asState(emptyList())
     /** `null`, solange nicht feststeht, was verdeckt sein muss. */
     val savedCovers: StateFlow<Map<String, Cover>?> = combine(repository.savedCovers, settings.hideResults) { covers, hide -> (if (hide) covers else emptyMap()) as Map<String, Cover>? }.asState(null)
@@ -143,7 +189,10 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     }
 
     fun toggleSaved(article: Article) {
-        viewModelScope.launch { repository.setSaved(article.id, !article.saved) }
+        viewModelScope.launch {
+            repository.setSaved(article.id, !article.saved)
+            if (article.saved) _notice.value = Notice("Nicht mehr gemerkt.") { repository.setSaved(article.id, true, article.savedAt) }
+        }
     }
 
     fun markSeen(ids: Set<String>) {
@@ -153,13 +202,8 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     fun rejectGoodNews(article: Article) {
         viewModelScope.launch {
             repository.rejectGoodNews(article)
-            _rejected.value = article
+            _notice.value = Notice("Entfernt. Ähnliches prüfe ich ab jetzt strenger.") { repository.takeBackRejection(article.id) }
         }
-    }
-
-    fun rejectionShown(article: Article, takeBack: Boolean) {
-        _rejected.compareAndSet(article, null)
-        if (takeBack) viewModelScope.launch { repository.takeBackRejection(article.id) }
     }
 
     fun chooseVoice(id: String, muted: Boolean?) {
@@ -173,7 +217,7 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     }
 
     fun removeSource(url: String) {
-        viewModelScope.launch { repository.removeSource(url) }
+        viewModelScope.launch { repository.removeSource(url); settings.forget(url) }
     }
 
     private fun <T> kotlinx.coroutines.flow.Flow<T>.asState(initial: T) =

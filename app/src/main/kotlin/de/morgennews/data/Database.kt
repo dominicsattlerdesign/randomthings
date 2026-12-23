@@ -48,6 +48,8 @@ data class Article(
     val minutes: Int? = null,
     /** Wann die Meldung zum ersten Mal zu sehen war. */
     val seenAt: Long? = null,
+    /** Wann der Nutzer sie zuletzt gemerkt hat. */
+    val savedAt: Long? = null,
 ) {
     val isTranslated: Boolean get() = language != "de" && titleDe != null
     val shownTitle: String get() = titleDe ?: title
@@ -76,6 +78,10 @@ data class FeedState(
 /** Mit „Das ist keine Good News“ entfernt. Bleibt erhalten, wenn die Meldung selbst gelöscht ist, denn der Filter lernt daraus. */
 @Entity(tableName = "good_rejection")
 data class GoodRejection(@PrimaryKey val articleId: String, val title: String, val teaser: String?, val source: String, val language: String, val rejectedAt: Long)
+
+/** „Mehr davon“ oder „Weniger davon“. Bleibt auch erhalten, wenn die Meldung selbst gelöscht ist. */
+@Entity(tableName = "vote")
+data class StoryVote(@PrimaryKey val articleId: String, val title: String, val source: String, val section: String, val more: Boolean, val votedAt: Long)
 
 /** Eine Stimme aus „Tiefgang“, der der Nutzer folgt oder die er stummgeschaltet hat (siehe [de.morgennews.core.Voice]). */
 @Entity(tableName = "voice")
@@ -115,15 +121,18 @@ abstract class NewsDao {
     @Query("UPDATE article SET language = :language WHERE id = :id")
     abstract suspend fun setLanguage(id: String, language: String)
 
-    @Query("SELECT * FROM article WHERE saved = 1 ORDER BY published DESC")
+    @Query("SELECT * FROM article WHERE saved = 1 ORDER BY COALESCE(savedAt, published) DESC")
     abstract fun saved(): Flow<List<Article>>
 
     @Transaction
     @Query("SELECT * FROM article WHERE saved = 1")
     abstract fun savedWithSections(): Flow<List<ArticleWithSections>>
 
-    @Query("UPDATE article SET saved = :saved WHERE id = :id")
-    abstract suspend fun setSaved(id: String, saved: Boolean)
+    @Query("UPDATE article SET saved = 1, savedAt = :at WHERE id = :id")
+    abstract suspend fun save(id: String, at: Long)
+
+    @Query("UPDATE article SET saved = 0 WHERE id = :id")
+    abstract suspend fun unsave(id: String)
 
     @Query("UPDATE article SET seenAt = :now WHERE id IN (:ids) AND seenAt IS NULL")
     abstract suspend fun setSeen(ids: Collection<String>, now: Long)
@@ -136,6 +145,18 @@ abstract class NewsDao {
 
     @Query("DELETE FROM good_rejection WHERE articleId = :id")
     abstract suspend fun dropRejection(id: String)
+
+    @Query("SELECT * FROM vote ORDER BY votedAt")
+    abstract fun votes(): Flow<List<StoryVote>>
+
+    @Upsert
+    abstract suspend fun put(vote: StoryVote)
+
+    @Query("DELETE FROM vote WHERE articleId = :id")
+    abstract suspend fun dropVote(id: String)
+
+    @Query("DELETE FROM vote")
+    abstract suspend fun dropVotes()
 
     @Query("SELECT * FROM voice ORDER BY id")
     abstract fun voices(): Flow<List<VoiceChoice>>
@@ -196,6 +217,10 @@ abstract class NewsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertSections(sections: List<ArticleSection>)
 
+    /** Eine Meldung, die auch eine ausgeschaltete Quelle geliefert hat, gehört ab jetzt der anderen. */
+    @Query("UPDATE article SET sourceUrl = :url, sourceName = :name WHERE id = :id AND sourceUrl IN (:from)")
+    abstract suspend fun adopt(id: String, url: String, name: String, from: Collection<String>)
+
     /** Neue Meldungen einfügen, bekannte auffrischen. Gemerkt-Zeichen und Zeitpunkt bleiben erhalten. */
     @Transaction
     open suspend fun store(articles: List<Article>, sections: List<ArticleSection>) {
@@ -212,9 +237,9 @@ abstract class NewsDao {
 }
 
 @Database(
-    entities = [Article::class, ArticleSection::class, FeedState::class, GoodRejection::class, VoiceChoice::class, OwnSource::class],
-    version = 4,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4, spec = NewsDatabase.ReloadFeeds::class)],
+    entities = [Article::class, ArticleSection::class, FeedState::class, GoodRejection::class, VoiceChoice::class, OwnSource::class, StoryVote::class],
+    version = 5,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4, spec = NewsDatabase.ReloadFeeds::class), AutoMigration(from = 4, to = 5)],
 )
 abstract class NewsDatabase : RoomDatabase() {
     abstract fun dao(): NewsDao

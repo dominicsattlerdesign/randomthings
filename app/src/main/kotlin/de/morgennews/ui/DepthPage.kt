@@ -2,6 +2,7 @@ package de.morgennews.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -102,12 +103,22 @@ private fun VoiceDialog(item: NewsItem, viewModel: NewsViewModel, onClose: () ->
 }
 
 @Composable
-fun AddSourceDialog(viewModel: NewsViewModel, onClose: () -> Unit) {
+fun CheckChip(label: String, on: Boolean, onClick: () -> Unit) = FilterChip(on, onClick, label = { Text(label) }, leadingIcon = if (on) ({ Text("✓") }) else null)
+
+/** Grobe Einordnung einer Quelle. „Amtlich“ steht nur zur Wahl, wo es schon gilt. */
+@Composable
+fun LeanChoice(lean: Lean, onChoose: (Lean) -> Unit) {
+    Column { for (option in listOf(Lean.LINKS, Lean.MITTE, Lean.KONSERVATIV_LIBERAL, Lean.KEINE) + listOfNotNull(Lean.AMTLICH.takeIf { it == lean })) CheckChip(option.label, lean == option) { onChoose(option) } }
+}
+
+@Composable
+fun AddSourceDialog(viewModel: NewsViewModel, section: Section = Section.TIEFGANG, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var address by rememberSaveable { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<FoundFeed?>(null) }
     var lean by remember { mutableStateOf(Lean.KEINE) }
+    var target by remember { mutableStateOf(section) }
     fun search() {
         if (searching || address.isBlank()) return
         searching = true
@@ -120,7 +131,7 @@ fun AddSourceDialog(viewModel: NewsViewModel, onClose: () -> Unit) {
         dismissButton = { TextButton(onClick = onClose) { Text("Abbrechen") } },
         confirmButton = {
             if (found == null) TextButton(onClick = ::search, enabled = !searching && address.isNotBlank()) { Text("Suchen") }
-            else TextButton(onClick = { viewModel.addSource(found.source.copy(lean = lean.id)); onClose() }) { Text("Hinzufügen") }
+            else TextButton(onClick = { viewModel.addSource(found.source.copy(lean = lean.id, section = target.id)); onClose() }) { Text("Hinzufügen") }
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -136,12 +147,13 @@ fun AddSourceDialog(viewModel: NewsViewModel, onClose: () -> Unit) {
                 found?.let {
                     Text("Gefunden: ${it.source.name}", fontWeight = FontWeight.SemiBold)
                     for (title in it.newest) Text("• $title", style = MaterialTheme.typography.bodySmall)
-                    Text("Wie ordnest du die Quelle ein?")
-                    Column {
-                        for (option in listOf(Lean.KEINE, Lean.LINKS, Lean.MITTE, Lean.KONSERVATIV_LIBERAL)) Row(verticalAlignment = Alignment.CenterVertically) {
-                            FilterChip(lean == option, onClick = { lean = option }, label = { Text(option.label) }, leadingIcon = if (lean == option) ({ Text("✓") }) else null)
-                        }
+                    Text("In welche Sparte gehört sie?")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (option in Section.entries - Section.HEUTE - Section.VIDEOS) CheckChip(option.title, target == option) { target = option }
                     }
+                    if (target == Section.GOOD_NEWS) Text("Auch hier zeigt „Only Good News“ nur, was der Filter für gut befindet.", style = MaterialTheme.typography.bodySmall)
+                    Text("Wie ordnest du die Quelle ein?")
+                    LeanChoice(lean) { lean = it }
                 }
             }
         },

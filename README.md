@@ -38,7 +38,7 @@ laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `co
 - `ui/Theme.kt`: Farben und Schrift; `ContrastTest` prüft jede Kombination aus Schrift und Grund auf mindestens 4,5:1
 - `ui/Articles.kt`: Karten in vier Größen, Bilder, Menü je Meldung
 - `ui/NewsScreen.kt`: Spartenmenü, Startseite und Spartenseiten; die Filter stehen in `core/.../SectionFilter.kt`
-- `Pictures.kt`: Bildspeicher (höchstens 150 MB) und Vorabladen ohne Mobilfunk
+- `Pictures.kt`: Bildspeicher (höchstens 150 MB) und Vorabladen, nie über Mobilfunk
 - `data/Settings.kt`: merkt sich je Sparte, was beim letzten Besuch dort stand (Punkte im Menü)
 
 Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Logo und wird nicht gezeigt.
@@ -50,6 +50,16 @@ Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Log
 - Der Endstand auf der Lakers-Karte erscheint nur, wenn ein Bericht Sieger, Verlierer und Punkte eindeutig nennt und kein anderer widerspricht. Einen Spielplan gibt es nicht, weil keine freie, offizielle Quelle bekannt ist.
 - `core/.../Spoilers.kt`: „Ergebnisse verbergen“. Verdeckt im Zweifel zu viel. `Spoilers.cover` ist auch für Benachrichtigung und Widget gedacht.
 - `SHOTS=1` und `LIVE=1` schreiben die Zuordnung echter Meldungen nach `app/build/spiele.txt`.
+
+## Einstellungen und Vorlieben
+
+- `ui/SettingsScreen.kt`: Übersicht mit je einer Seite pro Bereich
+- `data/Settings.kt`: Sparten (`SectionPlan`), Auswahl (`Selection`: Hervorhebung, Themen, Schlüsselwörter, Ausrichtungen, ausgeschaltete Quellen), Schrift und Bilder (`Look`)
+- `core/.../Taste.kt`: rechnet aus „Mehr davon“ und „Weniger davon“ kleine, begrenzte Gewichte für Sparte, Quelle und Stichwörter (ein Wort zählt erst ab zwei Tipps mehr in dieselbe Richtung).
+  Die Tipps stehen in der Tabelle `vote` und wirken nach dem nächsten Abruf, damit die Seite beim Lesen nicht umspringt.
+- Alle Vorlieben zusammen (Schwerpunkt, Mehr davon, Schlüsselwort) bringen höchstens `MAX_BONUS` Punkte, also weniger als eine zweite Quelle. In den Politiksparten zählt jede davon zur 50-%-Grenze.
+- Schlüsselwörter „nie“ und ausgeblendete Sparten filtert `Ranking.edition` vor allem anderen, deshalb gelten sie überall, auch in der Benachrichtigung.
+- Bilder „nur im WLAN“: Über Mobilfunk kommen Bilder nur aus dem Speicher (`LocalPictures`).
 
 ## Morgenausgabe
 

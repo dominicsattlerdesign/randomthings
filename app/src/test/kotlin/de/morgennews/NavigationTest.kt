@@ -50,6 +50,15 @@ import android.content.res.Configuration
 import androidx.room.RoomDatabase
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import de.morgennews.data.Settings
+import de.morgennews.data.FontSize
+import de.morgennews.data.Look
+import de.morgennews.data.PictureMode
+import de.morgennews.core.FocusStrength
+import de.morgennews.core.FocusTopic
+import de.morgennews.core.Keyword
+import de.morgennews.core.Lean
+import de.morgennews.core.SourceCatalog
+import androidx.compose.ui.test.performTextInput
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -82,9 +91,9 @@ class NavigationTest {
         db = if (live || shots) Room.databaseBuilder(context, NewsDatabase::class.java, (if (live) liveFile.apply { delete() } else liveFile.copyTo(File.createTempFile("ausgabe", ".db"), overwrite = true)).absolutePath).setJournalMode(RoomDatabase.JournalMode.TRUNCATE).build()
             else Room.inMemoryDatabaseBuilder(context, NewsDatabase::class.java).build()
         runBlocking { settings.setWelcomed() }
-        repository = NewsRepository(db.dao(), FeedClient())
+        repository = NewsRepository(db.dao(), FeedClient(), selection = settings.selection)
         // Die Testmeldungen heißen nur „Meldung …“, das ließe der echte Filter nicht durch.
-        testRepository = NewsRepository(db.dao(), FeedClient(), goodNewsFilter = { GoodNewsFilter { c -> GoodVerdict(if ("Wal" in c.title) GoodTopic.NATUR else GoodTopic.MENSCHEN, 1.0, "") } })
+        testRepository = NewsRepository(db.dao(), FeedClient(), selection = settings.selection, goodNewsFilter = { GoodNewsFilter { c -> GoodVerdict(if ("Wal" in c.title) GoodTopic.NATUR else GoodTopic.MENSCHEN, 1.0, "") } })
     }
 
     private val live = System.getenv("LIVE") == "1"
@@ -115,6 +124,18 @@ class NavigationTest {
         compose.onNodeWithText(entry).performClick()
     }
 
+    /** Öffnet eine Seite der Einstellungen. */
+    private fun settings(page: String) {
+        compose.onNode(hasText("Einstellungen") and hasClickAction()).performClick()
+        waitFor(page)
+        compose.onNodeWithText(page).performScrollTo().performClick()
+        waitForDescription("Zurück")
+    }
+
+    private fun waitForDescription(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }
+    private fun <T> stored(flow: kotlinx.coroutines.flow.Flow<T>, condition: (T) -> Boolean) = compose.waitUntil(10_000) { compose.waitForIdle(); condition(runBlocking { flow.first() }) }
+    private fun news() = compose.onNodeWithText("Nachrichten").performClick()
+
     private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test fun `Begrüßung erklärt die Erlaubnisse, die Einstellungen zeigen den Morgen`() {
@@ -126,7 +147,7 @@ class NavigationTest {
         compose.onNodeWithText("Weiter zu den Nachrichten").performScrollTo().performClick()
         waitFor("Einstellungen")
         runBlocking { fresh.addDelivery(1_798_003_800_000, 1_798_003_802_000) }
-        compose.onNodeWithText("Einstellungen").performClick()
+        settings("Am Morgen")
         waitFor("Montag bis Freitag")
         shot("morgen")
         compose.onNodeWithText("Nur Good News am Morgen").performClick()
@@ -142,8 +163,8 @@ class NavigationTest {
         val model = NewsViewModel(testRepository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)
         compose.setContent { MorgenNewsTheme { MorgenNewsRoot(model) } }
         waitFor("Einstellungen")
-        compose.onNodeWithText("Einstellungen").performClick()
-        waitFor("Am Morgen")
+        settings("Am Morgen")
+        waitFor("Benachrichtigung")
         model.open(Section.GOOD_NEWS)
         waitFor("Meldung ${Section.GOOD_NEWS.id}")
         tab(Section.GOOD_NEWS).assertIsSelected()
@@ -322,8 +343,8 @@ class NavigationTest {
     @Test fun `Ergebnisse verbergen verdeckt alles, bis man es antippt`() {
         storeGame(); show()
         waitFor("Lakers gewinnen 109:108")
-        compose.onNodeWithText("Einstellungen").performClick()
-        compose.onNodeWithText("Ergebnisse verbergen").performClick()
+        settings("Schrift, Bilder, Ergebnisse")
+        compose.onNodeWithText("Ergebnisse verbergen").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.waitForIdle(); runBlocking { settings.hideResults.first() } }
         compose.onNodeWithText("Nachrichten").performClick()
         waitFor("Ergebnis zeigen")
@@ -342,6 +363,135 @@ class NavigationTest {
         waitFor("Bild ist verdeckt. Antippen öffnet das Video.")
         compose.onNodeWithText("Pacers bei den Lakers: Zusammenfassung").performClick()
         assertEquals("https://a.de/v", started())
+    }
+
+    @Test fun `Sparten lassen sich ausblenden und umsortieren, im Menü und auf der Startseite`() {
+        store(Section.WIRTSCHAFT, "Zinsen steigen", "Börse schließt fester", "Ölpreis fällt")
+        store(Section.KI, "Neues Sprachmodell", "Regeln für Chatbots", "Roboter lernt laufen")
+        show()
+        waitFor("Das Wichtigste heute")
+        settings("Sparten")
+        compose.onNodeWithContentDescription("NBA nach unten").performScrollTo().performClick()
+        stored(settings.sections) { it.order.indexOf(Section.NBA) == 3 }
+        compose.onNodeWithContentDescription("KI anzeigen").performScrollTo().performClick()
+        stored(settings.sections) { it.hidden == setOf(Section.KI) }
+        news()
+        waitFor("Das Wichtigste heute")
+        gone("Neues Sprachmodell")
+        assertEquals(0, compose.onAllNodes(hasText(Section.KI.title) and isTab).fetchSemanticsNodes().size)
+        val tabs = compose.onAllNodes(isTab).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].first().text }
+        assertEquals(listOf("Heute", "Only Good News", "Deutschland", "NBA"), tabs.take(4))
+        assertEquals(Section.entries.size - 1 + 3, tabs.size) // dazu die drei Knöpfe unten
+        // Was eine alte Benachrichtigung zu einer ausgeblendeten Sparte öffnen will, landet auf der Startseite.
+        tab(Section.HEUTE).assertIsSelected()
+    }
+
+    @Test fun `Mehr davon merkt sich die Wahl, lässt sich zurücknehmen und zurücksetzen`() {
+        store(Section.WIRTSCHAFT, "Zinsen steigen")
+        show()
+        waitFor("Zinsen steigen")
+        menu("Mehr davon")
+        waitFor("Ab dem nächsten Abruf zeige ich etwas mehr davon.")
+        stored(db.dao().votes()) { it.single().more }
+        compose.onNodeWithText("Rückgängig").performClick()
+        stored(db.dao().votes()) { it.isEmpty() }
+        menu("Weniger davon")
+        stored(db.dao().votes()) { !it.single().more }
+        // Der Hinweis läge sonst über den unteren Knöpfen.
+        gone("Rückgängig")
+        settings("Schwerpunkte und Vorlieben")
+        waitFor("Weniger: Quelle, Wirtschaft")
+        compose.onNodeWithText("Zurücksetzen").performScrollTo().performClick()
+        compose.onNodeWithText("Vergessen").performClick()
+        stored(db.dao().votes()) { it.isEmpty() }
+    }
+
+    @Test fun `in Only Good News gibt es weder Mehr noch Weniger davon`() {
+        store(Section.GOOD_NEWS, "Wale kehren zurück")
+        show()
+        tab(Section.GOOD_NEWS).performClick()
+        waitFor("Wale kehren zurück")
+        compose.onAllNodes(hasContentDescription("Weitere Aktionen"))[0].performScrollTo().performClick()
+        waitFor("Teilen")
+        assertEquals(0, compose.onAllNodes(hasText("davon", substring = true)).fetchSemanticsNodes().size)
+    }
+
+    @Test fun `Gemerktes steht nach dem Zeitpunkt des Merkens und kommt nach einem Versehen zurück`() {
+        store(Section.WIRTSCHAFT, "Zinsen steigen", "Börse schließt fester")
+        val repo = testRepository
+        runBlocking { repo.setSaved("Zinsen steigen", true, 1_000); repo.setSaved("Börse schließt fester", true, 2_000) }
+        assertEquals(listOf("Börse schließt fester", "Zinsen steigen"), runBlocking { repo.saved.first() }.map { it.title })
+        show()
+        waitFor("Gemerkt")
+        compose.onNodeWithText("Gemerkt").performClick()
+        waitFor("Zinsen steigen")
+        compose.onAllNodes(hasContentDescription("Nicht mehr merken"))[0].performClick()
+        gone("Börse schließt fester")
+        compose.onNodeWithText("Rückgängig").performClick()
+        waitFor("Börse schließt fester")
+        assertEquals(listOf(2_000L, 1_000L), runBlocking { repo.saved.first() }.map { it.savedAt })
+    }
+
+    @Test fun `Schlüsselwörter, Themen und Hervorhebung lassen sich einstellen`() {
+        show()
+        settings("Schlüsselwörter")
+        compose.onNodeWithText("Nie sehen: neues Wort").performTextInput("Royals")
+        compose.onNodeWithContentDescription("Hinzufügen zu Nie sehen").performClick()
+        stored(settings.selection) { s -> s.ranking.never.map { it.text } == listOf("Royals") }
+        waitFor("Royals")
+        compose.onNodeWithText("Royals").performClick()
+        stored(settings.selection) { it.ranking.never.isEmpty() }
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        settings("Schwerpunkte und Vorlieben")
+        compose.onNodeWithText("stark").performClick()
+        compose.onNodeWithText("Mieten").performScrollTo().performClick()
+        waitFor("Thema bearbeiten")
+        // Zurück schließt erst nur das Thema.
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitFor("Meine Themen")
+        compose.onNodeWithText("Mieten").performScrollTo().performClick()
+        compose.onNodeWithText("Löschen").performScrollTo().performClick()
+        stored(settings.selection) { s -> s.ranking.focusStrength == FocusStrength.STARK && s.ranking.topics.none { it.name == "Mieten" } }
+        compose.onNodeWithText("Thema hinzufügen").performScrollTo().performClick()
+        compose.onNodeWithText("Name").performTextInput("Bienen")
+        compose.onNodeWithText("Suchwörter, mit Komma getrennt").performTextInput("Biene*, Imker*, *")
+        compose.onNodeWithText("Speichern").performScrollTo().performClick()
+        stored(settings.selection) { it.ranking.topics.last() == FocusTopic("Bienen", emptySet(), listOf("Biene*", "Imker*")) }
+        compose.onNodeWithText("Ursprüngliche Themen").performScrollTo().performClick()
+        compose.onNodeWithText("Wiederherstellen").performClick()
+        stored(settings.selection) { it.ranking.topics == FocusTopic.default }
+    }
+
+    @Test fun `Quellen lassen sich ausschalten und anders einordnen`() {
+        show()
+        settings("Quellen")
+        waitForDescription("BBC Business benutzen")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("BBC Business benutzen"))
+        compose.onNodeWithContentDescription("BBC Business benutzen").performClick()
+        val url = SourceCatalog.all.first { it.name == "BBC Business" }.url
+        stored(settings.selection) { it.disabled == setOf(url) }
+        val other = SourceCatalog.all.minBy { it.name.lowercase() }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(other.name, substring = true))
+        compose.onAllNodes(hasText(other.name, substring = true))[0].performClick()
+        waitFor("Ausrichtung")
+        compose.onNodeWithText(Lean.KONSERVATIV_LIBERAL.label).performClick()
+        stored(settings.selection) { it.leans == mapOf(other.url to Lean.KONSERVATIV_LIBERAL) }
+        assertEquals(Lean.KONSERVATIV_LIBERAL, runBlocking { repository(settings).sources.first() }.first { it.url == other.url }.lean)
+    }
+
+    private fun repository(settings: Settings) = NewsRepository(db.dao(), FeedClient(), selection = settings.selection)
+
+    @Test fun `Schriftgröße und Bilder wirken sofort`() {
+        show()
+        settings("Schrift, Bilder, Ergebnisse")
+        fun height() = compose.onNodeWithText("So sieht eine Überschrift aus").fetchSemanticsNode().size.height
+        val before = height()
+        compose.onNodeWithText("Sehr groß").performClick()
+        stored(settings.look) { it.font == FontSize.HUGE }
+        compose.waitForIdle()
+        assertTrue("$before zu ${height()}", height() > before * 1.2)
+        compose.onNodeWithText("Nie").performScrollTo().performClick()
+        stored(settings.look) { it.pictures == PictureMode.NEVER }
     }
 
     @Test fun `Download wartet auf WLAN und lässt sich über Mobilfunk starten`() {
@@ -451,6 +601,16 @@ class NavigationTest {
         night = false
         runBlocking { settings.setHideResults(true) }
         for (x in listOf(Section.VIDEOS, Section.NBA)) { tab(x).performScrollTo().performClick(); shot("verdeckt-${x.id}") }
+        runBlocking { settings.setHideResults(false); settings.setKeyword(Keyword("Krypto*"), true); settings.setKeyword(Keyword("Royals"), false) }
+        compose.onNodeWithText("Einstellungen").performClick(); shot("einstellungen")
+        for ((name, title) in listOf("sparten" to "Sparten", "schwerpunkte" to "Schwerpunkte und Vorlieben", "woerter" to "Schlüsselwörter", "aussehen" to "Schrift, Bilder, Ergebnisse", "quellen" to "Quellen")) {
+            settings(title); shot("e-$name")
+            compose.onNodeWithContentDescription("Zurück").performClick(); compose.waitForIdle()
+        }
+        news()
+        runBlocking { settings.setLook(Look(PictureMode.NEVER, FontSize.HUGE)) }
+        tab(Section.WIRTSCHAFT).performScrollTo().performClick(); shot("sehr-gross-ohne-bilder")
+        runBlocking { settings.setLook(Look()) }
         font = 1.6f
         tab(Section.SCHWEIZ).performScrollTo().performClick(); shot("grosse-schrift")
     }

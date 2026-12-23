@@ -26,7 +26,7 @@ class MorgenNewsApp : Application(), SingletonImageLoader.Factory by Pictures {
 
     private val dao by lazy { NewsDatabase.open(this).dao() }
     val settings by lazy { Settings(this) }
-    val repository: NewsRepository by lazy { NewsRepository(dao, FeedClient()) }
+    val repository: NewsRepository by lazy { NewsRepository(dao, FeedClient(), selection = settings.selection) }
 
     val morning: Morning by lazy { Morning(this, repository, translator, settings) }
 

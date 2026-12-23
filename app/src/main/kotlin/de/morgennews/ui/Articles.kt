@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import de.morgennews.R
 import de.morgennews.core.Cover
 import de.morgennews.core.Lean
@@ -60,7 +62,7 @@ import de.morgennews.core.Story
 import de.morgennews.data.Article
 
 /** Was sich mit jeder Meldung tun lässt. */
-class ArticleActions(private val context: Context, val credit: String?, val toggleSaved: (Article) -> Unit) {
+class ArticleActions(private val context: Context, val credit: String?, val toggleSaved: (Article) -> Unit, val vote: (Article, Section, Boolean) -> Unit) {
     /** Artikel im Custom Tab öffnen, Videos direkt in der YouTube-App oder im Browser. */
     fun open(article: Article) = start {
         if (article.videoId != null) context.startActivity(Intent(Intent.ACTION_VIEW, article.link.toUri()))
@@ -89,7 +91,7 @@ class ArticleActions(private val context: Context, val credit: String?, val togg
 @Composable
 fun rememberArticleActions(viewModel: NewsViewModel): ArticleActions {
     val context = LocalContext.current
-    return remember(context, viewModel) { ArticleActions(context, viewModel.translationCredit, viewModel::toggleSaved) }
+    return remember(context, viewModel) { ArticleActions(context, viewModel.translationCredit, viewModel::toggleSaved, viewModel::vote) }
 }
 
 /** Hauptmeldung, Meldung auf einer Spartenseite, knappe Zeile auf der Startseite mit und ohne Anriss. */
@@ -114,6 +116,13 @@ fun ArticleList(articles: List<Article>, covers: Map<String, Cover>, accent: Col
 /** Ob „Ergebnisse verbergen“ eingeschaltet ist. */
 val LocalHideResults = compositionLocalOf { false }
 
+/** „Mehr davon“ (`true`) und „Weniger davon“ (`false`) je Meldung. */
+val LocalVotes = compositionLocalOf { emptyMap<String, Boolean>() }
+
+/** Ob Bilder geladen werden, nur aus dem Speicher kommen (Mobilfunk bei „Nur im WLAN“) oder ganz wegbleiben. */
+enum class PictureAccess { LOAD, STORED, NONE }
+val LocalPictures = compositionLocalOf { PictureAccess.LOAD }
+
 /** Eine Meldung aus der Rangliste mit den weiteren Quellen zum selben Ereignis und dem passenden Spielvideo. */
 @Composable
 fun StoryView(story: Story, articles: Map<String, Article>, accent: Color, actions: ArticleActions, size: ArticleSize = ArticleSize.LIST, showSection: Boolean = false, onSourceInfo: ((NewsItem) -> Unit)? = null) {
@@ -123,9 +132,12 @@ fun StoryView(story: Story, articles: Map<String, Article>, accent: Color, actio
     var views by rememberSaveable(story.lead.id) { mutableStateOf(false) }
     var revealed by rememberSaveable(story.lead.id, hide) { mutableStateOf(false) }
     val cover = remember(story, hide, revealed) { if (hide && !revealed) Spoilers.cover(story.lead) else null }
-    val marks = listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null, if (story.video != null) "Video" else null) +
+    val marks = listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null, story.keyword?.let { "Schlüsselwort" }, if (story.video != null) "Video" else null) +
         if (story.section == Section.TIEFGANG) depthMarks(story.lead) else emptyList()
+    val vote = LocalVotes.current[story.lead.id]
     val menu = buildList {
+        if (story.section != Section.VIDEOS && story.section != Section.GOOD_NEWS) for ((label, more) in listOf("Mehr davon" to true, "Weniger davon" to false))
+            add((if (vote == more) "✓ $label" else label) to { actions.vote(article, story.section, more) })
         onSourceInfo?.let { add("Quelle und Haltung" to { it(story.lead) }) }
         if (story.section != Section.VIDEOS && story.section != Section.GOOD_NEWS) add((if (why) "Begründung ausblenden" else "Warum sehe ich das?") to { why = !why })
     }
@@ -157,9 +169,10 @@ fun StoryView(story: Story, articles: Map<String, Article>, accent: Color, actio
 /** @param cover verdeckt Überschrift, Anriss und Bild, bis [onReveal] aufgerufen wird */
 @Composable
 fun ArticleView(
-    article: Article, accent: Color, actions: ArticleActions, size: ArticleSize = ArticleSize.LIST, marks: List<String> = emptyList(), menu: List<Pair<String, () -> Unit>> = emptyList(),
+    stored: Article, accent: Color, actions: ArticleActions, size: ArticleSize = ArticleSize.LIST, marks: List<String> = emptyList(), menu: List<Pair<String, () -> Unit>> = emptyList(),
     cover: Cover? = null, onReveal: () -> Unit = {},
 ) {
+    val article = if (LocalPictures.current == PictureAccess.NONE) stored.copy(imageUrl = null) else stored
     // Neue Fassung, neuer Zustand: Nach einem Textwechsel steht wieder die Übersetzung da.
     var original by rememberSaveable(article.id, article.titleDe) { mutableStateOf(false) }
     val title = cover?.title ?: if (original) article.title else article.shownTitle
@@ -225,10 +238,13 @@ fun ArticleFooter(article: Article, accent: Color, actions: ArticleActions, orig
 @Composable
 fun Picture(article: Article, accent: Color, modifier: Modifier, shape: RoundedCornerShape) {
     val url = article.imageUrl ?: return
-    var failed by remember(url) { mutableStateOf(false) }
+    val load = LocalPictures.current == PictureAccess.LOAD
+    var failed by remember(url, load) { mutableStateOf(false) }
     if (failed) return
     Box(modifier.clip(shape).background(accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-        AsyncImage(url, contentDescription = null, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.fillMaxSize())
+        val context = LocalContext.current
+        val request = remember(url, load) { ImageRequest.Builder(context).data(url).networkCachePolicy(if (load) CachePolicy.ENABLED else CachePolicy.DISABLED).build() }
+        AsyncImage(request, contentDescription = null, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.fillMaxSize())
         if (article.videoId != null) Icon(
             painterResource(R.drawable.ic_play), contentDescription = null, tint = Color.White,
             modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.6f)).padding(8.dp).size(24.dp),

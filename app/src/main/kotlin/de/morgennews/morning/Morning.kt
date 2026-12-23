@@ -102,7 +102,7 @@ class Morning(
         }
         val shown = repository.edition().first()
         prepare(shown)
-        Pictures.load(context, shown.pictures())
+        Pictures.load(context, shown.pictures(), settings.look.first().pictures)
         return true
     }
 

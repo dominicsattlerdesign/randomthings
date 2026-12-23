@@ -20,14 +20,17 @@ import de.morgennews.core.ParsedFeed
 import de.morgennews.core.PatternGoodNewsFilter
 import de.morgennews.core.Paywall
 import de.morgennews.core.Ranking
+import de.morgennews.core.RankingSettings
 import de.morgennews.core.Section
 import de.morgennews.core.SectionRouter
 import de.morgennews.core.Source
 import de.morgennews.core.SourceCatalog
 import de.morgennews.core.Spoilers
 import de.morgennews.core.Story
+import de.morgennews.core.Taste
 import de.morgennews.core.Teaser
 import de.morgennews.core.Voice
+import de.morgennews.core.Vote
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.UnknownHostException
@@ -47,6 +50,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -79,6 +83,7 @@ class NewsRepository(
     private val clock: Clock = Clock.systemUTC(),
     /** Hier lässt sich ein anderer Filter einsetzen. Er bekommt alles, was der Nutzer abgelehnt hat. */
     private val goodNewsFilter: (List<GoodCandidate>) -> GoodNewsFilter = ::PatternGoodNewsFilter,
+    private val selection: Flow<Selection> = flowOf(Selection()),
 ) {
     private val refreshLock = Mutex()
 
@@ -100,43 +105,57 @@ class NewsRepository(
 
     val voices: Flow<List<VoiceChoice>> = dao.voices()
     val ownSources: Flow<List<OwnSource>> = dao.ownSources()
-    val sources: Flow<List<Source>> = ownSources.map { own -> builtIn + own.mapNotNull(::asSource) }
+    /** Auch die ausgeschalteten. Die Ausrichtung ist die, die der Nutzer gewählt hat. */
+    val sources: Flow<List<Source>> = combine(ownSources, selection) { own, selection ->
+        (builtIn + own.mapNotNull(::asSource)).map { s -> selection.leans[s.url]?.let { s.copy(lean = it) } ?: s }
+    }.distinctUntilChanged()
+    val votes: Flow<List<StoryVote>> = dao.votes().distinctUntilChanged()
+
+    fun taste(votes: List<StoryVote>): Taste = Taste.of(votes.mapNotNull { v -> Section.of(v.section)?.let { Vote(v.title, v.source, it, v.more) } })
 
     private fun asSource(own: OwnSource) = Section.of(own.section)?.let { Source(own.name, own.url, own.language, Lean.of(own.lean), setOf(it), own.isVideo) }
 
     /** Was der Nutzer selbst eingestellt hat und was die Ausgabe verändert. */
-    private class Choices(rejections: List<GoodRejection>, voices: List<VoiceChoice>, val sources: Map<String, Source>, filter: (List<GoodCandidate>) -> GoodNewsFilter) {
-        val rejected = rejections.mapTo(HashSet()) { it.articleId }
+    private class Choices(val good: GoodJudge, voices: List<VoiceChoice>, val sources: Map<String, Source>, val selection: Selection, val votes: List<StoryVote>) {
         val followed = voices.filter { !it.muted }.mapTo(HashSet()) { it.id }
         val muted = voices.filter { it.muted }.mapTo(HashSet()) { it.id }
+    }
+
+    /** Neu gebaut wird der Filter nur nach einem Einspruch, nicht bei jeder anderen Einstellung. */
+    private class GoodJudge(rejections: List<GoodRejection>, filter: (List<GoodCandidate>) -> GoodNewsFilter) {
+        val rejected = rejections.mapTo(HashSet()) { it.articleId }
         val filter = filter(rejections.map { GoodCandidate(it.title, it.teaser, it.source, GoodSources.tier(it.source), it.language) })
         /** Der Filter prüft jede Fassung einer Meldung nur einmal. */
         val verdicts = HashMap<GoodCandidate, GoodTopic?>()
     }
 
-    private val choices: Flow<Choices> = combine(dao.rejections().distinctUntilChanged(), dao.voices().distinctUntilChanged(), sources.distinctUntilChanged()) { rejections, voices, sources ->
-        Choices(rejections, voices, sources.associateBy { it.url }, goodNewsFilter)
-    }
+    private val choices: Flow<Choices> = combine(
+        dao.rejections().distinctUntilChanged().map { GoodJudge(it, goodNewsFilter) }, dao.voices().distinctUntilChanged(), sources, selection, votes,
+    ) { good, voices, sources, selection, votes -> Choices(good, voices, sources.associateBy { it.url }, selection, votes) }
+
+    /** Alles, wovon die Rangfolge abhängt. */
+    private data class Input(val items: List<NewsItem>, val now: Long, val ranking: RankingSettings, val votes: List<StoryVote>)
 
     /** Die aktuelle Ausgabe. Das Merken einer Meldung ändert nichts an der Rangfolge und rechnet deshalb nicht neu. */
-    fun edition(ranking: Ranking = Ranking()): Flow<ShownEdition> = channelFlow {
+    fun edition(): Flow<ShownEdition> = channelFlow {
         val articles = MutableStateFlow<Map<String, Article>>(emptyMap())
         val editions = MutableStateFlow<ShownEdition?>(null)
         launch {
             combine(dao.readable(), dao.feedStates(), choices) { rows, states, choices -> Triple(rows, states.mapNotNull { it.lastSuccess }.maxOrNull(), choices) }
                 .conflate()
                 .map { (stored, last, choices) ->
-                    val rows = withoutLogos(stored)
+                    val rows = withoutLogos(stored.filter { it.article.sourceUrl !in choices.selection.disabled })
                     articles.value = rows.associate { it.article.id to it.article }
                     val now = last ?: clock.millis()
-                    rows.map { newsItem(it, choices, now) } to now
+                    // „Mehr davon“ wirkt erst nach dem nächsten Abruf. Sonst spränge die Seite beim Lesen um.
+                    Input(rows.map { newsItem(it, choices, now) }, now, choices.selection.ranking, choices.votes.filter { it.votedAt < now })
                 }
                 .distinctUntilChanged()
                 // Beim Übersetzen ändert sich die Datenbank im Sekundentakt. Zwischenstände werden übersprungen.
                 .conflate()
-                .collect { (items, now) ->
+                .collect { (items, now, ranking, votes) ->
                     val snapshot = articles.value
-                    editions.value = ShownEdition(ranking.edition(items, now), snapshot)
+                    editions.value = ShownEdition(Ranking(ranking.copy(taste = taste(votes))).edition(items, now), snapshot)
                     delay(1_000)
                 }
         }
@@ -167,8 +186,8 @@ class NewsRepository(
         val voices = listOfNotNull(Voice.ofSource(a.sourceName), author?.let(Voice::ofAuthor))
         if (voices.any { it in choices.muted }) sections -= Section.TIEFGANG
         // Der Filter urteilt über das Original. Ein Übersetzungsfehler soll nichts durchlassen.
-        val goodTopic = if (Section.GOOD_NEWS !in sections || a.id in choices.rejected || a.videoId != null) null
-        else GoodCandidate(a.title, a.teaser, a.sourceName, GoodSources.tier(a.sourceName), a.language).let { c -> choices.verdicts.getOrPut(c) { choices.filter.judge(c).topic } }
+        val goodTopic = if (Section.GOOD_NEWS !in sections || a.id in choices.good.rejected || a.videoId != null) null
+        else GoodCandidate(a.title, a.teaser, a.sourceName, GoodSources.tier(a.sourceName), a.language).let { c -> choices.good.run { verdicts.getOrPut(c) { this.filter.judge(c).topic } } }
         return plain.copy(
             publisher = source?.publisher ?: a.sourceName, lean = source?.lean ?: Lean.KEINE, sections = sections,
             goodTopic = goodTopic, kind = DepthKind.of(a.kind), minutes = a.minutes, author = author,
@@ -235,14 +254,22 @@ class NewsRepository(
 
     suspend fun removeSource(url: String) = refreshLock.withLock { dao.removeOwnSource(url) }
 
-    suspend fun setSaved(id: String, saved: Boolean) = dao.setSaved(id, saved)
+    /** @param at ein früherer Zeitpunkt, wenn das Entfernen rückgängig gemacht wird */
+    suspend fun setSaved(id: String, saved: Boolean, at: Long? = null) = if (saved) dao.save(id, at ?: clock.millis()) else dao.unsave(id)
+
+    /** „Mehr davon“ oder „Weniger davon“. @param more `null` nimmt die Wahl zurück */
+    suspend fun vote(article: Article, section: Section, more: Boolean?) =
+        if (more == null) dao.dropVote(article.id) else dao.put(StoryVote(article.id, article.shownTitle, article.sourceName, section.id, more, clock.millis()))
+
+    suspend fun forgetVotes() = dao.dropVotes()
 
     /** Ruft alle Quellen ab. Fällt eine aus, laufen die übrigen weiter. */
     suspend fun refresh(): RefreshSummary = refreshLock.withLock {
         val permits = Semaphore(8)
-        val sources = sources.first()
+        val disabled = selection.first().disabled
+        val sources = sources.first().filter { it.url !in disabled }
         val results = coroutineScope {
-            sources.map { async { permits.withPermit { refresh(it) } } }.awaitAll()
+            sources.map { async { permits.withPermit { refresh(it, disabled) } } }.awaitAll()
         }
         for (section in Section.entries) {
             dao.dropOldFromSection(section.id, clock.millis() - Duration.ofDays(section.keepDays).toMillis())
@@ -251,7 +278,7 @@ class NewsRepository(
         RefreshSummary(results.count { it }, results.count { !it })
     }
 
-    private suspend fun refresh(source: Source): Boolean {
+    private suspend fun refresh(source: Source, disabled: Set<String> = emptySet()): Boolean {
         val now = clock.millis()
         val old = dao.feedState(source.url) ?: FeedState(source.url)
         return try {
@@ -259,7 +286,7 @@ class NewsRepository(
                 FetchResult.NotModified -> dao.put(old.copy(lastAttempt = now, lastSuccess = now, error = null))
                 is FetchResult.Loaded -> {
                     val items = withContext(Dispatchers.Default) { FeedParser.parse(result.body, result.charset) }
-                    store(source, items, now)
+                    store(source, items, now, disabled)
                     dao.put(FeedState(source.url, result.etag, result.lastModified, now, now, items.size, null))
                 }
             }
@@ -272,7 +299,7 @@ class NewsRepository(
         }
     }
 
-    private suspend fun store(source: Source, items: List<FeedItem>, now: Long) {
+    private suspend fun store(source: Source, items: List<FeedItem>, now: Long, disabled: Set<String>) {
         val articles = mutableListOf<Article>()
         val sections = mutableListOf<ArticleSection>()
         for (item in items) {
@@ -296,6 +323,7 @@ class NewsRepository(
             fitting.mapTo(sections) { ArticleSection(id, it.id) }
         }
         dao.store(articles, sections)
+        if (disabled.isNotEmpty()) for (a in articles) dao.adopt(a.id, source.url, source.name, disabled)
     }
 
     private fun describe(e: Exception): String = when (e) {

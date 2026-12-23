@@ -20,7 +20,11 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import de.morgennews.data.Selection
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -225,6 +229,58 @@ class NewsRepositoryTest {
         repo.removeSource(own.url)
         assertEquals(listOf("a"), repo.shown(Section.TIEFGANG).map { it.sourceName })
         assertEquals(1, repo.sources.first().size)
+    }
+
+    private fun repository(selection: Flow<Selection>, vararg sources: Source, at: Instant = start) =
+        NewsRepository(db.dao(), FeedClient(retries = listOf(10, 10)), sources.toList(), Clock.fixed(at, ZoneOffset.UTC), ::testFilter, selection)
+
+    @Test fun `ausgeschaltete Quellen werden nicht abgerufen, ihre Meldungen verschwinden, Gemerktes bleibt`() = runBlocking {
+        val a = source("a", Section.WIRTSCHAFT)
+        val b = source("b", Section.WIRTSCHAFT)
+        val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
+        server.dispatcher = object : mockwebserver3.Dispatcher() {
+            override fun dispatch(request: mockwebserver3.RecordedRequest): MockResponse {
+                asked += request.url.encodedPath
+                return ok(if (request.url.encodedPath == "/a") rss(item("Zinsen steigen", "https://a.de/1", today), item("Gemeinsame Meldung", "https://a.de/2", today)) else rss(item("Börse fällt", "https://b.de/1", today), item("Gemeinsame Meldung", "https://a.de/2", today)))
+            }
+        }
+        val selection = MutableStateFlow(Selection(disabled = setOf(b.url)))
+        val repo = repository(selection, a, b)
+        assertEquals(1, repo.refresh().succeeded)
+        assertEquals(listOf("/a"), asked.toList())
+        repo.setSaved("https://a.de/1", true)
+        // Die gemeinsame Meldung gehört bisher a. Nach dem Ausschalten von a übernimmt sie b.
+        selection.value = Selection(disabled = setOf(a.url))
+        assertTrue(repo.shown(Section.WIRTSCHAFT).isEmpty())
+        repo.refresh()
+        assertEquals(setOf("Börse fällt", "Gemeinsame Meldung"), repo.shown(Section.WIRTSCHAFT).map { it.title }.toSet())
+        assertEquals(listOf("Zinsen steigen"), repo.saved.first().map { it.title })
+        selection.value = Selection()
+        assertEquals(3, repo.shown(Section.WIRTSCHAFT).size)
+    }
+
+    @Test fun `eine geänderte Ausrichtung gilt für die Auswahl`() = runBlocking {
+        server.enqueue(ok(rss(item("Zinsen steigen", "https://a.de/1", today))))
+        val a = source("a", Section.WIRTSCHAFT)
+        val repo = repository(flowOf(Selection(leans = mapOf(a.url to Lean.LINKS))), a)
+        repo.refresh()
+        assertEquals(Lean.LINKS, repo.edition().first().edition.sections.getValue(Section.WIRTSCHAFT).single().lead.lean)
+    }
+
+    @Test fun `Mehr davon wirkt erst nach dem nächsten Abruf und überdauert die Meldung`() = runBlocking {
+        serve("/a" to rss(item("Zinsen steigen", "https://a.de/1", today)))
+        val a = source("a", Section.WIRTSCHAFT)
+        val repo = repository(a)
+        repo.refresh()
+        val article = repo.shown(Section.WIRTSCHAFT).single()
+        repo.vote(article, Section.WIRTSCHAFT, true)
+        suspend fun NewsRepository.why() = edition().first().edition.sections.getValue(Section.WIRTSCHAFT).single().why()
+        assertTrue("mehr" !in repo.why())
+        val later = repository(a, at = start + Duration.ofHours(1))
+        later.refresh()
+        assertTrue(later.why(), "du willst mehr von a" in later.why())
+        later.forgetVotes()
+        assertTrue("mehr" !in later.why())
     }
 
     @Test fun `unbrauchbare Adressen werden verständlich abgelehnt`() = runBlocking {

@@ -19,6 +19,7 @@ import de.morgennews.core.Briefing
 import de.morgennews.core.MorningPlan
 import de.morgennews.core.MorningSettings
 import de.morgennews.core.Section
+import de.morgennews.core.WidgetContent
 import de.morgennews.data.NewsRepository
 import de.morgennews.data.Settings
 import de.morgennews.data.ShownEdition
@@ -110,6 +111,13 @@ class Morning(
         val good = settings.morning.first().onlyGoodNews
         val hide = settings.hideResults.first()
         settings.prepare(Briefing.of(shown.edition, good, hide), good, hide)
+        settings.setWidget(WidgetContent.of(shown.edition, lastSuccess() ?: clock.millis()))
+    }
+
+    /** Legt dem Widget die aktuelle Ausgabe bereit, sofern je etwas geladen wurde. */
+    suspend fun updateWidget() {
+        val updated = lastSuccess() ?: return
+        settings.setWidget(WidgetContent.of(repository.edition().first().edition, updated))
     }
 
     /**

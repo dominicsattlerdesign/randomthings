@@ -9,6 +9,7 @@ import de.morgennews.data.Settings
 import de.morgennews.morning.Morning
 import de.morgennews.translation.ArticleTranslator
 import de.morgennews.translation.MozillaLanguagePack
+import de.morgennews.widget.NewsWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,11 +18,16 @@ import kotlinx.coroutines.launch
 class MorgenNewsApp : Application(), SingletonImageLoader.Factory by Pictures {
     val crashReport by lazy { CrashReport(this) }
 
+    /** Für Arbeiten, die das Verlassen einer Seite überdauern sollen. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     override fun onCreate() {
         super.onCreate()
         crashReport.install()
         // Stellt die Wecker bei jedem Start der App und sobald sich eine Uhrzeit ändert.
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { settings.morning.collect(morning::schedule) }
+        scope.launch { settings.morning.collect(morning::schedule) }
+        // Zeichnet die Widgets neu, sobald sich ihr Inhalt oder eine passende Einstellung ändert.
+        scope.launch { settings.widget.collect { NewsWidget.draw(this@MorgenNewsApp) } }
     }
 
     private val dao by lazy { NewsDatabase.open(this).dao() }

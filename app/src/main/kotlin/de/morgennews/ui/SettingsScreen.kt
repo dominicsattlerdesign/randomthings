@@ -1,5 +1,7 @@
 package de.morgennews.ui
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.clickable
@@ -41,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -66,6 +69,7 @@ import de.morgennews.data.Look
 import de.morgennews.data.PictureMode
 import de.morgennews.data.SectionPlan
 import de.morgennews.data.Selection
+import de.morgennews.widget.NewsWidget
 
 private enum class SettingsPage(val title: String) {
     MORNING("Am Morgen"), SECTIONS("Sparten"), FOCUS("Schwerpunkte und Vorlieben"), KEYWORDS("Schlüsselwörter"), LOOK("Schrift, Bilder, Ergebnisse"), SOURCES("Quellen"), TRANSLATION("Übersetzung"),
@@ -93,6 +97,7 @@ fun SettingsScreen(viewModel: NewsViewModel) {
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
             }
+            PinWidget()
             Quiet("Alle Einstellungen bleiben auf diesem Gerät.", Modifier.padding(16.dp))
         }
         return
@@ -111,6 +116,17 @@ fun SettingsScreen(viewModel: NewsViewModel) {
             SettingsPage.SOURCES -> SourceOptions(viewModel, selection)
             SettingsPage.TRANSLATION -> Scrolling { TranslationInfo(viewModel) }
         }
+    }
+}
+
+/** Bietet das Widget an, wo der Startbildschirm das Hinzufügen aus einer App heraus erlaubt. */
+@Composable
+private fun PinWidget() {
+    val context = LocalContext.current
+    val manager = remember(context) { AppWidgetManager.getInstance(context)?.takeIf { it.isRequestPinAppWidgetSupported } } ?: return
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { manager.requestPinAppWidget(ComponentName(context, NewsWidget::class.java), null, null) }.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Text("Widget hinzufügen", style = MaterialTheme.typography.titleMedium)
+        Quiet("Drei Schlagzeilen auf dem Startbildschirm, umschaltbar auf „Only Good News“")
     }
 }
 

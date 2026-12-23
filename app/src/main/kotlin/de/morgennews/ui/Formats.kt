@@ -20,6 +20,9 @@ object Formats {
         }
     }
 
+    /** Zeitpunkt ohne „heute“ oder „gestern“, für Texte, die lange unverändert stehen bleiben. */
+    fun stamp(millis: Long): String = Instant.ofEpochMilli(millis).atZone(BERLIN).format(short)
+
     fun clock(millis: Long): String = Instant.ofEpochMilli(millis).atZone(BERLIN).format(time)
     fun clock(value: java.time.LocalTime): String = value.format(time)
 

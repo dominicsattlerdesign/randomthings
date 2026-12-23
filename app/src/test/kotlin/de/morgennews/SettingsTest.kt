@@ -1,7 +1,10 @@
 package de.morgennews
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import de.morgennews.core.Cover
 import de.morgennews.core.FocusTopic
+import de.morgennews.core.Headline
+import de.morgennews.core.WidgetContent
 import de.morgennews.core.Keyword
 import de.morgennews.core.Lean
 import de.morgennews.core.Section
@@ -68,5 +71,16 @@ class SettingsTest {
         assertFalse(settings.morning.first().onlyGoodNews)
         settings.setSections(SectionPlan())
         assertTrue(settings.morning.first().onlyGoodNews)
+    }
+
+    @Test fun `der Inhalt des Widgets übersteht das Speichern`() = runBlocking {
+        assertEquals(null, settings.widget.first().content)
+        val content = WidgetContent(7, listOf(Headline("A 1:0", "NBA · Q", "https://a.de/?x=1|2", Section.NBA, Cover("NBA: verdeckt", false)), Headline("B", "KI · Q", "https://a.de/b", Section.KI)), emptyList())
+        settings.setWidget(content)
+        assertEquals(content, settings.widget.first().content)
+        settings.toggleWidget(3); settings.toggleWidget(4); settings.toggleWidget(3)
+        assertEquals(setOf(4), settings.widget.first().good)
+        settings.forgetWidgets(listOf(4))
+        assertTrue(settings.widget.first().good.isEmpty())
     }
 }

@@ -70,6 +70,13 @@ Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Log
 - Wird die App in den Android-Einstellungen mit „Beenden erzwingen“ gestoppt, löscht Android die Wecker. Sie stehen erst nach dem nächsten Öffnen wieder.
 - `MorningProbe` stellt auf einem Testgerät eine Uhrzeit ein. Ruhemodus erzwingen: `adb shell dumpsys deviceidle force-idle`.
 
+## Widget
+
+- `core/.../WidgetContent.kt`: die drei Schlagzeilen je Ansicht („Das Wichtigste heute“ und „Only Good News“), aus derselben Ausgabe wie die Startseite. Ausgeblendete Sparten, Schlüsselwörter und „Ergebnisse verbergen“ gelten also auch hier.
+- `app/.../widget/NewsWidget.kt`: Das Widget ruft selbst nichts ab. Morgenabruf und App legen den Inhalt in den Einstellungen bereit (`Settings.setWidget`), `MorgenNewsApp` zeichnet bei jeder Änderung neu.
+- `Room` entscheidet nach Höhe und Schriftgröße, wie viele Schlagzeilen und Zeilen hineinpassen. `WidgetTest` misst das nach.
+- `WidgetProbe` bindet das Widget auf einem Testgerät über Androids Widget-Dienst ein und bedient es.
+
 ## Only Good News
 
 - `core/.../GoodNews.kt`: der Filter. Zuerst schließen Muster aus `goodnews/muster.tsv` aus, danach muss die Meldung laut dem kleinen Wortmodell `goodnews/modell.tsv` klar gut klingen.

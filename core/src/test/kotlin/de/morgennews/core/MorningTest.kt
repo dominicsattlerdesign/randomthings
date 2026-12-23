@@ -59,4 +59,19 @@ class MorningTest {
         assertEquals(Briefing("Wale kehren zurück", listOf("Wale kehren zurück", "Schule eröffnet"), null, Section.GOOD_NEWS), Briefing.of(edition, onlyGoodNews = true, hideResults = false))
         assertEquals("Guten Morgen!", Briefing.of(Edition(top, emptyMap(), emptyMap()), onlyGoodNews = true, hideResults = false).title)
     }
+
+    // Widget
+
+    @Test fun `das Widget hat drei Schlagzeilen je Ansicht, Good News ohne Hinweis auf anderes`() {
+        val w = WidgetContent.of(edition, 5)
+        assertEquals(listOf("Lakers gewinnen 109:108", "Meldung 1", "Meldung 2"), w.today.map { it.title(false) })
+        assertEquals("NBA · Q", w.today[0].label)
+        assertEquals(listOf("Wale kehren zurück" to "Q", "Schule eröffnet" to "Q"), w.good.map { it.title to it.label })
+    }
+
+    @Test fun `eine verdeckte Schlagzeile verrät nichts und öffnet nicht den Artikel`() {
+        val (game, other) = WidgetContent.of(edition, 5).today
+        assertEquals("NBA: Meldung mit möglichem Ergebnis", game.title(true))
+        assertEquals(listOf(false, true, true), listOf(game.opensArticle(true), game.opensArticle(false), other.opensArticle(true)))
+    }
 }

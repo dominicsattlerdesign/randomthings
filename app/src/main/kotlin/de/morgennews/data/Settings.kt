@@ -11,13 +11,16 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import de.morgennews.core.Briefing
+import de.morgennews.core.Cover
 import de.morgennews.core.FocusStrength
 import de.morgennews.core.FocusTopic
+import de.morgennews.core.Headline
 import de.morgennews.core.Keyword
 import de.morgennews.core.Lean
 import de.morgennews.core.MorningSettings
 import de.morgennews.core.RankingSettings
 import de.morgennews.core.Section
+import de.morgennews.core.WidgetContent
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -55,6 +58,14 @@ enum class FontSize(val id: String, val label: String, val scale: Float) {
     SMALL("klein", "Klein", 0.9f), NORMAL("normal", "Normal", 1f), LARGE("gross", "Groß", 1.15f), HUGE("sehr_gross", "Sehr groß", 1.35f)
 }
 data class Look(val pictures: PictureMode = PictureMode.ALWAYS, val font: FontSize = FontSize.NORMAL)
+
+/** Alles, wovon das Aussehen der Widgets abhängt. */
+data class WidgetState(
+    /** `null`, solange noch keine Ausgabe bereitliegt */
+    val content: WidgetContent?, val hideResults: Boolean, val goodNewsHidden: Boolean, val scale: Float,
+    /** Die Widgets, die auf „Only Good News“ stehen. */
+    val good: Set<Int>,
+)
 
 /** Kleine Einstellungen und Zustände. Bleibt auf dem Gerät. */
 class Settings(private val store: DataStore<Preferences>) {
@@ -191,6 +202,38 @@ class Settings(private val store: DataStore<Preferences>) {
         return Briefing(lines[2], lines.drop(4), lines[3].ifEmpty { null }, Section.of(lines[1]) ?: return null)
     }
 
+    val widget: Flow<WidgetState> = store.data.map { data ->
+        WidgetState(
+            data[WIDGET]?.let(::readWidget), data[HIDE_RESULTS] ?: false, Section.GOOD_NEWS in hidden(data),
+            (FontSize.entries.find { it.id == data[FONT] } ?: FontSize.NORMAL).scale, data[WIDGET_GOOD].orEmpty().mapTo(HashSet()) { it.toInt() },
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setWidget(content: WidgetContent) {
+        fun lines(kind: String, headlines: List<Headline>) = headlines.map { h ->
+            listOf(kind, h.title, h.label, h.link, h.section.id, h.cover?.title.orEmpty(), "${h.cover?.opensDirectly}").joinToString("\t") { it.replace(Regex("[\t\n]"), " ") }
+        }
+        val text = (listOf("${content.updated}") + lines("heute", content.today) + lines("gut", content.good)).joinToString("\n")
+        // Unverändertes wird nicht geschrieben, denn beim Übersetzen kommt fast jede Sekunde eine neue Ausgabe.
+        if (store.data.first()[WIDGET] != text) store.edit { it[WIDGET] = text }
+    }
+
+    private fun readWidget(text: String): WidgetContent? {
+        val lines = text.split('\n').map { it.split('\t') }
+        fun read(kind: String) = lines.filter { it.size == 7 && it[0] == kind }.mapNotNull { f ->
+            Section.of(f[4])?.let { Headline(f[1], f[2], f[3], it, if (f[5].isEmpty()) null else Cover(f[5], f[6] == "true")) }
+        }
+        return lines[0][0].toLongOrNull()?.let { WidgetContent(it, read("heute"), read("gut")) }
+    }
+
+    suspend fun toggleWidget(id: Int) {
+        store.edit { data -> data[WIDGET_GOOD] = data[WIDGET_GOOD].orEmpty().let { if ("$id" in it) it - "$id" else it + "$id" } }
+    }
+
+    suspend fun forgetWidgets(ids: Collection<Int>) {
+        store.edit { data -> data[WIDGET_GOOD] = data[WIDGET_GOOD].orEmpty() - ids.mapTo(HashSet()) { "$it" } }
+    }
+
     /** Ob die Erklärung zu den Erlaubnissen schon gezeigt wurde. */
     val welcomed: Flow<Boolean> = store.data.map { it[WELCOMED] ?: false }
 
@@ -217,6 +260,8 @@ class Settings(private val store: DataStore<Preferences>) {
         private val NEVER = stringSetPreferencesKey("woerter_nie")
         private val LEANS = stringSetPreferencesKey("ausrichtungen")
         private val DISABLED = stringSetPreferencesKey("quellen_aus")
+        private val WIDGET = stringPreferencesKey("widget")
+        private val WIDGET_GOOD = stringSetPreferencesKey("widget_good_news")
         private val WELCOMED = booleanPreferencesKey("begruesst")
         private val HIDE_RESULTS = booleanPreferencesKey("ergebnisse_verbergen")
 

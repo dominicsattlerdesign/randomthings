@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">Morgen-News</string>
+    <string name="widget_name">Schlagzeilen</string>
+    <string name="widget_description">Die drei wichtigsten Schlagzeilen, umschaltbar auf „Only Good News“</string>
+    <string name="widget_today">Das Wichtigste heute</string>
+    <string name="widget_good">Only Good News</string>
+    <string name="widget_to_good">Good News</string>
+    <string name="widget_to_today">Heute</string>
+    <string name="widget_example_label1">Deutschland · Quelle</string>
+    <string name="widget_example_title1">Bundestag berät über den Haushalt</string>
+    <string name="widget_example_label2">Wirtschaft · Quelle</string>
+    <string name="widget_example_title2">Notenbank lässt die Zinsen unverändert</string>
+    <string name="widget_example_label3">Energie und Rohstoffe · Quelle</string>
+    <string name="widget_example_title3">Neuer Windpark geht ans Netz</string>
 </resources>

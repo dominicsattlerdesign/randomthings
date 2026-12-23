@@ -18,8 +18,11 @@ import org.junit.runner.RunWith
 /** Startet die echte App mit gespeicherten Meldungen und öffnet „Only Good News“ und „Tiefgang“. Legt Testmeldungen in die Datenbank. */
 @RunWith(AndroidJUnit4::class)
 class StartProbe {
+    private val display = Display()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val screen = instrumentation.uiAutomation
+    private fun find(text: String, exact: Boolean = false) = display.find(text, exact)
+    private fun click(text: String) = display.click(text)
 
     @Test fun feedAuswerten() {
         val feed = """<?xml version="1.0"?><rss version="2.0"><channel><title>Test</title><item><title>Wale &amp; Otter</title>
@@ -86,35 +89,4 @@ class StartProbe {
         while (tab != null && !tab.isSelected) tab = tab.parent
         checkNotNull(tab) { "Tiefgang ist nicht mehr gewählt" }
     }
-
-    /** Während die Leiste rollt, kann ein eben gefundener Reiter schon veraltet sein. Dann wird er neu gesucht. */
-    private fun click(text: String) {
-        repeat(20) { attempt ->
-            var node: AccessibilityNodeInfo? = find(text, exact = true)
-            while (node != null && !node.isClickable && !node.isSelected) node = node.parent
-            // Auf langsamen Geräten kommt die Bestätigung eines Tipps manchmal zu spät. Dann ist der Reiter schon gewählt.
-            if (node?.isSelected == true) return
-            if (node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return
-            android.util.Log.i("StartProbe", "„$text“ Versuch ${attempt + 1}: antippbar=${node != null}")
-            Thread.sleep(500)
-        }
-        throw AssertionError("„$text“ lässt sich nicht antippen. Sichtbar:\n${screen.rootInActiveWindow?.outline()}")
-    }
-
-    private fun find(text: String, exact: Boolean = false): AccessibilityNodeInfo {
-        val end = System.currentTimeMillis() + 120_000
-        while (System.currentTimeMillis() < end) {
-            screen.serviceInfo = screen.serviceInfo // verwirft die zwischengespeicherte Oberfläche
-            screen.rootInActiveWindow?.search { shown -> if (exact) shown == text else text in shown }?.let { return it }
-            Thread.sleep(500)
-        }
-        throw AssertionError("„$text“ ist nicht zu sehen")
-    }
-
-    private fun AccessibilityNodeInfo.outline(depth: Int = 0): String =
-        "  ".repeat(depth) + "${text ?: "-"} antippbar=$isClickable gewählt=$isSelected\n" + (0 until childCount).joinToString("") { getChild(it)?.outline(depth + 1).orEmpty() }
-
-    /** Androids eigene Textsuche findet in Compose nichts. */
-    private fun AccessibilityNodeInfo.search(matches: (String) -> Boolean): AccessibilityNodeInfo? =
-        if (text?.let { matches(it.toString()) } == true) this else (0 until childCount).firstNotNullOfOrNull { getChild(it)?.search(matches) }
 }

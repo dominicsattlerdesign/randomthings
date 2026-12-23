@@ -11,6 +11,9 @@ data class DayWeather(val date: LocalDate, val now: Int, val code: Int, val min:
     /** Was vom Tag noch kommt, in Schritten von drei Stunden. */
     fun ahead(hour: Int): List<WeatherHour> = hours.filter { it.hour > hour && it.hour % 3 == 0 }
 
+    /** Regenrisiko für den Rest des Tages. Der Regen vom Vormittag interessiert am Abend nicht mehr. */
+    fun rainFrom(hour: Int): Int = hours.filter { it.hour >= hour }.maxOfOrNull { it.rain } ?: rain
+
     fun encode(): String = (listOf(listOf(date, now, code, min, max, rain)) + hours.map { listOf(it.hour, it.temperature, it.rain, it.code) }).joinToString("\n") { it.joinToString("\t") }
 
     companion object {

@@ -68,6 +68,9 @@ class ServicesTest {
         val (west, east) = NbaBoard.table(java.io.File(folder, "tabelle.json").readText())!!
         (board.latestDay + west + east).forEach(::println)
         assertEquals(listOf(15, 15), listOf(west.size, east.size))
+        val day = DayWeather.parse(java.io.File(folder, "wetter.json").readText())!!
+        println(day.copy(hours = day.ahead(14)))
+        assertEquals(24, day.hours.size)
     }
 
     @Test fun `der Abruf reicht über drei Tage nach amerikanischem Datum`() {
@@ -82,6 +85,8 @@ class ServicesTest {
         assertEquals(listOf(0, -2, 5, 70), listOf(day.now, day.min, day.max, day.rain))
         assertEquals(listOf(15, 18, 21), day.ahead(13).map { it.hour })
         assertTrue(day.ahead(22).isEmpty())
+        assertEquals(10, day.rainFrom(0))
+        assertEquals(70, day.copy(hours = emptyList()).rainFrom(0))
         assertEquals(day, DayWeather.decode(day.encode()))
         assertNull(DayWeather.decode("Unsinn"))
         assertEquals("Bedeckt", DayWeather.describe(day.code))

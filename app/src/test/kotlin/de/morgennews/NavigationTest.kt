@@ -266,7 +266,7 @@ class NavigationTest {
         val day = de.morgennews.core.DayWeather(java.time.LocalDate.now(), 3, 61, -1, 5, 70, (0..23).map { de.morgennews.core.WeatherHour(it, it / 4, 40, if (it < 12) 3 else 61) })
         runBlocking { db.dao().put(de.morgennews.data.Snapshot("wetter", day.encode(), System.currentTimeMillis())) }
         model.refreshWeather()
-        waitFor("Heute -1° bis 5° · Regen 70 %")
+        waitFor("Heute -1° bis 5° · Regen noch 40 %")
         shot("wetter")
         compose.onNode(hasText("Einstellungen") and hasClickAction()).performClick()
         waitFor("Wetter auf der Startseite")
@@ -275,7 +275,7 @@ class NavigationTest {
         stored(db.dao().snapshot("wetter")) { it == null }
         news()
         compose.waitForIdle()
-        compose.onNodeWithText("Heute -1° bis 5° · Regen 70 %").assertDoesNotExist()
+        compose.onNodeWithText("Heute -1° bis 5° · Regen noch 40 %").assertDoesNotExist()
     }
 
     @Test fun `jede Sparte ist durch Antippen erreichbar`() {

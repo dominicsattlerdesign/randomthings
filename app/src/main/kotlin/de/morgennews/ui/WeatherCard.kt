@@ -93,7 +93,7 @@ private fun Today(report: WeatherReport) {
             Text("${day.now}°", style = MaterialTheme.typography.headlineMedium)
             Column(Modifier.weight(1f)) {
                 Text(DayWeather.describe(day.code), style = MaterialTheme.typography.titleMedium)
-                Text("Heute ${day.min}° bis ${day.max}° · Regen ${day.rain} %", style = MaterialTheme.typography.bodyMedium, color = quiet)
+                Text("Heute ${day.min}° bis ${day.max}° · Regen noch ${day.rainFrom(hour)} %", style = MaterialTheme.typography.bodyMedium, color = quiet)
             }
         }
         val ahead = day.ahead(hour)

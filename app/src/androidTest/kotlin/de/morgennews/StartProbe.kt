@@ -80,7 +80,11 @@ class StartProbe {
             check(edition.sections.getValue(Section.TIEFGANG).isNotEmpty())
         }
         click("Nachrichten")
-        find(Section.DEUTSCHLAND.title, exact = true)
+        // Obwohl eine Sparte davor fehlt, ist noch dieselbe geöffnet wie vorher.
+        find("Analyse · 12 Min. Lesezeit")
+        var tab: AccessibilityNodeInfo? = find(Section.TIEFGANG.title, exact = true)
+        while (tab != null && !tab.isSelected) tab = tab.parent
+        checkNotNull(tab) { "Tiefgang ist nicht mehr gewählt" }
     }
 
     /** Während die Leiste rollt, kann ein eben gefundener Reiter schon veraltet sein. Dann wird er neu gesucht. */

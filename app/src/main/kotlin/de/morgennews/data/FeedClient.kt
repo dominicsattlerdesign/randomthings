@@ -26,19 +26,19 @@ class FeedClient(
     /** Der Server ist nur gerade überlastet. Vor allem die Feeds von YouTube antworten zeitweise so. */
     private class Overloaded(code: Int) : IOException("Server antwortet mit Fehler $code")
 
-    suspend fun fetch(url: String, etag: String?, lastModified: String?): FetchResult {
+    suspend fun fetch(url: String, etag: String? = null, lastModified: String? = null, accept: String = FEEDS): FetchResult {
         for (pause in retries) try {
-            return fetchOnce(url, etag, lastModified)
+            return fetchOnce(url, etag, lastModified, accept)
         } catch (_: Overloaded) {
             delay(pause)
         }
-        return fetchOnce(url, etag, lastModified)
+        return fetchOnce(url, etag, lastModified, accept)
     }
 
-    private suspend fun fetchOnce(url: String, etag: String?, lastModified: String?): FetchResult = runInterruptible(Dispatchers.IO) {
+    private suspend fun fetchOnce(url: String, etag: String?, lastModified: String?, accept: String): FetchResult = runInterruptible(Dispatchers.IO) {
         val request = Request.Builder().url(url)
             .header("User-Agent", "Mozilla/5.0 (compatible; MorgenNews/1.0)")
-            .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5")
+            .header("Accept", accept)
             .apply {
                 // Ohne Antwort auf die Cookie-Abfrage zeigt YouTube in Europa keine Kanalseite. „CAI“ heißt: alles ablehnen.
                 if (FeedAddress.isYouTube(url) && "/feeds/" !in url) header("Cookie", "SOCS=CAI")
@@ -63,7 +63,10 @@ class FeedClient(
         }
     }
 
-    private companion object {
-        const val MAX_BYTES = 8L * 1024 * 1024
+    companion object {
+        private const val FEEDS = "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5"
+        const val PAGES = "text/html, application/xhtml+xml, */*;q=0.5"
+        const val DATA = "application/json"
+        private const val MAX_BYTES = 8L * 1024 * 1024
     }
 }

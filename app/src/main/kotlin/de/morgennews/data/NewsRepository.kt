@@ -14,6 +14,8 @@ import de.morgennews.core.GoodSources
 import de.morgennews.core.GoodTopic
 import de.morgennews.core.LanguageGuess
 import de.morgennews.core.Lean
+import de.morgennews.core.GameState
+import de.morgennews.core.NbaBoard
 import de.morgennews.core.NewsItem
 import de.morgennews.core.Opinion
 import de.morgennews.core.ParsedFeed
@@ -84,10 +86,17 @@ class NewsRepository(
     /** Hier lässt sich ein anderer Filter einsetzen. Er bekommt alles, was der Nutzer abgelehnt hat. */
     private val goodNewsFilter: (List<GoodCandidate>) -> GoodNewsFilter = ::PatternGoodNewsFilter,
     private val selection: Flow<Selection> = flowOf(Selection()),
+    /** Woher Ergebnisse und Tabelle der NBA kommen. Ohne Dienst entfallen sie. */
+    private val nbaService: String? = null,
 ) {
     private val refreshLock = Mutex()
 
     val feedStates: Flow<List<FeedState>> = dao.feedStates()
+
+    /** NBA-Ergebnisse und Tabelle, `null` vor dem ersten Abruf. */
+    val nba: Flow<NbaBoard?> = dao.snapshot(NBA).map { it?.let { s -> NbaBoard.decode(s.text) } }.distinctUntilChanged()
+
+    suspend fun article(link: String): Article? = dao.byLink(link)
     val saved: Flow<List<Article>> = dao.saved()
 
     /** Womit gemerkte Sportmeldungen verdeckt werden, wenn „Ergebnisse verbergen“ eingeschaltet ist. */
@@ -269,13 +278,30 @@ class NewsRepository(
         val disabled = selection.first().disabled
         val sources = sources.first().filter { it.url !in disabled }
         val results = coroutineScope {
+            if (nbaService != null && Section.NBA !in selection.first().ranking.hidden) launch { refreshNba(nbaService) }
             sources.map { async { permits.withPermit { refresh(it, disabled) } } }.awaitAll()
         }
         for (section in Section.entries) {
             dao.dropOldFromSection(section.id, clock.millis() - Duration.ofDays(section.keepDays).toMillis())
         }
         dao.deleteUnused()
+        dao.deleteUnusedTexts()
         RefreshSummary(results.count { it }, results.count { !it })
+    }
+
+    /** Fällt eine der beiden Antworten aus, bleibt dafür der letzte Stand stehen. */
+    private suspend fun refreshNba(service: String) {
+        suspend fun load(url: String) = try {
+            (client.fetch(url, accept = FeedClient.DATA) as? FetchResult.Loaded)?.body?.toString(Charsets.UTF_8)
+        } catch (_: IOException) { null }
+        val old = nba.first() ?: NbaBoard()
+        val games = coroutineScope { NbaBoard.gamesUrls(clock.instant(), service).map { url -> async { load(url)?.let(NbaBoard::games).orEmpty() } }.awaitAll() }.flatten().distinct()
+        val table = load(NbaBoard.tableUrl(service))?.let(NbaBoard::table)
+        if (games.isEmpty() && table == null) return
+        // In der spielfreien Zeit bleibt der letzte Spieltag stehen.
+        val known = games.mapTo(HashSet()) { Triple(it.day, it.home, it.away) }
+        val kept = old.games.filter { it.state == GameState.FINAL && Triple(it.day, it.home, it.away) !in known }.sortedByDescending { it.start }.take(30)
+        dao.put(Snapshot(NBA, NbaBoard(games + kept, table?.first ?: old.west, table?.second ?: old.east).encode(), clock.millis()))
     }
 
     private suspend fun refresh(source: Source, disabled: Set<String> = emptySet()): Boolean {
@@ -326,7 +352,7 @@ class NewsRepository(
         if (disabled.isNotEmpty()) for (a in articles) dao.adopt(a.id, source.url, source.name, disabled)
     }
 
-    private fun describe(e: Exception): String = when (e) {
+    internal fun describe(e: Exception): String = when (e) {
         is UnknownHostException -> "Keine Verbindung zur Quelle"
         is InterruptedIOException -> "Zeitlimit überschritten"
         is FeedFormatException -> e.message ?: "Kein lesbarer Feed"
@@ -336,6 +362,7 @@ class NewsRepository(
 
     companion object {
         private const val LOGO_USES = 3
+        private const val NBA = "nba"
         private val LANGUAGES = setOf("de", "en", "es")
         private val tracking = Regex("^(utm_\\w+|at_\\w+|wt_\\w+|xtor|ref|cmp|fbclid)=", RegexOption.IGNORE_CASE)
 

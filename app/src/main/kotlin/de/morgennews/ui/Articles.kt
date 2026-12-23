@@ -62,12 +62,14 @@ import de.morgennews.core.Story
 import de.morgennews.data.Article
 
 /** Was sich mit jeder Meldung tun lässt. */
-class ArticleActions(private val context: Context, val credit: String?, val toggleSaved: (Article) -> Unit, val vote: (Article, Section, Boolean) -> Unit) {
-    /** Artikel im Custom Tab öffnen, Videos direkt in der YouTube-App oder im Browser. */
-    fun open(article: Article) = start {
-        if (article.videoId != null) context.startActivity(Intent(Intent.ACTION_VIEW, article.link.toUri()))
-        else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, article.link.toUri())
+class ArticleActions(private val context: Context, private val read: (Article) -> Unit, val credit: String?, val toggleSaved: (Article) -> Unit, val vote: (Article, Section, Boolean) -> Unit) {
+    /** Artikel in der App lesen, Videos direkt in der YouTube-App oder im Browser öffnen. */
+    fun open(article: Article) {
+        if (article.videoId == null) read(article) else start { context.startActivity(Intent(Intent.ACTION_VIEW, article.link.toUri())) }
     }
+
+    /** Die Seite der Quelle im Custom Tab. */
+    fun openOriginal(article: Article) = start { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, article.link.toUri()) }
 
     fun openVideo(video: NewsItem) = start { context.startActivity(Intent(Intent.ACTION_VIEW, video.link.toUri())) }
 
@@ -91,7 +93,7 @@ class ArticleActions(private val context: Context, val credit: String?, val togg
 @Composable
 fun rememberArticleActions(viewModel: NewsViewModel): ArticleActions {
     val context = LocalContext.current
-    return remember(context, viewModel) { ArticleActions(context, viewModel.translationCredit, viewModel::toggleSaved, viewModel::vote) }
+    return remember(context, viewModel) { ArticleActions(context, viewModel::read, viewModel.translationCredit, viewModel::toggleSaved, viewModel::vote) }
 }
 
 /** Hauptmeldung, Meldung auf einer Spartenseite, knappe Zeile auf der Startseite mit und ohne Anriss. */
@@ -179,7 +181,7 @@ fun ArticleView(
     val teaser = if (cover != null) (if (cover.opensDirectly) "Bild ist verdeckt. Antippen öffnet das Video." else "Ergebnis verdeckt. Antippen zum Anzeigen.") else if (original) article.teaser else article.shownTeaser
     val large = size == ArticleSize.LARGE
     val reveal = cover != null && !cover.opensDirectly
-    val label = if (reveal) "Meldung aufdecken" else if (article.videoId != null) "Video öffnen" else "Artikel öffnen"
+    val label = if (reveal) "Meldung aufdecken" else if (article.videoId != null) "Video öffnen" else "Artikel lesen"
     Column(Modifier.clickable(onClickLabel = label) { if (reveal) onReveal() else actions.open(article) }) {
         if (large && cover == null) Picture(article, accent, Modifier.fillMaxWidth().aspectRatio(16f / 9), RoundedCornerShape(0.dp))
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {

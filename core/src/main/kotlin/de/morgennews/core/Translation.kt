@@ -22,6 +22,17 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
         return text.split(SEPARATOR).map { part -> translatePart(part, from, areas) ?: return null }.joinToString(" | ")
     }
 
+    /**
+     * Übersetzt einen Absatz eines Artikels Satz für Satz. Anders als bei einer Überschrift darf hier nichts fehlen:
+     * Gelingt die strenge Fassung nicht, gilt die einfache. Verliert auch sie eine Zahl, bleibt der Satz im Original stehen.
+     */
+    suspend fun translateParagraph(text: String, from: String, sections: Set<Section>): String {
+        if (from == "de") return text
+        return HtmlText.sentences(text).map { sentence ->
+            translate(sentence, from, sections) ?: engine.translate(sentence, from).replace(WHITESPACE, " ").trim().takeIf { it.isNotEmpty() && keepsNumbers(sentence, it) } ?: sentence
+        }.joinToString(" ")
+    }
+
     private suspend fun translatePart(original: String, from: String, areas: Set<String>): String? {
         if (original.none { it.isLetter() } || FIXTURE.matches(original)) return original
         val shouting = original.none { it.isLowerCase() } && original.count { it.isWhitespace() } >= 2
@@ -63,6 +74,10 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
         val words = source.split(WHITESPACE).size
         if (words > 3 && result.equals(source, ignoreCase = true)) return false
         if (result.length < source.length * 0.4) return false
+        return keepsNumbers(source, result)
+    }
+
+    private fun keepsNumbers(source: String, result: String): Boolean {
         val digits = result.replace(GROUPING, "")
         return NUMBER.findAll(source.replace(GROUPING, "")).all { it.value in digits }
     }

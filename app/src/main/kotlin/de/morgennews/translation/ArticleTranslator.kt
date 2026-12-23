@@ -3,12 +3,17 @@ package de.morgennews.translation
 import de.morgennews.core.HeadlineTranslator
 import de.morgennews.core.LanguageGuess
 import de.morgennews.core.Matches
+import de.morgennews.core.ModelFile
 import de.morgennews.core.RecapKind
 import de.morgennews.core.Section
 import de.morgennews.data.Article
 import de.morgennews.data.NewsDao
 import kotlinx.coroutines.CancellationException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -19,19 +24,46 @@ class ArticleTranslator(private val dao: NewsDao, val pack: LanguagePack, privat
 
     val pending: Flow<Int> = dao.untranslatedCount(MAX_TRIES)
 
+    /** So viele Artikel sind gerade zum Lesen offen. Solange wartet das Übersetzen im Hintergrund. */
+    private val readers = MutableStateFlow(0)
+    private val users = AtomicInteger()
+
+    /** Gibt den Speicher erst frei, wenn niemand mehr übersetzt. */
+    private suspend fun using(work: suspend () -> Unit) {
+        users.incrementAndGet()
+        try { work() } finally { if (users.decrementAndGet() == 0) pack.release() }
+    }
+
+    fun canTranslate(language: String) = ModelFile.route(language) != null
+
+    /** Übersetzt die Absätze eines geöffneten Artikels nacheinander. Setzt ein bereites Sprachpaket voraus. */
+    suspend fun translateText(paragraphs: List<String>, language: String, sections: Set<Section>, onParagraph: suspend (String) -> Unit) {
+        readers.update { it + 1 }
+        try {
+            using { for (paragraph in paragraphs) onParagraph(translator.translateParagraph(paragraph, language, sections)) }
+        } finally {
+            readers.update { it - 1 }
+        }
+    }
+
+    suspend fun sectionsOf(id: String): Set<Section> = dao.sectionsOf(id).mapNotNullTo(HashSet(), Section::of)
+
     suspend fun translatePending(allowMobileData: Boolean = false) = running.withLock {
         pack.prepare(languages, allowMobileData)
         if (pack.state.value != PackState.Ready) return@withLock
         try {
-            while (true) {
-                val batch = dao.untranslated(MAX_TRIES, limit = 20)
-                if (batch.isEmpty()) break
-                for (article in batch) translate(article)
+            using {
+                while (true) {
+                    val batch = dao.untranslated(MAX_TRIES, limit = 20)
+                    if (batch.isEmpty()) break
+                    for (article in batch) {
+                        readers.first { it == 0 }
+                        translate(article)
+                    }
+                }
             }
         } catch (_: TranslatorUnavailable) {
             // Der nächste Durchlauf versucht es wieder.
-        } finally {
-            pack.release()
         }
     }
 

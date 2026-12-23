@@ -47,11 +47,26 @@ laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `co
 
 Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Logo und wird nicht gezeigt.
 
+## Artikel lesen
+
+- `core/.../ArticleText.kt`: findet auf einer Artikelseite den Text und lässt Menüs, Werbung, Kommentare und Verweise weg. Geladen wird eine Seite nur, wenn man den Artikel antippt.
+  Was eine Seite als bezahlpflichtig kennzeichnet, bleibt weg (`partial`), auch wenn es im Quelltext steht.
+- `data/ArticleReader.kt`: Laden, Speichern und Übersetzen Absatz für Absatz. Solange ein Artikel offen ist, wartet das Übersetzen im Hintergrund.
+- `ui/ReaderScreen.kt`: liegt über der Liste, damit sie ihre Stelle behält. Der Weg zur Originalseite steht erst am Ende, Videos öffnen weiter in YouTube.
+- Prüfen an echten Seiten: Ordner mit gespeicherten Seiten und `liste.tsv` (Datei, Quelle, Adresse, Titel) anlegen, dann `SEITEN=<Ordner> ./gradlew :core:test --tests '*ArticleReportTest*'`.
+  Das Ergebnis steht in `core/build/artikel.txt`.
+
+## Wetter
+
+`weather/WeatherStation.kt` fragt nur den ungefähren Standort ab (`ACCESS_COARSE_LOCATION`, kein Zugriff im Hintergrund) und nur, solange die App zu sehen ist. Er geht auf eine Nachkommastelle
+gerundet an Open-Meteo und wird nicht gespeichert. Gezeigt wird nur der heutige Tag.
+
 ## Videos und Spiele
 
+- `core/.../Nba.kt`: Ergebnisse und Tabelle aus der Schnittstelle, die ESPN für die eigene Website benutzt. Sie ist nicht offiziell dokumentiert und kann sich ändern. Dann bleibt der letzte Stand stehen.
 - `core/.../Matches.kt`: erkennt Spiele in den Titeln der offiziellen YouTube-Kanäle und ordnet NBA-Berichten die Zusammenfassung zu. Nötig sind genau zwei Teams,
   das Datum im Videotitel, ein passender Zeitraum und ein Wort zum Ausgang. Passen zwei Spiele oder keines, bleibt der Bericht ohne Video.
-- Der Endstand auf der Lakers-Karte erscheint nur, wenn ein Bericht Sieger, Verlierer und Punkte eindeutig nennt und kein anderer widerspricht. Einen Spielplan gibt es nicht, weil keine freie, offizielle Quelle bekannt ist.
+- Der Endstand auf der Lakers-Karte erscheint nur, wenn ein Bericht Sieger, Verlierer und Punkte eindeutig nennt und kein anderer widerspricht. Sonst gilt das Ergebnis aus dem Spielplan.
 - `core/.../Spoilers.kt`: „Ergebnisse verbergen“. Verdeckt im Zweifel zu viel. `Spoilers.cover` ist auch für Benachrichtigung und Widget gedacht.
 - `SHOTS=1` und `LIVE=1` schreiben die Zuordnung echter Meldungen nach `app/build/spiele.txt`.
 

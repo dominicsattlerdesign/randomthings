@@ -61,7 +61,7 @@ class WidgetTest {
         assertEquals("Deutschland · ZDFheute", view.words(R.id.label2))
         assertEquals("Stand: 23. Dez., 06:30", view.words(R.id.stand))
         view.findViewById<View>(R.id.row2).performClick()
-        assertEquals("https://a.de/d", started().dataString)
+        started().let { assertEquals("https://a.de/d" to MainActivity::class.java.name, it.getStringExtra(MainActivity.ARTICLE) to it.component?.className) }
         view.findViewById<View>(R.id.head).performClick()
         assertEquals("heute", started().getStringExtra(Morning.OPENS))
     }

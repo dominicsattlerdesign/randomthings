@@ -97,6 +97,9 @@ fun SettingsScreen(viewModel: NewsViewModel) {
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
             }
+            val weather by viewModel.showWeather.collectAsStateWithLifecycle()
+            SwitchRow("Wetter auf der Startseite", "Nur für heute. Den ungefähren Standort fragt die App nur ab, während du sie benutzt.", weather, viewModel::setWeather)
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
             PinWidget()
             Quiet("Alle Einstellungen bleiben auf diesem Gerät.", Modifier.padding(16.dp))
         }

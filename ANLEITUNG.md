@@ -4,10 +4,10 @@ Die App läuft ab Android 8. Du brauchst nur das Handy, keinen PC und kein Konto
 
 ## 1. App installieren
 
-1. Lade die Datei `Morgen-News-1.0.apk` direkt am Handy herunter.
+1. Lade die Datei `Morgen-News-1.1.apk` direkt am Handy herunter.
 2. Öffne sie in der App „Dateien“ (oft „Eigene Dateien“) im Ordner „Downloads“.
 3. Beim ersten Mal fragt Android, ob diese App Apps installieren darf. Tippe auf „Einstellungen“, erlaube es und gehe zurück.
-4. Tippe auf „Installieren“, oder auf „Aktualisieren“, wenn schon eine Testfassung da ist. Lösche die Testfassung nicht vorher, sonst sind Merkliste und Einstellungen weg.
+4. Tippe auf „Installieren“, oder auf „Aktualisieren“, wenn schon eine ältere Fassung da ist. Lösche sie nicht vorher, sonst sind Merkliste und Einstellungen weg.
 5. Schalte die Erlaubnis aus Punkt 3 danach wieder aus.
 
 **Wenn es nicht klappt**
@@ -26,7 +26,8 @@ installiert werden können. Das kann spätere Updates betreffen. Stand und Einze
 1. Verbinde das Handy mit dem WLAN und öffne die App. Sie lädt einmalig die Sprachpakete für die Übersetzung.
 2. Erlaube Benachrichtigungen, wenn die App danach fragt.
 3. Erlaube auch die Ausnahme beim Akku, damit die Morgenausgabe nach einer Nacht im Ruhemodus pünktlich kommt.
-4. Stelle unter Einstellungen → Am Morgen deine Uhrzeiten ein und tippe dort auf „Benachrichtigung jetzt ausprobieren“.
+4. Tippe für das Wetter auf der Startseite auf „Standort erlauben“ und wähle „Bei Nutzung der App“. Der ungefähre Standort genügt.
+5. Stelle unter Einstellungen → Am Morgen deine Uhrzeiten ein und tippe dort auf „Benachrichtigung jetzt ausprobieren“.
 
 **Kommt morgens nichts?** Einige Hersteller (vor allem Samsung, Xiaomi, Huawei, Oppo und OnePlus) legen Apps zusätzlich schlafen. Nimm Morgen-News in den Akku-Einstellungen
 des Handys davon aus (bei Samsung: „Nie in Standby versetzte Apps“). Beende die App nicht über „Beenden erzwingen“, denn damit löscht Android den Wecker bis zum nächsten Öffnen.

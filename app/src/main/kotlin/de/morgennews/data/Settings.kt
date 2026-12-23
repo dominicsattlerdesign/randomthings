@@ -85,6 +85,13 @@ class Settings(private val store: DataStore<Preferences>) {
         store.edit { it[HIDE_RESULTS] = hide }
     }
 
+    /** Wetter auf der Startseite. `null`, solange der Nutzer nicht gefragt wurde. */
+    val weather: Flow<Boolean?> = store.data.map { it[WEATHER] }.distinctUntilChanged()
+
+    suspend fun setWeather(show: Boolean) {
+        store.edit { it[WEATHER] = show }
+    }
+
     /** Uhrzeiten und Inhalt der Morgenausgabe */
     val morning: Flow<MorningSettings> = store.data.map { data ->
         val standard = MorningSettings()
@@ -263,6 +270,7 @@ class Settings(private val store: DataStore<Preferences>) {
         private val WIDGET = stringPreferencesKey("widget")
         private val WIDGET_GOOD = stringSetPreferencesKey("widget_good_news")
         private val WELCOMED = booleanPreferencesKey("begruesst")
+        private val WEATHER = booleanPreferencesKey("wetter")
         private val HIDE_RESULTS = booleanPreferencesKey("ergebnisse_verbergen")
 
         fun fingerprint(id: String): String = id.hashCode().toString(36)

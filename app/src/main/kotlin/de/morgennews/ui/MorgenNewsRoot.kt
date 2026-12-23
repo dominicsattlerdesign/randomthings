@@ -2,7 +2,10 @@ package de.morgennews.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,9 +24,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,14 +83,33 @@ private fun Areas(viewModel: NewsViewModel, welcomed: Boolean?) {
     val requested by viewModel.requested.collectAsStateWithLifecycle()
     LaunchedEffect(requested) { if (requested != null) area = Area.NEWS }
     val holder = rememberSaveableStateHolder()
+    val article by viewModel.openArticle.collectAsStateWithLifecycle()
+    val link by viewModel.requestedArticle.collectAsStateWithLifecycle()
+    val actions = rememberArticleActions(viewModel)
+    LaunchedEffect(link) { link?.let { actions.open(it); viewModel.linkOpened() } }
+    // Die Seite darunter bleibt bestehen, damit man nach dem Lesen an derselben Stelle weitermacht. Vorgelesen wird sie solange nicht.
+    Box(Modifier.fillMaxSize()) {
+        Pages(viewModel, area, holder, onArea = { area = it }, if (article == null) Modifier else Modifier.clearAndSetSemantics {})
+        article?.let {
+            val state by viewModel.reading.collectAsStateWithLifecycle()
+            ReaderScreen(it, state, viewModel)
+        }
+        if (article != null) Box(Modifier.align(Alignment.BottomCenter).safeDrawingPadding()) { NoticeHost(viewModel) }
+    }
+}
+
+@Composable
+private fun Pages(viewModel: NewsViewModel, area: Area, holder: SaveableStateHolder, onArea: (Area) -> Unit, modifier: Modifier) {
+    val reading by viewModel.openArticle.collectAsStateWithLifecycle()
     Scaffold(
+        modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { NoticeHost(viewModel) },
+        snackbarHost = { if (reading == null) NoticeHost(viewModel) },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 for (entry in Area.entries) NavigationBarItem(
                     selected = area == entry,
-                    onClick = { area = entry },
+                    onClick = { onArea(entry) },
                     icon = { Icon(painterResource(entry.icon), contentDescription = null) },
                     label = { Text(entry.label) },
                 )

@@ -91,8 +91,46 @@ data class VoiceChoice(@PrimaryKey val id: String, val muted: Boolean)
 @Entity(tableName = "own_source")
 data class OwnSource(@PrimaryKey val url: String, val name: String, val language: String, val lean: String, val section: String, val isVideo: Boolean)
 
+/** Der ganze Text eines geöffneten Artikels. Verschwindet zusammen mit der Meldung. */
+@Entity(tableName = "article_text")
+data class StoredText(
+    @PrimaryKey val articleId: String,
+    /** Absätze, siehe [de.morgennews.core.ArticleText.encode] */
+    val text: String,
+    val language: String,
+    val partial: Boolean,
+    val fetchedAt: Long,
+    /** Deutsche Fassung mit denselben Absätzen, erst nach vollständiger Übersetzung gefüllt. */
+    val german: String? = null,
+)
+
+/** Zuletzt geladener Stand von etwas, das keine Meldung ist: Wetter, NBA-Ergebnisse und Tabelle. */
+@Entity(tableName = "snapshot")
+data class Snapshot(@PrimaryKey val key: String, val text: String, val fetchedAt: Long)
+
 @Dao
 abstract class NewsDao {
+    @Query("SELECT * FROM article WHERE link = :link LIMIT 1")
+    abstract suspend fun byLink(link: String): Article?
+
+    @Query("SELECT * FROM article_text WHERE articleId = :id")
+    abstract suspend fun text(id: String): StoredText?
+
+    @Upsert
+    abstract suspend fun put(text: StoredText)
+
+    @Query("SELECT * FROM snapshot WHERE `key` = :key")
+    abstract fun snapshot(key: String): Flow<Snapshot?>
+
+    @Upsert
+    abstract suspend fun put(snapshot: Snapshot)
+
+    @Query("DELETE FROM snapshot WHERE `key` = :key")
+    abstract suspend fun dropSnapshot(key: String)
+
+    @Query("DELETE FROM article_text WHERE articleId NOT IN (SELECT id FROM article)")
+    abstract suspend fun deleteUnusedTexts()
+
     /** Alles, was angezeigt werden darf: Deutsches und Übersetztes. */
     @Transaction
     @Query("SELECT * FROM article WHERE (language = 'de' OR titleDe IS NOT NULL) AND id IN (SELECT articleId FROM article_section)")
@@ -237,9 +275,9 @@ abstract class NewsDao {
 }
 
 @Database(
-    entities = [Article::class, ArticleSection::class, FeedState::class, GoodRejection::class, VoiceChoice::class, OwnSource::class, StoryVote::class],
-    version = 5,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4, spec = NewsDatabase.ReloadFeeds::class), AutoMigration(from = 4, to = 5)],
+    entities = [Article::class, ArticleSection::class, FeedState::class, GoodRejection::class, VoiceChoice::class, OwnSource::class, StoryVote::class, StoredText::class, Snapshot::class],
+    version = 6,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4, spec = NewsDatabase.ReloadFeeds::class), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
 )
 abstract class NewsDatabase : RoomDatabase() {
     abstract fun dao(): NewsDao

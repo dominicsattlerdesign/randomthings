@@ -38,8 +38,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import de.morgennews.core.NbaBoard
+import de.morgennews.data.ArticleReader
+import de.morgennews.data.ReaderState
+import de.morgennews.weather.WeatherProblem
+import de.morgennews.weather.WeatherStation
 
-class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator, private val settings: Settings, private val morningEdition: Morning? = null) : ViewModel() {
+class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator, private val settings: Settings, private val morningEdition: Morning? = null,
+    private val reader: ArticleReader? = null, private val station: WeatherStation? = null) : ViewModel() {
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing
 
@@ -150,6 +156,7 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
 
     fun refresh() {
         if (!_refreshing.compareAndSet(expect = false, update = true)) return
+        refreshWeather(force = true)
         viewModelScope.launch {
             try {
                 _offline.value = repository.refresh().succeeded == 0
@@ -168,6 +175,77 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
             if (System.currentTimeMillis() - last !in 0..STALE_MILLIS) refresh() else translate()
         }
     }
+
+    /** Der zum Lesen geöffnete Artikel. Das Lesezeichen folgt der Datenbank. */
+    private val opened = MutableStateFlow<Article?>(null)
+    private val _reading = MutableStateFlow<ReaderState>(ReaderState.Loading)
+    val reading: StateFlow<ReaderState> = _reading
+    val openArticle: StateFlow<Article?> = combine(opened, repository.saved) { article, saved -> article?.copy(saved = saved.any { it.id == article.id }) }.asState(null)
+    private var readingJob: Job? = null
+
+    fun read(article: Article) {
+        val reader = reader ?: return
+        _reading.value = ReaderState.Loading
+        opened.value = article
+        readingJob?.cancel()
+        // Prüft die Sprachpakete, falls das seit dem Start der App noch nicht geschehen ist.
+        if (languagePack.value != PackState.Ready) translate()
+        readingJob = viewModelScope.launch { reader.read(article).collect { _reading.value = it } }
+    }
+
+    fun closeArticle() {
+        readingJob?.cancel()
+        opened.value = null
+    }
+
+    /** Eine im Widget angetippte Meldung. */
+    private val _requestedArticle = MutableStateFlow<Article?>(null)
+    val requestedArticle: StateFlow<Article?> = _requestedArticle
+    fun openLink(link: String) { viewModelScope.launch { _requestedArticle.value = repository.article(link) } }
+    fun linkOpened() { _requestedArticle.value = null }
+
+    val nba: StateFlow<NbaBoard?> = repository.nba.asState(null)
+
+    private val locationAllowed = MutableStateFlow(station?.permitted() == true)
+    private val weatherProblem = MutableStateFlow<WeatherProblem?>(null)
+    val showWeather: StateFlow<Boolean> = settings.weather.map { it == true }.asState(false)
+    val weather: StateFlow<WeatherView> = if (station == null) MutableStateFlow(WeatherView.Hidden) else
+        combine(settings.weather, locationAllowed, station.report, weatherProblem) { wanted, allowed, report, problem ->
+            when {
+                wanted == false -> WeatherView.Hidden
+                wanted == null -> WeatherView.Ask
+                !allowed -> WeatherView.NotPermitted
+                report != null -> WeatherView.Shown(report)
+                problem != null -> WeatherView.Problem(problem)
+                else -> WeatherView.Loading
+            }
+        }.asState(WeatherView.Hidden)
+    private var weatherJob: Job? = null
+
+    fun setWeather(show: Boolean) {
+        viewModelScope.launch {
+            settings.setWeather(show)
+            if (show) refreshWeather() else station?.forget()
+        }
+    }
+
+    /** Nach der Frage von Android, egal wie sie beantwortet wurde. */
+    fun weatherAnswered() = setWeather(true)
+
+    /** Wird nur aufgerufen, während die App zu sehen ist. */
+    fun refreshWeather(force: Boolean = false) {
+        val station = station ?: return
+        locationAllowed.value = station.permitted()
+        if (weatherJob?.isActive == true) return
+        weatherJob = viewModelScope.launch {
+            if (settings.weather.first() != true || !station.permitted()) return@launch
+            if (force) weatherProblem.value = null
+            weatherProblem.value = station.refresh(force)
+        }
+    }
+
+    /** Bricht die Standortabfrage ab, sobald die App nicht mehr zu sehen ist. */
+    fun stopWeather() { weatherJob?.cancel() }
 
     /** Übersetzt im Hintergrund, was noch fehlt, und lädt beim ersten Mal die Sprachpakete. */
     fun translate() {

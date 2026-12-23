@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: NewsViewModel by viewModels {
-        viewModelFactory { initializer { (application as MorgenNewsApp).run { NewsViewModel(repository, translator, settings, morning) } } }
+        viewModelFactory { initializer { (application as MorgenNewsApp).run { NewsViewModel(repository, translator, settings, morning, reader, weather) } } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,17 +48,25 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openRequested(intent: Intent) {
+        intent.getStringExtra(ARTICLE)?.let(viewModel::openLink)
         intent.getStringExtra(Morning.OPENS)?.let(Section::of)?.let(viewModel::open)
     }
 
     override fun onStart() {
         super.onStart()
         viewModel.refreshIfStale()
+        viewModel.refreshWeather()
     }
 
     override fun onStop() {
         super.onStop()
+        viewModel.stopWeather()
         // Wer etwas umstellt und sofort zum Startbildschirm geht, soll es dort schon sehen.
         (application as MorgenNewsApp).run { scope.launch { morning.updateWidget() } }
+    }
+
+    companion object {
+        /** Adresse einer Meldung, die sofort zum Lesen aufgehen soll. */
+        const val ARTICLE = "de.morgennews.ARTIKEL"
     }
 }

@@ -57,7 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.morgennews.Pictures
 import de.morgennews.R
+import de.morgennews.core.GameResult
 import de.morgennews.core.LakersGame
+import de.morgennews.core.NbaGame
 import de.morgennews.core.Section
 import de.morgennews.core.SectionFilter
 import de.morgennews.core.Story
@@ -190,6 +192,10 @@ private fun FilteredPage(section: Section, shown: ShownEdition, viewModel: NewsV
     val stories = filter?.let { shown.edition.filtered[it].orEmpty() } ?: shown.edition.sections.getValue(section)
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "filter") { if (filters.isNotEmpty()) TopicChips(filters, filter, { it.title }, accent) { filter = it } }
+        if (section == Section.NBA && (filter == null || filter == SectionFilter.ERGEBNISSE)) item(key = "nba-stand") {
+            val board by viewModel.nba.collectAsStateWithLifecycle()
+            board?.let { NbaCard(it) }
+        }
         if (stories.isEmpty()) item(key = "leer") { Hint("Dazu gibt es gerade nichts", "Unter „Alle“ findest du die übrigen Meldungen.") }
         itemsIndexed(stories, key = { _, story -> story.lead.id }) { index, story ->
             PaperCard(Modifier.animateItem()) { StoryView(story, shown.articles, accent, actions, if (index == 0) ArticleSize.LARGE else ArticleSize.LIST) }
@@ -202,8 +208,10 @@ private fun FilteredPage(section: Section, shown: ShownEdition, viewModel: NewsV
 private fun TodayPage(viewModel: NewsViewModel, sections: List<Section>, onShowAll: (Section) -> Unit) {
     val shown by viewModel.edition.collectAsStateWithLifecycle()
     val actions = rememberArticleActions(viewModel)
+    val nba by viewModel.nba.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize(), rememberLazyListState(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item(key = "kopf") { TodayHeader(viewModel) }
+        item(key = "wetter") { WeatherCard(viewModel) }
         item(key = "absturz") { CrashNotice() }
         item(key = "uebersetzung") { TranslationNotice(viewModel) }
         val current = shown ?: return@LazyColumn
@@ -214,13 +222,15 @@ private fun TodayPage(viewModel: NewsViewModel, sections: List<Section>, onShowA
             item(key = "top") { PaperCard { StoryView(first, articles, first.section.accent, actions, ArticleSize.LARGE, showSection = true) } }
         }
         if (edition.top.size > 1) item(key = "weitere") { StoryBlock(edition.top.drop(1), articles, actions, Modifier.padding(top = 12.dp), showSection = true) }
-        val game = edition.lakersGame
-        if (edition.lakers.isNotEmpty() || game != null) {
+        // Steht im Spielplan schon ein neueres Spiel als im jüngsten Video, zählt der Spielplan.
+        val latest = nba?.lastLakersGame?.takeIf { Section.NBA in sections && System.currentTimeMillis() - it.start < 5 * 24 * 3_600_000L }
+        val game = edition.lakersGame?.takeIf { latest == null || !latest.day.isAfter(it.match.date) }
+        if (edition.lakers.isNotEmpty() || game != null || latest != null) {
             item(key = "titel-lakers") { SectionTitle("Lakers", Section.NBA.accent, mark = LakersGold) }
             item(key = "lakers") { 
                 // Das Video zum letzten Spiel steht schon oben auf der Karte.
                 val stories = edition.lakers.map { if (it.video?.id == game?.recap?.id) it.copy(video = null) else it }
-                StoryBlock(stories, articles, actions, line = LakersGold) { game?.let { LastGame(it, actions) } }
+                StoryBlock(stories, articles, actions, line = LakersGold) { if (game != null) LastGame(game, game.result ?: nba?.resultOf(game.match), actions) else latest?.let { LastScore(it) } }
             }
         }
         for (section in sections - Section.TIEFGANG - Section.GOOD_NEWS) {
@@ -261,23 +271,40 @@ private fun TodayHeader(viewModel: NewsViewModel) {
     }
 }
 
-/** Letztes Spiel der Lakers. Den Endstand gibt es nur, wenn ein Bericht ihn eindeutig nennt. */
+/** Letztes Spiel der Lakers. Den Endstand nennt ein eindeutiger Bericht, sonst der Spielplan. */
 @Composable
-private fun LastGame(game: LakersGame, actions: ArticleActions) {
+private fun LastGame(game: LakersGame, result: GameResult?, actions: ArticleActions) {
     val hide = LocalHideResults.current
     var revealed by rememberSaveable(game.recap.id, hide) { mutableStateOf(false) }
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
         Text("Letztes Spiel · ${Formats.gameDay(game.recap.published)}", style = MaterialTheme.typography.labelMedium, color = Section.NBA.accent, fontWeight = FontWeight.Bold)
         Text(game.match.pairing, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
-        game.result?.takeIf { !hide || revealed }?.let { result ->
-            Text("${result.winner} gewinnen ${result.points}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
-            Text("Laut ${result.source}", style = MaterialTheme.typography.labelSmall, color = quiet)
+        result?.takeIf { !hide || revealed }?.let {
+            Text("${it.winner} gewinnen ${it.points}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
+            Text("Laut ${it.source}", style = MaterialTheme.typography.labelSmall, color = quiet)
         }
         FlowRow(Modifier.offset(x = (-4).dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TextLink("Zusammenfassung ansehen", Section.NBA.accent) { actions.openVideo(game.recap) }
             TextLink("Bei YouTube suchen", Section.NBA.accent) { actions.searchVideo(game.match.search) }
-            if (game.result != null && hide && !revealed) TextLink("Ergebnis zeigen", Section.NBA.accent) { revealed = true }
+            if (result != null && hide && !revealed) TextLink("Ergebnis zeigen", Section.NBA.accent) { revealed = true }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+/** Dasselbe, solange es zum letzten Spiel noch kein Video gibt. */
+@Composable
+private fun LastScore(game: NbaGame) {
+    val hide = LocalHideResults.current
+    var revealed by rememberSaveable(game.start, hide) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+        Text("Letztes Spiel · ${Formats.gameDay(game.start)}", style = MaterialTheme.typography.labelMedium, color = Section.NBA.accent, fontWeight = FontWeight.Bold)
+        Text("${game.away} bei den ${game.home}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
+        if (hide && !revealed) TextLink("Ergebnis zeigen", Section.NBA.accent, Modifier.offset(x = (-4).dp)) { revealed = true }
+        else game.result?.let {
+            Text("${it.winner} gewinnen ${it.points}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
+            Text("Laut ${it.source}", Modifier.padding(bottom = 10.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }

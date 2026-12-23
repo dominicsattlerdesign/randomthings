@@ -170,6 +170,114 @@ class NavigationTest {
         tab(Section.GOOD_NEWS).assertIsSelected()
     }
 
+    private val body = (1..14).map { "Paragraph number $it tells the readers what the people in the city have done with the old bridge over the river this year." }
+    private val context get() = ApplicationProvider.getApplicationContext<Context>()
+
+    private fun lesen(work: (NewsViewModel) -> Unit) = mockwebserver3.MockWebServer().use { server ->
+        server.start()
+        server.dispatcher = object : mockwebserver3.Dispatcher() {
+            override fun dispatch(request: mockwebserver3.RecordedRequest) =
+                if ("/gut" in request.target) mockwebserver3.MockResponse(body = "<article>${body.joinToString("") { "<p>$it</p>" }}</article>") else mockwebserver3.MockResponse(code = 403)
+        }
+        fun article(path: String, title: String, section: Section) = Article(path, server.url("/$path").toString(), title, null, null, null, null, "Quelle", "https://a.de", "en", null, System.currentTimeMillis()) to ArticleSection(path, section.id)
+        val rows = listOf(article("gut", "A bridge for the city", Section.KI), article("zu", "A closed page for the city", Section.WIRTSCHAFT))
+        runBlocking { db.dao().store(rows.map { it.first }, rows.map { it.second }) }
+        val client = FeedClient(retries = emptyList())
+        val translator = ArticleTranslator(db.dao(), pack, setOf("en"))
+        val model = NewsViewModel(testRepository, translator, settings, null, de.morgennews.data.ArticleReader(db.dao(), client, translator))
+        runBlocking { translator.translatePending() }
+        compose.setContent { MorgenNewsTheme { MorgenNewsRoot(model) } }
+        work(model)
+    }
+
+    @Test fun `ein Artikel öffnet sich übersetzt in der App, zum Original geht es erst am Ende`() = lesen {
+        tab(Section.KI).performScrollTo().performClick()
+        waitFor("[A bridge for the city]")
+        compose.onNodeWithText("[A bridge for the city]").performClick()
+        waitFor("[${body[0]}]")
+        assertEquals(null, started())
+        compose.waitUntil(10_000) { compose.waitForIdle(); compose.onAllNodes(page).fetchSemanticsNodes().size == 1 }
+        // Beim Öffnen ist der Knopf weder zu sehen noch angedeutet.
+        compose.onNodeWithText("Zum Originalartikel").assertDoesNotExist()
+        shot("artikel")
+        compose.onNode(page).performScrollToNode(hasText("Zum Originalartikel"))
+        shot("artikel-ende")
+        compose.onNodeWithText("Originaltext zeigen").performClick()
+        compose.onNode(page).performScrollToNode(hasText(body[0]))
+        compose.onNode(page).performScrollToNode(hasText("Zum Originalartikel"))
+        compose.onNodeWithText("Zum Originalartikel").performClick()
+        assertTrue(started()!!.endsWith("/gut"))
+        compose.onNodeWithContentDescription("Merken").performClick()
+        waitForDescription("Nicht mehr merken")
+        // Die Zurück-Taste führt zur Liste, nicht zur Startseite.
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitFor(Section.KI.title)
+        tab(Section.KI).assertIsSelected()
+    }
+
+    @Test fun `aus dem Widget geht es direkt zum Artikel, eine gesperrte Seite nennt den Grund und den Weg zum Original`() = lesen { model ->
+        model.openLink(runBlocking { db.dao().readable().first() }.first { it.article.id == "zu" }.article.link)
+        waitFor("Zum Originalartikel")
+        compose.onNodeWithText("403", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Noch einmal versuchen").assertIsDisplayed()
+        shot("artikel-fehler")
+    }
+
+    @Test fun `NBA zeigt Ergebnisse und Tabelle, verdeckt sie aber auf Wunsch`() {
+        seed()
+        fun row(rank: Int, team: String) = de.morgennews.core.NbaRow(rank, team, 24 - rank, 5 + rank, if (rank == 1) "–" else "$rank,5", "2 S")
+        fun game(home: String, away: String, h: Int, a: Int, state: de.morgennews.core.GameState = de.morgennews.core.GameState.FINAL) = de.morgennews.core.NbaGame(System.currentTimeMillis() - 12 * 3_600_000L, home, away, h, a, state)
+        val west = listOf("Thunder", "Lakers", "Nuggets", "Rockets", "Spurs", "Timberwolves", "Warriors", "Suns", "Clippers", "Mavericks", "Trail Blazers", "Grizzlies", "Kings", "Jazz", "Pelicans")
+        val board = de.morgennews.core.NbaBoard(
+            listOf(game("Knicks", "Bulls", 120, 118).copy(overtime = true), game("Lakers", "Trail Blazers", 112, 104), game("Suns", "Jazz", 61, 58, de.morgennews.core.GameState.LIVE)),
+            west.mapIndexed { i, team -> row(i + 1, team) }, listOf(row(1, "Celtics")),
+        )
+        runBlocking { db.dao().put(de.morgennews.data.Snapshot("nba", board.encode(), 1)) }
+        show()
+        compose.waitUntil(10_000) { compose.waitForIdle(); runCatching { compose.onNode(page).performScrollToNode(hasText("Lakers gewinnen 112:104")) }.isSuccess }
+        shot("nba-startseite")
+        tab(Section.NBA).performScrollTo().performClick()
+        waitForDescription("Lakers gegen Trail Blazers, 112 : 104")
+        shot("nba-spiele")
+        compose.onNodeWithText("Tabelle").performClick()
+        waitFor("Thunder")
+        shot("nba-tabelle")
+        compose.onNodeWithText("Osten").performClick()
+        waitFor("Celtics")
+        runBlocking { settings.setHideResults(true) }
+        waitFor("Die Tabelle ist verdeckt, weil sie Ergebnisse verrät.")
+        compose.onNodeWithText("Celtics").assertDoesNotExist()
+        compose.onNodeWithText("Spiele").performClick()
+        waitForDescription("Lakers gegen Trail Blazers, – : –")
+        compose.onNodeWithText("Ergebnisse zeigen").performClick()
+        waitForDescription("Lakers gegen Trail Blazers, 112 : 104")
+    }
+
+    @Test fun `das Wetter fragt erst, zeigt dann nur heute und lässt sich ausblenden`() {
+        seed()
+        val station = de.morgennews.weather.WeatherStation(context, db.dao(), FeedClient(retries = emptyList())) { null }
+        val model = NewsViewModel(testRepository, ArticleTranslator(db.dao(), pack, setOf("en")), settings, null, null, station)
+        compose.setContent { MorgenNewsTheme { MorgenNewsRoot(model) } }
+        waitFor("Standort erlauben")
+        shot("wetter-frage")
+        runBlocking { settings.setWeather(true) }
+        waitFor("Die App darf deinen Standort nicht abfragen.")
+        org.robolectric.Shadows.shadowOf(compose.activity.application).grantPermissions(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        val day = de.morgennews.core.DayWeather(java.time.LocalDate.now(), 3, 61, -1, 5, 70, (0..23).map { de.morgennews.core.WeatherHour(it, it / 4, 40, if (it < 12) 3 else 61) })
+        runBlocking { db.dao().put(de.morgennews.data.Snapshot("wetter", day.encode(), System.currentTimeMillis())) }
+        model.refreshWeather()
+        waitFor("Heute -1° bis 5° · Regen 70 %")
+        shot("wetter")
+        compose.onNode(hasText("Einstellungen") and hasClickAction()).performClick()
+        waitFor("Wetter auf der Startseite")
+        shot("wetter-einstellung")
+        compose.onNodeWithText("Wetter auf der Startseite").performScrollTo().performClick()
+        stored(db.dao().snapshot("wetter")) { it == null }
+        news()
+        compose.waitForIdle()
+        compose.onNodeWithText("Heute -1° bis 5° · Regen 70 %").assertDoesNotExist()
+    }
+
     @Test fun `jede Sparte ist durch Antippen erreichbar`() {
         seed(); show()
         for (section in Section.entries - Section.HEUTE) {

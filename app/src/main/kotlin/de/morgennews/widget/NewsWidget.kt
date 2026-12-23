@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
 import de.morgennews.MainActivity
 import de.morgennews.MorgenNewsApp
@@ -118,7 +117,8 @@ class NewsWidget : AppWidgetProvider() {
         )
 
         private fun article(context: Context, headline: Headline): PendingIntent = PendingIntent.getActivity(
-            context, 0, CustomTabsIntent.Builder().setShowTitle(true).build().intent.setData(headline.link.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), FLAGS,
+            context, 0, Intent(context, MainActivity::class.java).setAction("de.morgennews.LESEN").setData(headline.link.toUri()).putExtra(MainActivity.ARTICLE, headline.link)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), FLAGS,
         )
     }
 

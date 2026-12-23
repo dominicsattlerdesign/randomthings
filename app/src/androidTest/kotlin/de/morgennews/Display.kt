@@ -21,6 +21,20 @@ class Display {
         throw AssertionError("„$text“ lässt sich nicht antippen. Sichtbar:\n${screen.rootInActiveWindow?.outline()}")
     }
 
+    /** Ob ein Text gerade zu sehen ist, ohne darauf zu warten. */
+    fun shows(text: String): Boolean {
+        screen.serviceInfo = screen.serviceInfo
+        return screen.rootInActiveWindow?.search { text in it } != null
+    }
+
+    fun scrollDown() {
+        fun AccessibilityNodeInfo.list(): AccessibilityNodeInfo? =
+            if (isScrollable && AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD in actionList) this else (0 until childCount).firstNotNullOfOrNull { getChild(it)?.list() }
+        screen.serviceInfo = screen.serviceInfo
+        screen.rootInActiveWindow?.list()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+        Thread.sleep(1_000)
+    }
+
     fun waitGone(text: String) {
         val end = System.currentTimeMillis() + 60_000
         while (true) {

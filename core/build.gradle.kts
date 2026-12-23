@@ -16,6 +16,8 @@ kotlin {
 animalsniffer { sourceSets = listOf(project.sourceSets.main.get()) }
 
 dependencies {
+    implementation(libs.jsoup)
+    implementation(libs.serialization.json)
     signature(variantOf(libs.android.api.x26) { artifactType("signature") })
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.core)

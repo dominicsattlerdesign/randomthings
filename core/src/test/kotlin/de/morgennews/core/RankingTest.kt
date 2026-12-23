@@ -96,13 +96,20 @@ class RankingTest {
     }
 
     @Test fun `Werbung, Wett-Tipps, Ticker und fremde Landespolitik rücken nach hinten`() {
-        val bad = listOf("heise-Angebot: iX-Workshop Netzwerke", "Beste Wetten für den Spieltag", "LIVE! Isaksen trifft", "Gewinnspiel zum Advent", "Podcast: Folge 12", "Sunderland will Amad zurück - der Klatsch am Mittwoch")
+        val bad = listOf("heise-Angebot: iX-Workshop Netzwerke", "Beste Wetten für den Spieltag", "LIVE! Isaksen trifft", "Gewinnspiel zum Advent", "Podcast: Folge 12", "Sunderland will Amad zurück - der Klatsch am Mittwoch", "Trusty weckt Interesse - Klatsch")
         for (title in bad) assertNotNull(title, Clutter.of(title, ""))
-        for (title in listOf("Regierung sagt Wettbüros den Kampf an", "Live-Musik kehrt in die Clubs zurück", "Anzeigen wegen Betrugs nehmen zu", "Tesla bringt Assisted Driving")) assertNull(title, Clutter.of(title, ""))
+        for (title in listOf("Regierung sagt Wettbüros den Kampf an", "Live-Musik kehrt in die Clubs zurück", "Anzeigen wegen Betrugs nehmen zu", "Tesla bringt Assisted Driving", "Klatsche für den Tabellenführer")) assertNull(title, Clutter.of(title, ""))
         assertTrue(Ranking.onlyOtherState("Bayerischer Landtag streitet über Skipisten"))
         assertFalse(Ranking.onlyOtherState("Bayerns Ministerpräsident will Bundesrat anrufen"))
         assertFalse(Ranking.onlyOtherState("Landtag in Stuttgart beschließt Haushalt"))
         assertEquals("Neues Museum öffnet", page(listOf(item("Gewinnspiel zum Advent", hours = 0.1), item("Neues Museum öffnet", hours = 20.0))).first().lead.title)
+    }
+
+    @Test fun `Fußball aus anderen Ländern rückt nach hinten, auch wenn viele berichten`() {
+        val abroad = listOf("Lazio gewinnt die Supercoppa gegen Inter", "PSG verliert in Marseille", "Celtic's Trusty zieht MLS-Interesse auf sich")
+        for (title in abroad) assertTrue(title, SectionFilter.onlyAbroad(listOf(item(title, Section.FUSSBALL))))
+        for (title in listOf("Arsenal holt Stürmer von PSG", "Inter fordert den FC Bayern in der Champions League", "Neymar verlängert Vertrag", "Lazio-Profi verstärkt das deutsche Nationalteam", "FC Basel verpflichtet Talent von Ajax"))
+            assertFalse(title, SectionFilter.onlyAbroad(listOf(item(title, Section.FUSSBALL))))
     }
 
     @Test fun `das Zeitfenster wächst nur, wenn eine Sparte zu wenig hat`() {

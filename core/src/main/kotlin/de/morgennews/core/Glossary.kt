@@ -48,8 +48,9 @@ class Glossary(extraNames: List<String> = emptyList()) {
         }
         if (language == "en") for (m in WORD.findAll(text)) {
             val word = m.value
-            if (word.length > 2 && word[0].isUpperCase() && word.any { it.isLowerCase() } && !EnglishWords.isTranslatable(word)) {
-                add(NameSpan(m.range.first, m.range.last + 1, word, plural = false))
+            val start = m.range.first
+            if (word.length > 2 && word[0].isUpperCase() && word.any { it.isLowerCase() } && !EnglishWords.isTranslatable(word) && !CONTRACTION.matches(text.substring(start, minOf(m.range.last + 3, text.length)))) {
+                add(NameSpan(start, m.range.last + 1, word, plural = false))
             }
         }
         return found.sortedBy { it.start }
@@ -109,6 +110,9 @@ class Glossary(extraNames: List<String> = emptyList()) {
 
         // „3D-printed“ beginnt mit einer Ziffer und ist kein Name.
         private val WORD = Regex("(?<![\\p{L}\\d'’])\\p{L}+")
+
+        /** „Didn’t“ und „Couldn’t“ stehen in keinem Wörterbuch und sind trotzdem keine Namen. */
+        private val CONTRACTION = Regex("\\p{L}+n['’]t")
 
         fun areasOf(sections: Set<Section>): Set<String> = buildSet {
             add("alle")

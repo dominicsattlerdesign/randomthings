@@ -88,6 +88,7 @@ class TranslationTest {
         fun plain(text: String, vararg sections: Section) = Glossary.default.run { toSentenceCase(text, namesIn(text, "en", Glossary.areasOf(sections.toSet()))) }
         assertEquals("Luka Doncic is playing at MVP level for Lakers", plain("Luka Doncic Is Playing At MVP Level For Lakers", Section.NBA))
         assertEquals("How scientists think about Europe", plain("How Scientists Think About Europe"))
+        assertEquals("City council didn't violate the rules", plain("City Council Didn't Violate The Rules"))
         assertEquals("Lakers win again in overtime tonight", plain("Lakers win again in overtime tonight", Section.NBA))
     }
 

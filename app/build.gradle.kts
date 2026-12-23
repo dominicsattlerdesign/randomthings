@@ -12,10 +12,15 @@ android {
         applicationId = "de.morgennews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.11"
+        versionCode = 13
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // Die fertige App trägt denselben Schlüssel wie alle Testfassungen (~/.android/debug.keystore). Nur so lässt sie sich darüber
+    // installieren, ohne dass Daten verloren gehen. Der Schlüssel gehört nicht ins Repository, siehe ANLEITUNG.md.
+    buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
+    // Mit -Pprobe=release laufen die Geräteproben gegen die fertige App.
+    testBuildType = providers.gradleProperty("probe").getOrElse("debug")
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -7,12 +7,15 @@ Native Android-App mit deutschsprachiger Morgenausgabe. Kein Server, kein Konto,
 - `tools/feedcheck`: Prüfwerkzeuge für neue Quellen
 - `tools/goodnews`: lernt das Wortmodell für „Only Good News“
 - `QUELLEN.md`: geprüfte Quellen mit Messwerten
+- `ANLEITUNG.md`: Installation auf dem Handy und der Schlüssel für Updates
 
 ## Bauen und testen
 
 ```bash
 ./gradlew :app:assembleDebug
 ```
+
+Die fertige App baut `./gradlew :app:assembleRelease`. Mit `-Pprobe=release` laufen die Geräteproben gegen diese Fassung.
 
 ```bash
 ./gradlew test
@@ -29,6 +32,7 @@ Die Ausgabe bleibt in `app/build/ausgabe.db`. Mit `SHOTS=1` und `--tests '*Bilds
 - `core/.../Ranking.kt`: Punktesystem, Zeitfenster, Regeln gegen die Bubble und Auswahl der Startseite
 - `core/.../Duplicates.kt`: fasst Meldungen über dasselbe Ereignis zusammen, fremdsprachige erst nach der Übersetzung
 - `core/src/main/resources/auswahl`: Schwerpunktthemen und Gründe für Abzüge
+- `SectionFilter.onlyAbroad`: Fußball ohne Bezug zu Deutschland, England, Spanien oder der Schweiz rückt nach hinten und erscheint nicht auf der Startseite
 
 Alles läuft auf dem Gerät. Zum Nachlesen einer echten Ausgabe mit allen Punkten: zuerst die App-Tests mit `LIVE=1` und `ENGINE_CMD`
 laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `core/build/ausgabe.txt`.

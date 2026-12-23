@@ -64,6 +64,20 @@ enum class SectionFilter(val section: Section, val title: String) {
         ).mapValues { wordPattern(it.value.split(',')) }
         private val channels = mapOf("Bundesliga" to FUSSBALL_DEUTSCHLAND, "Premier League" to FUSSBALL_ENGLAND, "LaLiga" to FUSSBALL_SPANIEN)
 
+        /** Bekannte Vereine und Ligen anderer Länder. „Inter Miami“ und „Inter Mailand“ gehören beide dazu. */
+        private val abroad = wordPattern(
+            ("Serie A,Coppa Italia,Supercoppa,Inter,Lazio*,Juventus*,Juve,AC Milan,AC Mailand,Mailand*,Milan,Napoli,SSC Neapel,AS Rom,AS Roma,Atalanta*,AC Florenz,Fiorentina*,FC Bologna,FC Turin,Ligue 1,Coupe de France,PSG,Paris Saint-Germain," +
+                "Olympique*,AS Monaco,OSC Lille,OGC Nizza,Eredivisie,Ajax*,PSV,Feyenoord*,Benfica*,FC Porto,Sporting Lissabon,Süper Lig,Galatasaray*,Fenerbahce*,Fenerbahçe*,Besiktas*,Beşiktaş*,Celtic*,Glasgow*,Rangers,Dundee*,Hibernian*,Hearts," +
+                "MLS,MLS-*,Major League Soccer,Saudi Pro League,Al-Nassr*,Al-Hilal*,Al-Ittihad*,Al-Ahli*,Flamengo*,Palmeiras*,FC Santos,Corinthians*,Boca Juniors,River Plate,Copa Libertadores,Österreichische Bundesliga,Rapid Wien,Austria Wien,RB Salzburg,Sturm Graz").split(','),
+        )
+        private val shared = wordPattern("Champions League,Champions-League-*,Europa League,Conference League,Europapokal*,Länderspiel*,Nationalteam*,Nationalmannschaft*,WM,WM-*,EM,EM-*,Weltmeisterschaft*,deutsch*".split(','))
+
+        /** Fußball ohne Bezug zu Deutschland, England, Spanien oder der Schweiz. Im Zweifel `false`. */
+        fun onlyAbroad(items: List<NewsItem>): Boolean = items.all { item ->
+            val text = "${item.title}. ${item.teaser.orEmpty()}"
+            clubs.values.none { it.containsMatchIn(item.title) } && item.source !in channels && !shared.containsMatchIn(text)
+        } && items.any { abroad.containsMatchIn(it.title) }
+
         /** Die Überschrift entscheidet. Nur wenn sie nichts hergibt, zählt der Anriss. */
         private fun countries(item: NewsItem): Set<SectionFilter> {
             channels[item.source]?.let { return setOf(it) }

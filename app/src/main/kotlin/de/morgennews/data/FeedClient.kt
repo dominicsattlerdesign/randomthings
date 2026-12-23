@@ -47,7 +47,8 @@ class FeedClient(
             }.build()
         http.newCall(request).execute().use { response ->
             if (response.code == 304) return@use FetchResult.NotModified
-            if (response.code in 502..504) throw Overloaded(response.code)
+            // Mit 415 antwortet das IW Köln gelegentlich ohne Grund, der nächste Versuch klappt.
+            if (response.code in 502..504 || response.code == 415) throw Overloaded(response.code)
             if (!response.isSuccessful) throw IOException("Server antwortet mit Fehler ${response.code}")
             val source = response.body.source()
             source.request(MAX_BYTES + 1)

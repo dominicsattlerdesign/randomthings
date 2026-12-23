@@ -224,6 +224,7 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
         if (lead.isVideo && section in POLITICS) points += Points("nur als Video", -10)
         if (lead.lean == Lean.AMTLICH && base.publishers == 1) points += Points("amtliche Mitteilung", -15)
         if (section == Section.DEUTSCHLAND && base.publishers == 1 && onlyOtherState(text)) points += Points("Landespolitik ohne bundesweite Bedeutung", -25)
+        if (section == Section.FUSSBALL && SectionFilter.onlyAbroad(base.items)) points += Points("Fußball aus einem anderen Land", -45)
         return base.copy(points = points, focus = focus, keyword = keyword)
     }
 

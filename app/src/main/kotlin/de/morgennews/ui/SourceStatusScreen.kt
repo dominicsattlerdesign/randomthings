@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,19 +37,17 @@ fun SourceStatusScreen(viewModel: NewsViewModel) {
     var adding by rememberSaveable { mutableStateOf(false) }
     if (adding) AddSourceDialog(viewModel) { adding = false }
     val sorted = sources.sortedWith(compareBy({ states[it.url]?.error == null }, { it.name.lowercase() }))
+    // Erst zeigen, wenn alles da ist. Sonst schöbe sich der oberste Abschnitt später über den sichtbaren Bereich.
+    val plan = viewModel.morning.collectAsStateWithLifecycle().value ?: return
     LazyColumn(Modifier.fillMaxSize()) {
+        item { Column { MorningOptions(viewModel, plan) } }
         item {
             ScreenTitle("Sport")
-            Row(Modifier.fillMaxWidth().toggleable(hideResults, role = Role.Switch, onValueChange = viewModel::setHideResults).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text("Ergebnisse verbergen", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Verdeckt bei NBA und Fußball Spielstände, verräterische Überschriften und Bilder, bis du sie antippst. So kannst du Zusammenfassungen ansehen, ohne das Ergebnis zu kennen.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(hideResults, onCheckedChange = null)
-            }
+            SwitchRow(
+                "Ergebnisse verbergen",
+                "Verdeckt bei NBA und Fußball Spielstände, verräterische Überschriften und Bilder, bis du sie antippst. So kannst du Zusammenfassungen ansehen, ohne das Ergebnis zu kennen.",
+                hideResults, viewModel::setHideResults,
+            )
         }
         item {
             ScreenTitle("Quellen")

@@ -51,6 +51,15 @@ Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Log
 - `core/.../Spoilers.kt`: „Ergebnisse verbergen“. Verdeckt im Zweifel zu viel. `Spoilers.cover` ist auch für Benachrichtigung und Widget gedacht.
 - `SHOTS=1` und `LIVE=1` schreiben die Zuordnung echter Meldungen nach `app/build/spiele.txt`.
 
+## Morgenausgabe
+
+- `core/.../Morning.kt`: rechnet Uhrzeiten in deutscher Zeit (auch bei Zeitumstellung) und stellt den Text der Benachrichtigung zusammen. „Ergebnisse verbergen“ gilt auch dort.
+- `app/.../morning/Morning.kt`: zwei exakte Wecker, die auch im Ruhemodus klingeln. 45 Minuten vorher startet der Abruf (`FetchWorker`), zur eingestellten Zeit kommt die Benachrichtigung.
+  Misslingt der Abruf, folgt alle zehn Minuten ein neuer Versuch. Die Benachrichtigung kommt trotzdem und nennt dann den Stand.
+- `MorningReceiver`: stellt die Wecker nach Neustart, App-Update und Uhrumstellung neu. War das Handy zur fälligen Zeit aus, wird bis zu drei Stunden später nachgeholt.
+- Wird die App in den Android-Einstellungen mit „Beenden erzwingen“ gestoppt, löscht Android die Wecker. Sie stehen erst nach dem nächsten Öffnen wieder.
+- `MorningProbe` stellt auf einem Testgerät eine Uhrzeit ein. Ruhemodus erzwingen: `adb shell dumpsys deviceidle force-idle`.
+
 ## Only Good News
 
 - `core/.../GoodNews.kt`: der Filter. Zuerst schließen Muster aus `goodnews/muster.tsv` aus, danach muss die Meldung laut dem kleinen Wortmodell `goodnews/modell.tsv` klar gut klingen.

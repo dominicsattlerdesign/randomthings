@@ -11,6 +11,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,8 +30,12 @@ private enum class Area(val label: String, val icon: Int) {
 
 @Composable
 fun MorgenNewsRoot(viewModel: NewsViewModel) {
+    val welcomed by viewModel.welcomed.collectAsStateWithLifecycle()
+    if (welcomed == false) return MorningSetup(onDone = viewModel::setWelcomed)
     var area by rememberSaveable { mutableStateOf(Area.NEWS) }
     BackHandler(enabled = area != Area.NEWS) { area = Area.NEWS }
+    val requested by viewModel.requested.collectAsStateWithLifecycle()
+    LaunchedEffect(requested) { if (requested != null) area = Area.NEWS }
     val holder = rememberSaveableStateHolder()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

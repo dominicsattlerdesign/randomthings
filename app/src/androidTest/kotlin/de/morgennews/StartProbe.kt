@@ -43,6 +43,7 @@ class StartProbe {
             )
         }
         database.close()
+        runBlocking { (instrumentation.targetContext.applicationContext as MorgenNewsApp).settings.setWelcomed() }
         instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         find("Bundestag beschließt")
         click(Section.GOOD_NEWS.title)
@@ -57,12 +58,14 @@ class StartProbe {
     private fun click(text: String) {
         repeat(20) { attempt ->
             var node: AccessibilityNodeInfo? = find(text, exact = true)
-            while (node != null && !node.isClickable) node = node.parent
+            while (node != null && !node.isClickable && !node.isSelected) node = node.parent
+            // Auf langsamen Geräten kommt die Bestätigung eines Tipps manchmal zu spät. Dann ist der Reiter schon gewählt.
+            if (node?.isSelected == true) return
             if (node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return
             android.util.Log.i("StartProbe", "„$text“ Versuch ${attempt + 1}: antippbar=${node != null}")
             Thread.sleep(500)
         }
-        throw AssertionError("„$text“ lässt sich nicht antippen")
+        throw AssertionError("„$text“ lässt sich nicht antippen. Sichtbar:\n${screen.rootInActiveWindow?.outline()}")
     }
 
     private fun find(text: String, exact: Boolean = false): AccessibilityNodeInfo {
@@ -74,6 +77,9 @@ class StartProbe {
         }
         throw AssertionError("„$text“ ist nicht zu sehen")
     }
+
+    private fun AccessibilityNodeInfo.outline(depth: Int = 0): String =
+        "  ".repeat(depth) + "${text ?: "-"} antippbar=$isClickable gewählt=$isSelected\n" + (0 until childCount).joinToString("") { getChild(it)?.outline(depth + 1).orEmpty() }
 
     /** Androids eigene Textsuche findet in Compose nichts. */
     private fun AccessibilityNodeInfo.search(matches: (String) -> Boolean): AccessibilityNodeInfo? =

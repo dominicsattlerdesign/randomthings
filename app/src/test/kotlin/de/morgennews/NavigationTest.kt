@@ -81,6 +81,7 @@ class NavigationTest {
         // LIVE=1 hebt die geladene Ausgabe auf, damit SHOTS=1 daraus ohne neuen Abruf Bildschirmfotos machen kann.
         db = if (live || shots) Room.databaseBuilder(context, NewsDatabase::class.java, (if (live) liveFile.apply { delete() } else liveFile.copyTo(File.createTempFile("ausgabe", ".db"), overwrite = true)).absolutePath).setJournalMode(RoomDatabase.JournalMode.TRUNCATE).build()
             else Room.inMemoryDatabaseBuilder(context, NewsDatabase::class.java).build()
+        runBlocking { settings.setWelcomed() }
         repository = NewsRepository(db.dao(), FeedClient())
         // Die Testmeldungen heißen nur „Meldung …“, das ließe der echte Filter nicht durch.
         testRepository = NewsRepository(db.dao(), FeedClient(), goodNewsFilter = { GoodNewsFilter { c -> GoodVerdict(if ("Wal" in c.title) GoodTopic.NATUR else GoodTopic.MENSCHEN, 1.0, "") } })
@@ -115,6 +116,38 @@ class NavigationTest {
     }
 
     private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test fun `Begrüßung erklärt die Erlaubnisse, die Einstellungen zeigen den Morgen`() {
+        val fresh = Settings(PreferenceDataStoreFactory.create { File.createTempFile("neu", ".preferences_pb").apply { delete() } })
+        seed()
+        compose.setContent { MorgenNewsTheme { MorgenNewsRoot(NewsViewModel(testRepository, ArticleTranslator(db.dao(), pack, setOf("en")), fresh)) } }
+        waitFor("2. Nachts arbeiten")
+        shot("begruessung")
+        compose.onNodeWithText("Weiter zu den Nachrichten").performScrollTo().performClick()
+        waitFor("Einstellungen")
+        runBlocking { fresh.addDelivery(1_798_003_800_000, 1_798_003_802_000) }
+        compose.onNodeWithText("Einstellungen").performClick()
+        waitFor("Montag bis Freitag")
+        shot("morgen")
+        compose.onNodeWithText("Nur Good News am Morgen").performClick()
+        compose.onNodeWithText("Samstag und Sonntag").performClick()
+        waitFor("Übernehmen")
+        shot("uhrzeit")
+        compose.onNodeWithText("Übernehmen").performClick()
+        compose.waitUntil(5_000) { compose.waitForIdle(); runBlocking { fresh.morning.first() }.onlyGoodNews }
+    }
+
+    @Test fun `die Benachrichtigung öffnet ihre Sparte auch aus den Einstellungen heraus`() {
+        seed()
+        val model = NewsViewModel(testRepository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)
+        compose.setContent { MorgenNewsTheme { MorgenNewsRoot(model) } }
+        waitFor("Einstellungen")
+        compose.onNodeWithText("Einstellungen").performClick()
+        waitFor("Am Morgen")
+        model.open(Section.GOOD_NEWS)
+        waitFor("Meldung ${Section.GOOD_NEWS.id}")
+        tab(Section.GOOD_NEWS).assertIsSelected()
+    }
 
     @Test fun `jede Sparte ist durch Antippen erreichbar`() {
         seed(); show()

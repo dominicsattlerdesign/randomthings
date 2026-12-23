@@ -68,6 +68,7 @@ import de.morgennews.core.SectionFilter
 import de.morgennews.core.Story
 import de.morgennews.data.Article
 import de.morgennews.data.ShownEdition
+import de.morgennews.data.pictures
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -90,6 +91,10 @@ fun NewsScreen(viewModel: NewsViewModel) {
         viewModel.markVisited(sections[pager.settledPage], edition)
     }
     PrefetchPictures(shown)
+    val requested by viewModel.requested.collectAsStateWithLifecycle()
+    LaunchedEffect(requested) {
+        requested?.let { pager.scrollToPage(sections.indexOf(it)); viewModel.opened() }
+    }
 
     Column(Modifier.fillMaxSize()) {
         PrimaryScrollableTabRow(
@@ -143,10 +148,7 @@ private fun TabLabel(title: String, selected: Boolean, dot: Color?) {
 private fun PrefetchPictures(shown: ShownEdition?) {
     val context = LocalContext.current
     val urls = remember(shown?.edition) {
-        shown?.let { s ->
-            val e = s.edition
-            (e.top + e.lakers + e.today.values.flatten() + e.sections.values.flatMap { it.take(6) }).mapNotNullTo(LinkedHashSet()) { s.articles[it.lead.id]?.imageUrl }
-        }
+        shown?.pictures()
     }
     LaunchedEffect(urls) {
         delay(5_000)

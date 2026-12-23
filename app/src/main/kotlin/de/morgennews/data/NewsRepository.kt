@@ -59,6 +59,10 @@ import kotlinx.coroutines.withContext
 /** Rangfolge samt den Meldungen, auf die sie verweist. */
 data class ShownEdition(val edition: Edition, val articles: Map<String, Article>, val hideResults: Boolean = false)
 
+/** Die Bilder, die man beim Lesen als Erstes sieht. */
+fun ShownEdition.pictures(): Set<String> = edition.run { top + lakers + today.values.flatten() + sections.values.flatMap { it.take(6) } }
+    .mapNotNullTo(LinkedHashSet()) { articles[it.lead.id]?.imageUrl }
+
 /** Ergebnis der Suche nach dem Feed einer Website oder eines Kanals. */
 sealed interface FoundFeed {
     data class Found(val source: OwnSource, val newest: List<String>) : FoundFeed

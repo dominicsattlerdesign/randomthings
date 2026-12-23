@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.morgennews.core.Cover
 import de.morgennews.core.Edition
+import de.morgennews.core.MorningSettings
 import de.morgennews.core.Section
 import de.morgennews.core.Source
 import de.morgennews.data.Article
@@ -14,6 +15,7 @@ import de.morgennews.data.OwnSource
 import de.morgennews.data.Settings
 import de.morgennews.data.ShownEdition
 import de.morgennews.data.VoiceChoice
+import de.morgennews.morning.Morning
 import de.morgennews.translation.ArticleTranslator
 import de.morgennews.translation.PackState
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +31,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator, private val settings: Settings) : ViewModel() {
+class NewsViewModel(private val repository: NewsRepository, private val translator: ArticleTranslator, private val settings: Settings, private val morningEdition: Morning? = null) : ViewModel() {
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing
 
@@ -52,6 +54,30 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     fun setHideResults(hide: Boolean) {
         viewModelScope.launch { settings.setHideResults(hide) }
     }
+
+    /** `null`, solange die Einstellungen noch nicht gelesen sind. */
+    val morning: StateFlow<MorningSettings?> = settings.morning.map { it as MorningSettings? }.asState(null)
+    val deliveries: StateFlow<List<Settings.Delivery>> = settings.deliveries.asState(emptyList())
+    val welcomed: StateFlow<Boolean?> = settings.welcomed.map { it as Boolean? }.asState(null)
+
+    /** Die Wecker stellt die App selbst um, sobald sich die Einstellung ändert. */
+    fun setMorning(morning: MorningSettings) {
+        viewModelScope.launch { settings.setMorning(morning) }
+    }
+
+    fun tryNotification() {
+        viewModelScope.launch(Dispatchers.Default) { morningEdition?.show(null) }
+    }
+
+    fun setWelcomed() {
+        viewModelScope.launch { settings.setWelcomed() }
+    }
+
+    /** Die Sparte, die eine angetippte Benachrichtigung öffnen will. */
+    private val _requested = MutableStateFlow<Section?>(null)
+    val requested: StateFlow<Section?> = _requested
+    fun open(section: Section) { _requested.value = section }
+    fun opened() { _requested.value = null }
 
     val feedStates: StateFlow<Map<String, FeedState>> = repository.feedStates.map { s -> s.associateBy { it.url } }.asState(emptyMap())
     val lastUpdate: StateFlow<Long?> = repository.feedStates.map { s -> s.mapNotNull { it.lastSuccess }.maxOrNull() }.asState(null)
@@ -92,7 +118,8 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     fun refreshIfStale() {
         viewModelScope.launch {
             val last = repository.feedStates.first().maxOfOrNull { it.lastAttempt } ?: 0
-            if (System.currentTimeMillis() - last > STALE_MILLIS) refresh() else translate()
+            // Liegt der letzte Versuch in der Zukunft, war die Uhr verstellt.
+            if (System.currentTimeMillis() - last !in 0..STALE_MILLIS) refresh() else translate()
         }
     }
 

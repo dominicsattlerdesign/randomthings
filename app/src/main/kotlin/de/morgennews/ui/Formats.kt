@@ -20,6 +20,9 @@ object Formats {
         }
     }
 
+    fun clock(millis: Long): String = Instant.ofEpochMilli(millis).atZone(BERLIN).format(time)
+    fun clock(value: java.time.LocalTime): String = value.format(time)
+
     fun today(now: Instant = Instant.now()): String = now.atZone(BERLIN).format(day)
 
     /** Alter in Worten: „20 Minuten“, „1 Stunde“, „3 Tage“. */

@@ -168,7 +168,9 @@ private fun SectionPage(viewModel: NewsViewModel, section: Section) {
     val list = shown.edition.sections.getValue(section)
     if (list.isEmpty()) {
         // In einer LazyColumn, damit das Herunterziehen auch auf der leeren Seite funktioniert.
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp)) {
+            // Ergebnisse und Tabelle hängen nicht davon ab, ob es schon Meldungen gibt.
+            if (section == Section.NBA) item(key = "nba-stand") { NbaStand(viewModel) }
             item {
                 if (section != Section.GOOD_NEWS) CrashNotice()
                 if (untranslated > 0) TranslationNotice(viewModel)
@@ -179,6 +181,12 @@ private fun SectionPage(viewModel: NewsViewModel, section: Section) {
     } else if (section == Section.GOOD_NEWS) GoodNewsPage(list, shown.articles, viewModel)
     else if (section == Section.TIEFGANG) DepthPage(list, shown.articles, viewModel)
     else FilteredPage(section, shown, viewModel)
+}
+
+@Composable
+private fun NbaStand(viewModel: NewsViewModel) {
+    val board by viewModel.nba.collectAsStateWithLifecycle()
+    board?.let { NbaCard(it) }
 }
 
 /** Hauptmeldung groß, darunter bis zu 20 weitere, je nach Sparte mit Filtern. */
@@ -192,10 +200,7 @@ private fun FilteredPage(section: Section, shown: ShownEdition, viewModel: NewsV
     val stories = filter?.let { shown.edition.filtered[it].orEmpty() } ?: shown.edition.sections.getValue(section)
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "filter") { if (filters.isNotEmpty()) TopicChips(filters, filter, { it.title }, accent) { filter = it } }
-        if (section == Section.NBA && (filter == null || filter == SectionFilter.ERGEBNISSE)) item(key = "nba-stand") {
-            val board by viewModel.nba.collectAsStateWithLifecycle()
-            board?.let { NbaCard(it) }
-        }
+        if (section == Section.NBA && (filter == null || filter == SectionFilter.ERGEBNISSE)) item(key = "nba-stand") { NbaStand(viewModel) }
         if (stories.isEmpty()) item(key = "leer") { Hint("Dazu gibt es gerade nichts", "Unter „Alle“ findest du die übrigen Meldungen.") }
         itemsIndexed(stories, key = { _, story -> story.lead.id }) { index, story ->
             PaperCard(Modifier.animateItem()) { StoryView(story, shown.articles, accent, actions, if (index == 0) ArticleSize.LARGE else ArticleSize.LIST) }

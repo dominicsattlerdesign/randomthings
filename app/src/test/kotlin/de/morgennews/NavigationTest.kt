@@ -253,6 +253,15 @@ class NavigationTest {
         waitForDescription("Lakers gegen Trail Blazers, 112 : 104")
     }
 
+    @Test fun `die NBA-Tabelle ist auch ohne Meldungen da`() {
+        runBlocking { db.dao().put(de.morgennews.data.Snapshot("nba", de.morgennews.core.NbaBoard(west = listOf(de.morgennews.core.NbaRow(1, "Lakers", 20, 8, "–", "2 S"))).encode(), 1)) }
+        show()
+        tab(Section.NBA).performScrollTo().performClick()
+        waitFor("Hier ist noch nichts")
+        compose.onNodeWithText("Tabelle").performClick()
+        waitFor("Lakers")
+    }
+
     @Test fun `das Wetter fragt erst, zeigt dann nur heute und lässt sich ausblenden`() {
         seed()
         val station = de.morgennews.weather.WeatherStation(context, db.dao(), FeedClient(retries = emptyList())) { null }

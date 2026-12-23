@@ -38,7 +38,7 @@ class Display {
             screen.rootInActiveWindow?.search { shown -> if (exact) shown == text else text in shown }?.let { return it }
             Thread.sleep(500)
         }
-        throw AssertionError("„$text“ ist nicht zu sehen")
+        throw AssertionError("„$text“ ist nicht zu sehen. Sichtbar:\n${screen.rootInActiveWindow?.outline()}")
     }
 
     private fun AccessibilityNodeInfo.outline(depth: Int = 0): String =

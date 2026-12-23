@@ -18,6 +18,9 @@ Die App läuft ab Android 8. Du brauchst nur das Handy, keinen PC und kein Konto
 
 Die Bezeichnungen können je nach Hersteller etwas anders lauten.
 
+**Ab 2027:** Google führt schrittweise weltweit ein, dass Apps von Entwicklern ohne Google-Prüfung nur noch nach einer einmaligen Freigabe für erfahrene Nutzer oder per PC (adb)
+installiert werden können. Das kann spätere Updates betreffen. Stand und Einzelheiten: https://developer.android.com/developer-verification
+
 ## 2. Beim ersten Start
 
 1. Verbinde das Handy mit dem WLAN und öffne die App. Sie lädt einmalig die Sprachpakete für die Übersetzung.

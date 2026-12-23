@@ -34,11 +34,12 @@ class WidgetProbe {
 
     @Test fun bedienen() {
         val now = System.currentTimeMillis()
-        fun article(id: String, title: String, source: String) = Article(id, "https://a.de/$id", title, null, null, null, null, source, "https://a.de", "de", null, now)
+        fun article(id: String, title: String, source: String, hours: Int = 0) =
+            Article(id, "https://a.de/$id", title, null, null, null, null, source, "https://a.de", "de", null, now - hours * 3_600_000L)
         val database = NewsDatabase.open(app)
         runBlocking {
             database.dao().store(
-                listOf(article("gut", "Seltene Wale kehren zurück", "Good News Magazin"), article("land", "Bundestag beschließt Wahlrecht", "Deutschlandfunk"), article("nba", "Lakers gewinnen 109:108", "ESPN")),
+                listOf(article("gut", "Seltene Wale kehren zurück", "Good News Magazin"), article("land", "Bundestag beschließt Wahlrecht", "Deutschlandfunk"), article("nba", "Celtics gewinnen 109:108", "ESPN", hours = 20)),
                 listOf(ArticleSection("gut", Section.GOOD_NEWS.id), ArticleSection("land", Section.DEUTSCHLAND.id), ArticleSection("nba", Section.NBA.id)),
             )
             database.dao().put(FeedState("https://a.de", lastAttempt = now, lastSuccess = now))
@@ -67,7 +68,7 @@ class WidgetProbe {
         }
         display.find("Stand: ")
         display.find("Bundestag beschließt")
-        display.find("Lakers gewinnen 109:108")
+        display.find("Celtics gewinnen 109:108")
         log("BILD heute"); Thread.sleep(5_000)
         display.click("Good News")
         display.find("Seltene Wale")

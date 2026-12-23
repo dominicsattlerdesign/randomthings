@@ -29,7 +29,7 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
     suspend fun translateParagraph(text: String, from: String, sections: Set<Section>): String {
         if (from == "de") return text
         return HtmlText.sentences(text).map { sentence ->
-            translate(sentence, from, sections) ?: engine.translate(sentence, from).replace(WHITESPACE, " ").trim().takeIf { it.isNotEmpty() && keepsNumbers(sentence, it) } ?: sentence
+            translate(sentence, from, sections) ?: engine.translate(sentence, from).replace(WHITESPACE, " ").trim().takeIf { it.isNotEmpty() && keepsNumbers(sentence.replace(ORDINAL, ""), it) } ?: sentence
         }.joinToString(" ")
     }
 
@@ -90,6 +90,8 @@ class HeadlineTranslator(private val engine: TranslationEngine, private val glos
         val WHITESPACE = Regex("\\s+")
         val GROUPING = Regex("(?<=\\d)[.,](?=\\d)")
         val NUMBER = Regex("\\d{2,}")
+        /** „10th“ darf auch als „Zehnter“ ankommen. */
+        val ORDINAL = Regex("\\d+(st|nd|rd|th)\\b")
     }
 }
 

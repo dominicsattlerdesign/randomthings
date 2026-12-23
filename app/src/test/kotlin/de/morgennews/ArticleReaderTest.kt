@@ -115,6 +115,13 @@ class ArticleReaderTest {
         assertEquals(english[2].replace("3,", "1907,"), shown.german!![2].text)
     }
 
+    @Test fun `aus 10th darf Zehnter werden`() = runBlocking {
+        page(english.map { it.replace("number 3,", "of the 10th,") })
+        pack.state.value = PackState.Ready
+        pack.translation = { it.replace("10th", "Zehnten") }
+        assertTrue("Zehnten" in (reader().read(article("en")).toList().last() as ReaderState.Shown).german!![2].text)
+    }
+
     @Test fun `der Hintergrund lässt dem Lesen den Vortritt`() = runBlocking {
         page(english)
         val gate = CompletableDeferred<Unit>()

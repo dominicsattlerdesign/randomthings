@@ -2,6 +2,7 @@ package de.morgennews.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.morgennews.core.Cover
 import de.morgennews.core.Edition
 import de.morgennews.core.Section
 import de.morgennews.core.Source
@@ -44,6 +45,14 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     private val _rejected = MutableStateFlow<Article?>(null)
     val rejected: StateFlow<Article?> = _rejected
     val saved: StateFlow<List<Article>> = repository.saved.asState(emptyList())
+    /** `null`, solange nicht feststeht, was verdeckt sein muss. */
+    val savedCovers: StateFlow<Map<String, Cover>?> = combine(repository.savedCovers, settings.hideResults) { covers, hide -> (if (hide) covers else emptyMap()) as Map<String, Cover>? }.asState(null)
+    val hideResults: StateFlow<Boolean> = settings.hideResults.asState(false)
+
+    fun setHideResults(hide: Boolean) {
+        viewModelScope.launch { settings.setHideResults(hide) }
+    }
+
     val feedStates: StateFlow<Map<String, FeedState>> = repository.feedStates.map { s -> s.associateBy { it.url } }.asState(emptyMap())
     val lastUpdate: StateFlow<Long?> = repository.feedStates.map { s -> s.mapNotNull { it.lastSuccess }.maxOrNull() }.asState(null)
 
@@ -54,7 +63,7 @@ class NewsViewModel(private val repository: NewsRepository, private val translat
     private var translation: Job? = null
 
     /** `null`, solange die Datenbank noch nicht geantwortet hat. */
-    val edition: StateFlow<ShownEdition?> = repository.edition().map { it as ShownEdition? }.asState(null)
+    val edition: StateFlow<ShownEdition?> = combine(repository.edition(), settings.hideResults) { shown, hide -> shown.copy(hideResults = hide) as ShownEdition? }.asState(null)
 
     /** Sparten mit Meldungen, die beim letzten Besuch noch nicht da waren. */
     val unseen: StateFlow<Set<Section>> = combine(edition.filterNotNull(), settings.visited) { shown, visited ->

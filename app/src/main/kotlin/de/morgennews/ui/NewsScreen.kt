@@ -6,12 +6,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -59,6 +62,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.morgennews.Pictures
 import de.morgennews.R
+import de.morgennews.core.LakersGame
 import de.morgennews.core.Section
 import de.morgennews.core.SectionFilter
 import de.morgennews.core.Story
@@ -116,9 +120,11 @@ fun NewsScreen(viewModel: NewsViewModel) {
         }
         PullToRefreshBox(refreshing, onRefresh = viewModel::refresh, Modifier.fillMaxSize()) {
             RejectionNotice(viewModel, Modifier.align(Alignment.BottomCenter).zIndex(1f))
-            HorizontalPager(pager, Modifier.fillMaxSize(), key = { sections[it].id }) { page ->
-                val section = sections[page]
-                if (section == Section.HEUTE) TodayPage(viewModel, show) else SectionPage(viewModel, section)
+            CompositionLocalProvider(LocalHideResults provides (shown?.hideResults == true)) {
+                HorizontalPager(pager, Modifier.fillMaxSize(), key = { sections[it].id }) { page ->
+                    val section = sections[page]
+                    if (section == Section.HEUTE) TodayPage(viewModel, show) else SectionPage(viewModel, section)
+                }
             }
         }
     }
@@ -218,9 +224,14 @@ private fun TodayPage(viewModel: NewsViewModel, onShowAll: (Section) -> Unit) {
             item(key = "top") { PaperCard { StoryView(first, articles, first.section.accent, actions, ArticleSize.LARGE, showSection = true) } }
         }
         if (edition.top.size > 1) item(key = "weitere") { StoryBlock(edition.top.drop(1), articles, actions, Modifier.padding(top = 12.dp), showSection = true) }
-        if (edition.lakers.isNotEmpty()) {
+        val game = edition.lakersGame
+        if (edition.lakers.isNotEmpty() || game != null) {
             item(key = "titel-lakers") { SectionTitle("Lakers", Section.NBA.accent, mark = LakersGold) }
-            item(key = "lakers") { StoryBlock(edition.lakers, articles, actions, line = LakersGold) }
+            item(key = "lakers") { 
+                // Das Video zum letzten Spiel steht schon oben auf der Karte.
+                val stories = edition.lakers.map { if (it.video?.id == game?.recap?.id) it.copy(video = null) else it }
+                StoryBlock(stories, articles, actions, line = LakersGold) { game?.let { LastGame(it, actions) } }
+            }
         }
         for (section in Section.entries - Section.TIEFGANG - Section.GOOD_NEWS) {
             val stories = edition.today[section].orEmpty()
@@ -260,12 +271,35 @@ private fun TodayHeader(viewModel: NewsViewModel) {
     }
 }
 
+/** Letztes Spiel der Lakers. Den Endstand gibt es nur, wenn ein Bericht ihn eindeutig nennt. */
+@Composable
+private fun LastGame(game: LakersGame, actions: ArticleActions) {
+    val hide = LocalHideResults.current
+    var revealed by rememberSaveable(game.recap.id, hide) { mutableStateOf(false) }
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+        Text("Letztes Spiel · ${Formats.gameDay(game.recap.published)}", style = MaterialTheme.typography.labelMedium, color = Section.NBA.accent, fontWeight = FontWeight.Bold)
+        Text(game.match.pairing, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
+        game.result?.takeIf { !hide || revealed }?.let { result ->
+            Text("${result.winner} gewinnen ${result.points}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
+            Text("Laut ${result.source}", style = MaterialTheme.typography.labelSmall, color = quiet)
+        }
+        FlowRow(Modifier.offset(x = (-4).dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextLink("Zusammenfassung ansehen", Section.NBA.accent) { actions.openVideo(game.recap) }
+            TextLink("Bei YouTube suchen", Section.NBA.accent) { actions.searchVideo(game.match.search) }
+            if (game.result != null && hide && !revealed) TextLink("Ergebnis zeigen", Section.NBA.accent) { revealed = true }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
 /** Mehrere knappe Meldungen auf einer Karte. Nur die erste hat einen Anriss, damit die Startseite in etwa drei Minuten gelesen ist. */
 @Composable
-private fun StoryBlock(stories: List<Story>, articles: Map<String, Article>, actions: ArticleActions, modifier: Modifier = Modifier, showSection: Boolean = false, line: Color? = null) {
+private fun StoryBlock(stories: List<Story>, articles: Map<String, Article>, actions: ArticleActions, modifier: Modifier = Modifier, showSection: Boolean = false, line: Color? = null, header: (@Composable () -> Unit)? = null) {
     PaperCard(modifier) {
         Column {
             line?.let { Box(Modifier.fillMaxWidth().height(4.dp).background(it)) }
+            header?.invoke()
             stories.forEachIndexed { index, story ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 key(story.lead.id) { StoryView(story, articles, story.section.accent, actions, if (index == 0) ArticleSize.COMPACT else ArticleSize.HEADLINE, showSection) }

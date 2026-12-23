@@ -1,5 +1,6 @@
 package de.morgennews.data
 
+import de.morgennews.core.Cover
 import de.morgennews.core.Depth
 import de.morgennews.core.DepthKind
 import de.morgennews.core.Edition
@@ -23,6 +24,7 @@ import de.morgennews.core.Section
 import de.morgennews.core.SectionRouter
 import de.morgennews.core.Source
 import de.morgennews.core.SourceCatalog
+import de.morgennews.core.Spoilers
 import de.morgennews.core.Story
 import de.morgennews.core.Teaser
 import de.morgennews.core.Voice
@@ -55,7 +57,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 /** Rangfolge samt den Meldungen, auf die sie verweist. */
-data class ShownEdition(val edition: Edition, val articles: Map<String, Article>)
+data class ShownEdition(val edition: Edition, val articles: Map<String, Article>, val hideResults: Boolean = false)
 
 /** Ergebnis der Suche nach dem Feed einer Website oder eines Kanals. */
 sealed interface FoundFeed {
@@ -78,6 +80,19 @@ class NewsRepository(
 
     val feedStates: Flow<List<FeedState>> = dao.feedStates()
     val saved: Flow<List<Article>> = dao.saved()
+
+    /** Womit gemerkte Sportmeldungen verdeckt werden, wenn „Ergebnisse verbergen“ eingeschaltet ist. */
+    val savedCovers: Flow<Map<String, Cover>> = dao.savedWithSections().map { rows ->
+        rows.mapNotNull { row -> Spoilers.cover(row.plainItem())?.let { row.article.id to it } }.toMap()
+    }
+
+    private fun ArticleWithSections.plainItem() = article.let { a ->
+        NewsItem(
+            id = a.id, title = a.shownTitle, teaser = a.shownTeaser, source = a.sourceName, publisher = a.sourceName, lean = Lean.KEINE, published = a.published,
+            sections = sections.mapNotNullTo(LinkedHashSet()) { Section.of(it.section) }, link = a.link, isVideo = a.videoId != null, hasImage = a.imageUrl != null, isOpinion = a.isOpinion,
+            foreignTitle = if (a.isTranslated) a.title else null, foreignTeaser = if (a.isTranslated) a.teaser else null,
+        )
+    }
 
     val voices: Flow<List<VoiceChoice>> = dao.voices()
     val ownSources: Flow<List<OwnSource>> = dao.ownSources()
@@ -142,17 +157,16 @@ class NewsRepository(
     private fun newsItem(row: ArticleWithSections, choices: Choices, now: Long): NewsItem {
         val a = row.article
         val source = choices.sources[a.sourceUrl]
-        val sections = row.sections.mapNotNullTo(LinkedHashSet()) { Section.of(it.section) }
+        val plain = row.plainItem()
+        val sections = plain.sections.toMutableSet()
         val author = Depth.author(a.sourceName, a.author)
         val voices = listOfNotNull(Voice.ofSource(a.sourceName), author?.let(Voice::ofAuthor))
         if (voices.any { it in choices.muted }) sections -= Section.TIEFGANG
         // Der Filter urteilt über das Original. Ein Übersetzungsfehler soll nichts durchlassen.
         val goodTopic = if (Section.GOOD_NEWS !in sections || a.id in choices.rejected || a.videoId != null) null
         else GoodCandidate(a.title, a.teaser, a.sourceName, GoodSources.tier(a.sourceName), a.language).let { c -> choices.verdicts.getOrPut(c) { choices.filter.judge(c).topic } }
-        return NewsItem(
-            id = a.id, title = a.shownTitle, teaser = a.shownTeaser, source = a.sourceName, publisher = source?.publisher ?: a.sourceName,
-            lean = source?.lean ?: Lean.KEINE, published = a.published, sections = sections,
-            link = a.link, isVideo = a.videoId != null, hasImage = a.imageUrl != null, isOpinion = a.isOpinion,
+        return plain.copy(
+            publisher = source?.publisher ?: a.sourceName, lean = source?.lean ?: Lean.KEINE, sections = sections,
             goodTopic = goodTopic, kind = DepthKind.of(a.kind), minutes = a.minutes, author = author,
             // Was in der laufenden Ausgabe gelesen wird, bleibt bis zum nächsten Abruf stehen.
             seen = a.seenAt != null && a.seenAt < now, followed = voices.any { it in choices.followed },

@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -30,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,9 +50,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import de.morgennews.R
+import de.morgennews.core.Cover
 import de.morgennews.core.Lean
+import de.morgennews.core.Matches
 import de.morgennews.core.NewsItem
 import de.morgennews.core.Section
+import de.morgennews.core.Spoilers
 import de.morgennews.core.Story
 import de.morgennews.data.Article
 
@@ -60,6 +65,13 @@ class ArticleActions(private val context: Context, val credit: String?, val togg
     fun open(article: Article) = start {
         if (article.videoId != null) context.startActivity(Intent(Intent.ACTION_VIEW, article.link.toUri()))
         else CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, article.link.toUri())
+    }
+
+    fun openVideo(video: NewsItem) = start { context.startActivity(Intent(Intent.ACTION_VIEW, video.link.toUri())) }
+
+    /** Hilft, wenn ein Sportvideo in Deutschland gesperrt ist. */
+    fun searchVideo(query: String) = start {
+        context.startActivity(Intent(Intent.ACTION_VIEW, "https://www.youtube.com/results".toUri().buildUpon().appendQueryParameter("search_query", query).build()))
     }
 
     fun share(article: Article) = start {
@@ -90,67 +102,94 @@ fun PaperCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun ArticleList(articles: List<Article>, accent: Color, actions: ArticleActions) {
+fun ArticleList(articles: List<Article>, covers: Map<String, Cover>, accent: Color, actions: ArticleActions) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(articles, key = { it.id }) { PaperCard(Modifier.animateItem()) { ArticleView(it, accent, actions) } }
+        items(articles, key = { it.id }) { 
+            var revealed by rememberSaveable(it.id) { mutableStateOf(false) }
+            PaperCard(Modifier.animateItem()) { ArticleView(it, accent, actions, cover = covers[it.id].takeUnless { revealed }, onReveal = { revealed = true }) }
+        }
     }
 }
 
-/** Eine Meldung aus der Rangliste mit den weiteren Quellen zum selben Ereignis. */
+/** Ob „Ergebnisse verbergen“ eingeschaltet ist. */
+val LocalHideResults = compositionLocalOf { false }
+
+/** Eine Meldung aus der Rangliste mit den weiteren Quellen zum selben Ereignis und dem passenden Spielvideo. */
 @Composable
 fun StoryView(story: Story, articles: Map<String, Article>, accent: Color, actions: ArticleActions, size: ArticleSize = ArticleSize.LIST, showSection: Boolean = false, onSourceInfo: ((NewsItem) -> Unit)? = null) {
     val article = articles[story.lead.id] ?: return
+    val hide = LocalHideResults.current
     var why by rememberSaveable(story.lead.id) { mutableStateOf(false) }
     var views by rememberSaveable(story.lead.id) { mutableStateOf(false) }
-    val marks = listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null) +
+    var revealed by rememberSaveable(story.lead.id, hide) { mutableStateOf(false) }
+    val cover = remember(story, hide, revealed) { if (hide && !revealed) Spoilers.cover(story.lead) else null }
+    val marks = listOfNotNull(if (showSection) story.section.title else null, if (story.focus != null) "Mein Schwerpunkt" else null, if (story.video != null) "Video" else null) +
         if (story.section == Section.TIEFGANG) depthMarks(story.lead) else emptyList()
     val menu = buildList {
         onSourceInfo?.let { add("Quelle und Haltung" to { it(story.lead) }) }
         if (story.section != Section.VIDEOS && story.section != Section.GOOD_NEWS) add((if (why) "Begründung ausblenden" else "Warum sehe ich das?") to { why = !why })
     }
     Column(Modifier.animateContentSize()) {
-        ArticleView(article, accent, actions, size, marks, menu)
+        ArticleView(article, accent, actions, size, marks, menu, cover, onReveal = { revealed = true })
         if (why) Text(story.why(), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val video = story.video
+        val sportVideo = video ?: story.lead.takeIf { it.isVideo && Spoilers.SPORTS.any(it.sections::contains) }
+        if (sportVideo != null && (video != null || size == ArticleSize.LARGE || size == ArticleSize.LIST)) FlowRow(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (video != null) TextLink("Zusammenfassung ansehen", accent) { actions.openVideo(video) }
+            TextLink("Bei YouTube suchen", accent) { actions.searchVideo(Matches.of(sportVideo)?.search ?: "${sportVideo.source} ${sportVideo.originalTitle}") }
+        }
         if (story.others.isNotEmpty()) {
-            TextLink(if (views) "Weniger" else "Andere Blickwinkel (${story.others.size})", accent, Modifier.padding(start = 12.dp, bottom = 4.dp)) { views = !views }
-            if (views) for (other in story.others) Column(Modifier.fillMaxWidth().clickable { articles[other.id]?.let(actions::open) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                Text(other.source + if (other.lean == Lean.KEINE) "" else " · ${other.lean.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(other.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            val label = if (story.lead.isVideo) "Weitere Videos zum Spiel" else "Andere Blickwinkel"
+            TextLink(if (views) "Weniger" else "$label (${story.others.size})", accent, Modifier.padding(start = 12.dp, bottom = 4.dp)) { views = !views }
+            if (views) for (other in story.others) {
+                val covered = if (hide && !revealed) Spoilers.cover(other) else null
+                Column(
+                    Modifier.fillMaxWidth().clickable { if (covered == null || covered.opensDirectly) articles[other.id]?.let(actions::open) else revealed = true }.padding(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    Text(other.source + if (other.lean == Lean.KEINE) "" else " · ${other.lean.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(covered?.title ?: other.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                }
             }
         }
     }
 }
 
+/** @param cover verdeckt Überschrift, Anriss und Bild, bis [onReveal] aufgerufen wird */
 @Composable
-fun ArticleView(article: Article, accent: Color, actions: ArticleActions, size: ArticleSize = ArticleSize.LIST, marks: List<String> = emptyList(), menu: List<Pair<String, () -> Unit>> = emptyList()) {
+fun ArticleView(
+    article: Article, accent: Color, actions: ArticleActions, size: ArticleSize = ArticleSize.LIST, marks: List<String> = emptyList(), menu: List<Pair<String, () -> Unit>> = emptyList(),
+    cover: Cover? = null, onReveal: () -> Unit = {},
+) {
     // Neue Fassung, neuer Zustand: Nach einem Textwechsel steht wieder die Übersetzung da.
     var original by rememberSaveable(article.id, article.titleDe) { mutableStateOf(false) }
-    val title = if (original) article.title else article.shownTitle
-    val teaser = if (original) article.teaser else article.shownTeaser
+    val title = cover?.title ?: if (original) article.title else article.shownTitle
+    val teaser = if (cover != null) (if (cover.opensDirectly) "Bild ist verdeckt. Antippen öffnet das Video." else "Ergebnis verdeckt. Antippen zum Anzeigen.") else if (original) article.teaser else article.shownTeaser
     val large = size == ArticleSize.LARGE
-    Column(Modifier.clickable(onClickLabel = if (article.videoId != null) "Video öffnen" else "Artikel öffnen") { actions.open(article) }) {
-        if (large) Picture(article, accent, Modifier.fillMaxWidth().aspectRatio(16f / 9), RoundedCornerShape(0.dp))
+    val reveal = cover != null && !cover.opensDirectly
+    val label = if (reveal) "Meldung aufdecken" else if (article.videoId != null) "Video öffnen" else "Artikel öffnen"
+    Column(Modifier.clickable(onClickLabel = label) { if (reveal) onReveal() else actions.open(article) }) {
+        if (large && cover == null) Picture(article, accent, Modifier.fillMaxWidth().aspectRatio(16f / 9), RoundedCornerShape(0.dp))
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f)) {
                 val shown = (marks + listOfNotNull(if (article.videoId != null) "Video" else null, if (article.isOpinion) "Meinung" else null)).distinct()
                 if (shown.isNotEmpty()) Text(shown.joinToString(" · "), Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.Bold)
                 Text(title, style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium)
-                teaser?.takeIf { size != ArticleSize.HEADLINE }?.let {
+                teaser?.takeIf { size != ArticleSize.HEADLINE || cover != null }?.let {
                     Text(
                         it, Modifier.padding(top = 6.dp), maxLines = when (size) { ArticleSize.LARGE -> 5; ArticleSize.LIST -> 3; else -> 2 }, overflow = TextOverflow.Ellipsis,
                         style = if (large) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (!large) Picture(article, accent, Modifier.padding(top = 2.dp).size(if (size == ArticleSize.LIST) 96.dp else 76.dp), RoundedCornerShape(10.dp))
+            if (!large && cover == null) Picture(article, accent, Modifier.padding(top = 2.dp).size(if (size == ArticleSize.LIST) 96.dp else 76.dp), RoundedCornerShape(10.dp))
         }
-        ArticleFooter(article, accent, actions, original, onOriginal = { original = !original }, menu)
+        ArticleFooter(article, accent, actions, original, onOriginal = { original = !original }, menu, if (cover == null) null else onReveal)
     }
 }
 
 /** Quelle, Uhrzeit und Kennzeichen, rechts Merken und weitere Aktionen. */
 @Composable
-fun ArticleFooter(article: Article, accent: Color, actions: ArticleActions, original: Boolean, onOriginal: () -> Unit, menu: List<Pair<String, () -> Unit>> = emptyList()) {
+fun ArticleFooter(article: Article, accent: Color, actions: ArticleActions, original: Boolean, onOriginal: () -> Unit, menu: List<Pair<String, () -> Unit>> = emptyList(), onReveal: (() -> Unit)? = null) {
     var expanded by remember { mutableStateOf(false) }
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -158,7 +197,7 @@ fun ArticleFooter(article: Article, accent: Color, actions: ArticleActions, orig
             Text("${article.sourceName} · ${Formats.moment(article.published)}", style = MaterialTheme.typography.labelMedium, color = quiet)
             val notes = listOfNotNull(
                 if (!article.isTranslated) null else if (original) "Originaltext" else listOfNotNull("Übersetzt", actions.credit).joinToString(" · "),
-                article.imageCredit?.takeIf { article.imageUrl != null }?.let { "Bild: $it" },
+                article.imageCredit?.takeIf { article.imageUrl != null && onReveal == null }?.let { "Bild: $it" },
             )
             for (note in notes) Text(note, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, color = quiet)
         }
@@ -171,10 +210,11 @@ fun ArticleFooter(article: Article, accent: Color, actions: ArticleActions, orig
         Box {
             IconButton(onClick = { expanded = true }) { Icon(painterResource(R.drawable.ic_more), contentDescription = "Weitere Aktionen", tint = quiet) }
             DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-                val entries = listOfNotNull<Pair<String, () -> Unit>>(
+                // Teilen und Originaltext würden eine verdeckte Meldung verraten.
+                val entries = (if (onReveal != null) listOf("Aufdecken" to onReveal) else listOfNotNull<Pair<String, () -> Unit>>(
                     "Teilen" to { actions.share(article) },
                     if (article.isTranslated) (if (original) "Übersetzung zeigen" else "Original zeigen") to onOriginal else null,
-                ) + menu
+                )) + menu
                 for ((label, run) in entries) DropdownMenuItem(text = { Text(label, style = MaterialTheme.typography.bodyLarge) }, onClick = { expanded = false; run() })
             }
         }

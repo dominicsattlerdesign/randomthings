@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -22,9 +23,18 @@ class Settings(private val store: DataStore<Preferences>) {
         store.edit { it[key(section)] = ids.mapTo(HashSet(), ::fingerprint) }
     }
 
+    /** „Ergebnisse verbergen“ */
+    val hideResults: Flow<Boolean> = store.data.map { it[HIDE_RESULTS] ?: false }
+
+    suspend fun setHideResults(hide: Boolean) {
+        store.edit { it[HIDE_RESULTS] = hide }
+    }
+
     private fun key(section: Section) = stringSetPreferencesKey("besucht_${section.id}")
 
     companion object {
+        private val HIDE_RESULTS = booleanPreferencesKey("ergebnisse_verbergen")
+
         fun fingerprint(id: String): String = id.hashCode().toString(36)
     }
 }

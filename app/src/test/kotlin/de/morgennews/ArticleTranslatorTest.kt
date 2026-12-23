@@ -56,6 +56,15 @@ class ArticleTranslatorTest {
         assertEquals(calls, pack.requested.size)
     }
 
+    @Test fun `Spielvideos bekommen ihren deutschen Titel ohne Übersetzer`() = runBlocking {
+        db.dao().store(
+            listOf(Article("v", "https://a.de/v", "EXTENDED: BULLS at HEAT | FULL GAME HIGHLIGHTS | December 21, 2026", null, null, null, null, "NBA", "https://q", "en", "abc", 1000)), listOf(ArticleSection("v", "nba")),
+        )
+        run()
+        assertEquals("Bulls bei den Heat: lange Zusammenfassung", shown().single().shownTitle)
+        assertEquals(0, pack.requested.size)
+    }
+
     @Test fun `geänderter Text wird neu übersetzt`() = runBlocking {
         store("Heat win tonight"); run()
         store("Lakers win tonight")

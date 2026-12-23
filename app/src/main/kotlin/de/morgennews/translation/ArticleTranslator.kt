@@ -2,6 +2,8 @@ package de.morgennews.translation
 
 import de.morgennews.core.HeadlineTranslator
 import de.morgennews.core.LanguageGuess
+import de.morgennews.core.Matches
+import de.morgennews.core.RecapKind
 import de.morgennews.core.Section
 import de.morgennews.data.Article
 import de.morgennews.data.NewsDao
@@ -43,6 +45,10 @@ class ArticleTranslator(private val dao: NewsDao, val pack: LanguagePack, privat
             }
             if (language == "de") return
             val sections = dao.sectionsOf(article.id).mapNotNull(Section::of).toSet()
+            // „PACERS at LAKERS | FULL GAME HIGHLIGHTS“ folgt einem festen Muster, das braucht keinen Übersetzer.
+            if (article.videoId != null) Matches.of(article.title, sections)?.takeIf { it.kind != RecapKind.OTHER }?.let {
+                return dao.setTranslation(article.id, article.title, article.teaser, it.germanTitle, null)
+            }
             val title = translator.translate(article.title, language, sections) ?: return dao.countFailedTranslation(article.id)
             // Misslingt nur der Anriss, bleibt er weg. Die Überschrift ist trotzdem brauchbar.
             val teaser = article.teaser?.let { translator.translate(it, language, sections) }

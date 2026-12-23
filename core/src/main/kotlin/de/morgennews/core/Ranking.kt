@@ -16,6 +16,8 @@ data class Story(
     val focus: String? = null,
     /** Steht wegen der Regeln gegen die Bubble weiter vorn, als es die Punkte ergeben. */
     val lifted: Boolean = false,
+    /** Zusammenfassung des Spiels, von dem der Bericht handelt. */
+    val video: NewsItem? = null,
 ) {
     val score: Int get() = points.sumOf { it.value }
     val items: List<NewsItem> get() = listOf(lead) + others
@@ -39,6 +41,7 @@ data class Edition(
     val lakers: List<Story> = emptyList(),
     /** Die Spartenseiten bei gewähltem Filter. Auch für sie gelten die Regeln gegen die Bubble. */
     val filtered: Map<SectionFilter, List<Story>> = emptyMap(),
+    val lakersGame: LakersGame? = null,
 )
 
 data class RankingSettings(
@@ -74,7 +77,12 @@ class Ranking(private val settings: RankingSettings = RankingSettings()) {
             today[section] = shortlist(choice, section, limit)
                 .onEach { s -> s.items.mapTo(used) { it.id } }
         }
-        return Edition(top, today, sections, lakers, SectionFilter.entries.associateWith { filtered(it, groups, now) })
+        val games = Matches.Assignment(items)
+        fun <K> Map<K, List<Story>>.attached() = mapValues { (_, stories) -> stories.map(games::attach) }
+        return Edition(
+            top.map(games::attach), today.attached(), sections.attached(), lakers.map(games::attach),
+            SectionFilter.entries.associateWith { filtered(it, groups, now) }.attached(), games.lakers(now),
+        )
     }
 
     /** Verschiedene Quellen zuerst. In Politiksparten trägt höchstens die Hälfte den Schwerpunkt-Bonus. */

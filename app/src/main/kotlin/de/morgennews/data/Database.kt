@@ -118,6 +118,10 @@ abstract class NewsDao {
     @Query("SELECT * FROM article WHERE saved = 1 ORDER BY published DESC")
     abstract fun saved(): Flow<List<Article>>
 
+    @Transaction
+    @Query("SELECT * FROM article WHERE saved = 1")
+    abstract fun savedWithSections(): Flow<List<ArticleWithSections>>
+
     @Query("UPDATE article SET saved = :saved WHERE id = :id")
     abstract suspend fun setSaved(id: String, saved: Boolean)
 

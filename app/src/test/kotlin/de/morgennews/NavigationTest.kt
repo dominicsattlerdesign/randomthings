@@ -20,6 +20,7 @@ import de.morgennews.core.GoodNewsFilter
 import de.morgennews.core.GoodTopic
 import de.morgennews.core.GoodVerdict
 import de.morgennews.core.Section
+import de.morgennews.core.Spoilers
 import de.morgennews.data.Article
 import de.morgennews.data.ArticleSection
 import de.morgennews.data.FeedClient
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -254,6 +256,61 @@ class NavigationTest {
         compose.onNodeWithText(last).assertIsDisplayed()
     }
 
+    /** Ein Spiel der letzten Nacht mit Zusammenfassung und Bericht. */
+    private fun storeGame() = runBlocking {
+        val end = System.currentTimeMillis() - 4 * 3_600_000L
+        val day = java.time.Instant.ofEpochMilli(end).atZone(java.time.ZoneId.of("America/New_York")).format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy", java.util.Locale.ENGLISH))
+        fun article(id: String, title: String, titleDe: String, source: String, video: String? = null, teaser: String? = null, published: Long = end) =
+            Article(id, "https://a.de/$id", title, teaser, null, null, null, source, "https://a.de", "en", video, published, titleDe = titleDe, teaserDe = teaser?.let { "Es endete 109-108." })
+        db.dao().store(
+            listOf(
+                article("v", "PACERS at LAKERS | FULL GAME HIGHLIGHTS | $day", "Pacers bei den Lakers: Zusammenfassung", "NBA", "abc"),
+                article("b", "Lakers defense saves the day in win over Pacers", "Abwehr der Lakers rettet den Sieg", "Silver Screen and Roll", teaser = "The Lakers gutted out a 109-108 win.", published = end + 3_600_000),
+            ),
+            listOf(ArticleSection("v", "nba"), ArticleSection("v", "videos"), ArticleSection("b", "nba")),
+        )
+    }
+
+    private fun started() = org.robolectric.Shadows.shadowOf(compose.activity).nextStartedActivity?.dataString
+
+    @Test fun `Bericht und Lakers-Karte führen zur Zusammenfassung und zur Suche`() {
+        storeGame(); show()
+        waitFor("Lakers gewinnen 109:108")
+        compose.onNodeWithText("Pacers bei den Lakers").assertExists()
+        compose.onAllNodes(hasText("Zusammenfassung ansehen"))[0].performScrollTo().performClick()
+        assertEquals("https://a.de/v", started())
+        tab(Section.NBA).performScrollTo().performClick()
+        waitFor("Abwehr der Lakers rettet den Sieg")
+        compose.onNode(page).performScrollToNode(hasText("Abwehr der Lakers rettet den Sieg"))
+        compose.onAllNodes(hasText("Bei YouTube suchen"))[0].performScrollTo().performClick()
+        assertTrue(started()!!.startsWith("https://www.youtube.com/results?search_query=Pacers%20Lakers%20highlights"))
+    }
+
+    @Test fun `Ergebnisse verbergen verdeckt alles, bis man es antippt`() {
+        storeGame(); show()
+        waitFor("Lakers gewinnen 109:108")
+        compose.onNodeWithText("Einstellungen").performClick()
+        compose.onNodeWithText("Ergebnisse verbergen").performClick()
+        compose.waitUntil(10_000) { compose.waitForIdle(); runBlocking { settings.hideResults.first() } }
+        compose.onNodeWithText("Nachrichten").performClick()
+        waitFor("Ergebnis zeigen")
+        fun hidden(text: String) = assertEquals(text, 0, compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().size)
+        hidden("109"); hidden("Sieg")
+        compose.onNodeWithText("Ergebnis zeigen").performClick()
+        waitFor("Lakers gewinnen 109:108")
+        tab(Section.NBA).performScrollTo().performClick()
+        waitFor("Meldung zu Lakers und Pacers")
+        hidden("Abwehr der Lakers"); hidden("109")
+        compose.onNode(page).performScrollToNode(hasText("Meldung zu Lakers und Pacers"))
+        compose.onNodeWithText("Meldung zu Lakers und Pacers").performClick()
+        waitFor("Abwehr der Lakers rettet den Sieg")
+        assertEquals(null, started())
+        tab(Section.VIDEOS).performScrollTo().performClick()
+        waitFor("Bild ist verdeckt. Antippen öffnet das Video.")
+        compose.onNodeWithText("Pacers bei den Lakers: Zusammenfassung").performClick()
+        assertEquals("https://a.de/v", started())
+    }
+
     @Test fun `Download wartet auf WLAN und lässt sich über Mobilfunk starten`() {
         pack.result = PackState.WaitingForWifi(52_000_000)
         val viewModel = NewsViewModel(repository, ArticleTranslator(db.dao(), pack, setOf("en")), settings)
@@ -314,7 +371,23 @@ class NavigationTest {
 
     @Test fun `Bildschirmfotos der gespeicherten Ausgabe`() {
         assumeTrue(shots && !live)
+        // Für nachträglich eingefügte Spielvideos braucht es keinen echten Übersetzer.
+        runBlocking { ArticleTranslator(db.dao(), pack, setOf("en", "es")).translatePending() }
         photos()
+    }
+
+    /** Schreibt auf, welche Berichte welches Video bekommen haben und was „Ergebnisse verbergen“ offen lässt. */
+    private fun report() = runBlocking {
+        val edition = repository.edition().first().edition
+        val sport = Spoilers.SPORTS.flatMap { edition.sections.getValue(it) } + edition.filtered.filterKeys { it.section in Spoilers.SPORTS }.values.flatten() + edition.sections.getValue(Section.VIDEOS)
+        File("build/spiele.txt").printWriter().use { out ->
+            out.println("LAKERS ${edition.lakersGame?.let { "${it.match.pairing} ${it.match.date} ${it.result}" }}")
+            for (s in sport.distinctBy { it.lead.id }) {
+                s.video?.let { out.println("ZUGEORDNET ${s.lead.originalTitle} => ${it.originalTitle}") }
+                if (s.lead.isVideo) out.println("VIDEO ${s.lead.title} (+${s.others.size}) <= ${s.lead.originalTitle}")
+                if (Spoilers.cover(s.lead) == null) out.println("OFFEN ${s.lead.title} | ${s.lead.teaser}")
+            }
+        }
     }
 
     private fun photos() {
@@ -326,13 +399,14 @@ class NavigationTest {
             CompositionLocalProvider(LocalConfiguration provides configuration, LocalDensity provides Density(LocalDensity.current.density, font)) { MorgenNewsTheme { MorgenNewsRoot(viewModel) } }
         }
         waitFor("Das Wichtigste heute")
+        report()
         shot("heute")
         fun scroll(name: String, target: SemanticsMatcher) {
             compose.onNode(page).performScrollToNode(target)
             shot(name)
         }
-        for ((name, text) in listOf("heute2" to "Lakers", "heute3" to Section.SCHWEIZ.title, "heute4" to "Zum Nachdenken", "heute5" to "Das war’s für heute"))
-            if (runCatching { scroll(name, hasText(text) and hasClickAction().not()) }.isFailure) println("Nicht gefunden: $text")
+        for ((name, text) in listOf("heute2" to "Zusammenfassung ansehen", "heute3" to Section.SCHWEIZ.title, "heute4" to "Zum Nachdenken", "heute5" to "Das war’s für heute"))
+            if (runCatching { scroll(name, if (name == "heute2") hasText(text) else hasText(text) and hasClickAction().not()) }.isFailure) println("Nicht gefunden: $text")
         for (s in listOf(Section.GOOD_NEWS, Section.NBA, Section.DEUTSCHLAND, Section.FUSSBALL, Section.TIEFGANG, Section.VIDEOS)) {
             tab(s).performScrollTo().performClick()
             shot(s.id)
@@ -341,7 +415,10 @@ class NavigationTest {
         tab(Section.NBA).performScrollTo().performClick(); shot("dunkel-nba")
         tab(Section.GOOD_NEWS).performScrollTo().performClick(); shot("dunkel-goodnews")
         tab(Section.HEUTE).performScrollTo().performClick(); shot("dunkel-heute")
-        night = false; font = 1.6f
+        night = false
+        runBlocking { settings.setHideResults(true) }
+        for (x in listOf(Section.VIDEOS, Section.NBA)) { tab(x).performScrollTo().performClick(); shot("verdeckt-${x.id}") }
+        font = 1.6f
         tab(Section.SCHWEIZ).performScrollTo().performClick(); shot("grosse-schrift")
     }
 

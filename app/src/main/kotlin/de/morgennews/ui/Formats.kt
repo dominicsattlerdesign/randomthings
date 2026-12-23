@@ -32,4 +32,11 @@ object Formats {
             else -> count(minutes / (24 * 60), "Tag", "Tage")
         }
     }
+
+    /** Wann ein amerikanisches Spiel nach deutscher Zeit war: „in der Nacht auf Dienstag“ oder „am Freitag“. */
+    fun gameDay(end: Long): String {
+        val time = Instant.ofEpochMilli(end).atZone(BERLIN)
+        val day = time.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.GERMAN)
+        return if (time.hour < 12) "in der Nacht auf $day" else "am $day"
+    }
 }

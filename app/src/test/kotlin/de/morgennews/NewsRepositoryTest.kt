@@ -15,6 +15,7 @@ import de.morgennews.data.FoundFeed
 import de.morgennews.data.FeedClient
 import de.morgennews.data.NewsDatabase
 import de.morgennews.data.NewsRepository
+import de.morgennews.data.RefreshSummary
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -52,7 +53,7 @@ class NewsRepositoryTest {
         Source(path, server.url("/$path").toString(), "de", Lean.MITTE, sections.toSet())
 
     private fun repository(vararg sources: Source, at: Instant = start) =
-        NewsRepository(db.dao(), FeedClient(), sources.toList(), Clock.fixed(at, ZoneOffset.UTC), ::testFilter)
+        NewsRepository(db.dao(), FeedClient(retries = listOf(10, 10)), sources.toList(), Clock.fixed(at, ZoneOffset.UTC), ::testFilter)
 
     /** Lässt alles durch, was nicht „schlecht“ heißt und nicht abgelehnt wurde. Den echten Filter prüft GoodNewsFilterTest. */
     private fun testFilter(rejected: List<GoodCandidate>) = GoodNewsFilter { c ->
@@ -252,5 +253,14 @@ class NewsRepositoryTest {
     @Test fun `das Alter der Ausgabe steht in Worten da`() {
         fun age(d: Duration) = de.morgennews.ui.Formats.age(start.toEpochMilli(), start + d)
         assertEquals(listOf("1 Minute", "59 Minuten", "1 Stunde", "47 Stunden", "3 Tage"), listOf(Duration.ZERO, Duration.ofMinutes(59), Duration.ofMinutes(61), Duration.ofHours(47), Duration.ofHours(80)).map(::age))
+    }
+
+    @Test fun `ein kurz überlasteter Server wird noch einmal gefragt`() = runBlocking {
+        var calls = 0
+        server.dispatcher = object : mockwebserver3.Dispatcher() {
+            override fun dispatch(request: mockwebserver3.RecordedRequest) = if (++calls < 3) MockResponse(code = 503) else ok(rss(item("Da", "https://a.de/1", today)))
+        }
+        assertEquals(RefreshSummary(1, 0), repository(source("a", Section.NBA)).refresh())
+        assertEquals(3, calls)
     }
 }

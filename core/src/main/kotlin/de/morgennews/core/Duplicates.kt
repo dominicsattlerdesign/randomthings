@@ -29,7 +29,13 @@ data class NewsItem(
     val seen: Boolean = false,
     /** Der Nutzer folgt der Quelle oder der Person. */
     val followed: Boolean = false,
-)
+    /** Fassung aus dem Feed, wenn die Meldung übersetzt ist. Spiele lassen sich daran sicherer erkennen. */
+    val foreignTitle: String? = null,
+    val foreignTeaser: String? = null,
+) {
+    val originalTitle: String get() = foreignTitle ?: title
+    val originalTeaser: String? get() = if (foreignTitle == null) teaser else foreignTeaser
+}
 
 /** Fasst Meldungen über dasselbe Ereignis zusammen. */
 object Duplicates {
@@ -49,7 +55,7 @@ object Duplicates {
 
     private class Vector(val weights: Map<String, Double>, val title: Set<String>, val norm: Double)
 
-    /** Liefert Gruppen; die erste Meldung jeder Gruppe ist die, die angezeigt wird. Videos bleiben immer einzeln. */
+    /** Liefert Gruppen; die erste Meldung jeder Gruppe ist die, die angezeigt wird. Videos stehen nur zusammen, wenn sie dasselbe Spiel zeigen. */
     fun group(items: List<NewsItem>): List<List<NewsItem>> {
         val texts = items.filterNot { it.isVideo }
         val titles = texts.map { words(it.title) }
@@ -81,7 +87,7 @@ object Duplicates {
             groups[g] += i
             for (w in vectors[i].title) if (frequency.getValue(w) < 60) holders.getOrPut(w) { mutableListOf() }.let { if (g !in it) it += g }
         }
-        return groups.map { g -> g.map { texts[it] }.sortedWith(leadFirst) } + items.filter { it.isVideo }.map { listOf(it) }
+        return groups.map { g -> g.map { texts[it] }.sortedWith(leadFirst) } + Matches.group(items.filter { it.isVideo })
     }
 
     /** Vorn steht möglichst eine ausgewogene Quelle mit Anriss und Bild, danach die neueste. Meinungen stehen nie für das Ereignis. */

@@ -4,6 +4,7 @@ import de.morgennews.core.FeedAddress
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runInterruptible
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -19,8 +20,22 @@ class FeedClient(
         .connectTimeout(10, TimeUnit.SECONDS)
         .callTimeout(25, TimeUnit.SECONDS)
         .build(),
+    /** Wartezeiten vor einem neuen Versuch in Millisekunden. */
+    private val retries: List<Long> = listOf(2_000, 6_000),
 ) {
-    suspend fun fetch(url: String, etag: String?, lastModified: String?): FetchResult = runInterruptible(Dispatchers.IO) {
+    /** Der Server ist nur gerade überlastet. Vor allem die Feeds von YouTube antworten zeitweise so. */
+    private class Overloaded(code: Int) : IOException("Server antwortet mit Fehler $code")
+
+    suspend fun fetch(url: String, etag: String?, lastModified: String?): FetchResult {
+        for (pause in retries) try {
+            return fetchOnce(url, etag, lastModified)
+        } catch (_: Overloaded) {
+            delay(pause)
+        }
+        return fetchOnce(url, etag, lastModified)
+    }
+
+    private suspend fun fetchOnce(url: String, etag: String?, lastModified: String?): FetchResult = runInterruptible(Dispatchers.IO) {
         val request = Request.Builder().url(url)
             .header("User-Agent", "Mozilla/5.0 (compatible; MorgenNews/1.0)")
             .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5")
@@ -32,6 +47,7 @@ class FeedClient(
             }.build()
         http.newCall(request).execute().use { response ->
             if (response.code == 304) return@use FetchResult.NotModified
+            if (response.code in 502..504) throw Overloaded(response.code)
             if (!response.isSuccessful) throw IOException("Server antwortet mit Fehler ${response.code}")
             val source = response.body.source()
             source.request(MAX_BYTES + 1)

@@ -43,6 +43,14 @@ laufen lassen, danach `REPORT=1 ./gradlew :core:test`. Das Ergebnis steht in `co
 
 Ein Bild, das bei drei oder mehr Meldungen derselben Quelle hängt, gilt als Logo und wird nicht gezeigt.
 
+## Videos und Spiele
+
+- `core/.../Matches.kt`: erkennt Spiele in den Titeln der offiziellen YouTube-Kanäle und ordnet NBA-Berichten die Zusammenfassung zu. Nötig sind genau zwei Teams,
+  das Datum im Videotitel, ein passender Zeitraum und ein Wort zum Ausgang. Passen zwei Spiele oder keines, bleibt der Bericht ohne Video.
+- Der Endstand auf der Lakers-Karte erscheint nur, wenn ein Bericht Sieger, Verlierer und Punkte eindeutig nennt und kein anderer widerspricht. Einen Spielplan gibt es nicht, weil keine freie, offizielle Quelle bekannt ist.
+- `core/.../Spoilers.kt`: „Ergebnisse verbergen“. Verdeckt im Zweifel zu viel. `Spoilers.cover` ist auch für Benachrichtigung und Widget gedacht.
+- `SHOTS=1` und `LIVE=1` schreiben die Zuordnung echter Meldungen nach `app/build/spiele.txt`.
+
 ## Only Good News
 
 - `core/.../GoodNews.kt`: der Filter. Zuerst schließen Muster aus `goodnews/muster.tsv` aus, danach muss die Meldung laut dem kleinen Wortmodell `goodnews/modell.tsv` klar gut klingen.
